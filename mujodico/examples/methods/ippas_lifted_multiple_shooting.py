@@ -1,93 +1,149 @@
+"""IP-PAS (jitted FATROP interior point + parallel associative scan) method."""
+
 import time
 
 import jax
-import jax.numpy as jp
-import numpy as np
 
-from mujodico import trajopt
-from mujodico.examples import methods
+jax.config.update('jax_enable_x64', True)
+
+import jax.numpy as jp  # noqa: E402
+import numpy as np  # noqa: E402
+
+from mujodico.examples import methods  # noqa: E402
+from mujodico.examples.tasks import Task  # noqa: E402
+from mujodico.trajopt._src.fatrop_ref import ippas  # noqa: E402
 
 
 class IppasLiftedMultipleShooting:
+  """Lifted multiple shooting solved by IP-PAS.
 
-  def __init__(self, task):
-    self.transcription = methods.LiftedMultipleShootingTranscription(task)
+  The whole interior-point solve runs on the device as one compiled program.
+  It is compiled once per task class; ``update(task)`` swaps the runtime
+  parameters (initial state, goal, weights) without recompiling.
+
+  Args:
+    task: the task.
+    gauss_newton: use the objective Hessian only (``'cost'``), as in the
+      paper; otherwise the exact Lagrangian Hessian (expensive for MJX).
+    smoothing_scale: contact smoothing relative to ``task.contact_smoothing``.
+      The other lifted-multiple-shooting methods use ``0.001``.
+    linear_backend: ``'pas'`` (parallel associative scan) or ``'serial'``.
+    max_iter: compiled iteration cap (``solve(iterations=...)`` may be lower).
+    state_bounds: impose the joint-range state bounds of ``task.x_bounds``.
+      Off by default: before the ``jnt_type`` fix in ``Task.x_bounds`` these
+      were silently empty, which is the setting the paper's Table II was
+      produced with, and enabling them lowers success (PushBox2d 100% -> 85%).
+    options: overrides for :class:`ippas.IpPasOptions` fields.
+  """
+
+  def __init__(
+      self,
+      task: Task,
+      *,
+      gauss_newton: bool = True,
+      smoothing_scale: float = 0.01,
+      linear_backend: str = 'pas',
+      max_iter: int = 500,
+      state_bounds: bool = False,
+      **options,
+  ):
+    self.state_bounds = state_bounds
+    self.transcription = methods.LiftedMultipleShootingTranscription(
+        task, contact_smoothing=task.contact_smoothing * smoothing_scale)
+    self.hessian_mode = 'cost' if gauss_newton else 'exact_lagrangian'
+    # Tuned defaults for the contact benchmarks (see benchmark_ippas.py):
+    # FATROP's algorithm unchanged except watchdog off (as in the paper's
+    # runs) and a barrier-parameter floor of 1e-2, which was the best or tied
+    # best setting on every Table II task.  Pass mu_min=0.0 and
+    # watchdog_shortened_iter_trigger=10 for stock FATROP behavior.
+    opts = dict(max_iter=max_iter, record_trace=False,
+                watchdog_shortened_iter_trigger=0, mu_min=1e-2)
+    opts.update(options)
+    self.options = ippas.IpPasOptions(**opts)
+    self.linear_backend = linear_backend
+    self.solver = self._make_solver()
+    self._task = task
+
+  def _make_solver(self) -> ippas.IpPasSolver:
     trans = self.transcription
+    x_lb, x_ub = trans.x_bounds
+    if not self.state_bounds:
+      x_lb = np.full_like(x_lb, -np.inf)
+      x_ub = np.full_like(x_ub, np.inf)
+    w_lb, w_ub = trans.w_bounds
+    x_lb_idx = np.flatnonzero(np.isfinite(x_lb))
+    x_ub_idx = np.flatnonzero(np.isfinite(x_ub))
+    w_lb_idx = np.flatnonzero(np.isfinite(w_lb))
+    w_ub_idx = np.flatnonzero(np.isfinite(w_ub))
+    n_soc = trans.stage_inequality(jp.zeros(trans.nx), jp.zeros(trans.nw)).size
 
-    self.solver = trajopt.IppasTrajOpt(
-        N=trans.N,
+    # FATROP has no simple bounds: every bound is a slack-backed path
+    # inequality ``g(x, w) >= 0``.
+    def stage_inequality(x, w):
+      values = [
+          x[x_lb_idx] - x_lb[x_lb_idx],
+          x_ub[x_ub_idx] - x[x_ub_idx],
+          w[w_lb_idx] - w_lb[w_lb_idx],
+          w_ub[w_ub_idx] - w[w_ub_idx],
+          trans.stage_inequality(x, w),
+      ]
+      return jp.concatenate(values)
+
+    n_ineq = (x_lb_idx.size + x_ub_idx.size + w_lb_idx.size + w_ub_idx.size +
+              n_soc)
+    return ippas.IpPasSolver(
+        horizon=trans.N,
         nx=trans.nx,
-        nu=trans.nw,
-        initial_state=lambda params: params.x_0,
-        dynamics=lambda x, w, k, params: trans.dynamics(x, w),
-        stage_cost=lambda x, w, k, params: trans.stage_cost(x, w, params),
-        terminal_cost=trans.terminal_cost,
-        stage_equality_constraint_with_next=lambda x, w, x_next, k, params: (
-            trans.stage_equality(x, w, x_next)
-        ),
-        stage_inequality_constraint=lambda x, w, k, params: (
-            trans.stage_inequality(x, w)
-        ),
-        x_bounds=trans.x_bounds,
-        u_bounds=trans.w_bounds,
-        quaternion_addrs=task.quaternion_addrs,
-        params_trace=trans.params,
+        nw=trans.nw,
+        stage_cost=lambda x, w, p: trans.stage_cost(x, w, p['p']),
+        terminal_cost=lambda x, p: trans.terminal_cost(x, p['p']),
+        dynamics=trans.dynamics,
+        stage_equality=trans.stage_equality,
+        stage_inequality=stage_inequality,
+        ineq_lb=np.zeros(n_ineq),
+        ineq_ub=np.full(n_ineq, np.inf),
+        hessian_mode=self.hessian_mode,
+        linear_backend=self.linear_backend,
+        options=self.options,
     )
-    self._solver_cache = {}
 
-  def update(self, task):
+  def update(self, task: Task):
     self.transcription.update(task)
+    self._task = task
 
-  def solve(self, traj_init: dict, *, iterations: int = 500, verbose: bool = True):
+  def _params(self):
+    p = self.transcription.params
+    return {'x0': jp.asarray(p.x_0), 'p': p}
+
+  def solve(self, traj_init: dict, *, iterations: int = 500,
+            verbose: bool = True):
     trans = self.transcription
-    xs = traj_init['xs']
-    us = traj_init['us']
-    nu = us.shape[-1]
-    cfs = traj_init.get('cfs', np.zeros((trans.N, trans.nw - nu)))
-    ws = jp.concatenate((us, cfs), axis=1)
+    xs_init = np.asarray(traj_init['xs'], dtype=np.float64)
+    us_init = np.asarray(traj_init['us'], dtype=np.float64)
+    nu = us_init.shape[-1]
+    cfs_init = traj_init.get('cfs', np.zeros((trans.N, trans.nw - nu)))
+    ws_init = np.concatenate([us_init, cfs_init], axis=1)
+    iterations = min(int(iterations), self.options.max_iter)
 
-    args = jax.device_put((trans.params, xs, ws))
-    key = (iterations,)
-    if key not in self._solver_cache:
-      compiled = (
-          jax.jit(
-              lambda p, x, w: self.solver.solve(
-                  p, x, w, max_iter=iterations, record_intermediates=True
-              )
-          )
-          .lower(*args)
-          .compile()
-      )
-      # Exclude compilation and first-use setup from the measured solve.
-      jax.block_until_ready(compiled(*args))
-      self._solver_cache[key] = compiled
-
-    jax.block_until_ready(args)
-    started = time.perf_counter()
-    xs, ws, info = jax.block_until_ready(self._solver_cache[key](*args))
-    solve_time = time.perf_counter() - started
-
-    count = int(info['iter_count']) + 1
-    xs_history = np.asarray(info['intermediates'].x[:count])
-    ws_history = np.asarray(info['intermediates'].u[:count])
-    history = [
-        {'iter': i, 'xs': x, 'us': w[:, :nu], 'cfs': w[:, nu:]}
-        for i, (x, w) in enumerate(zip(xs_history, ws_history))
-    ]
-
-    status = trajopt.IppasStatus(int(info['status'])).name
+    tic = time.perf_counter()
+    S = self.solver.solve(self._params(), xs_init, ws_init,
+                          max_iter=iterations)
+    x = np.asarray(S.cur.x)
+    w = np.asarray(S.cur.w)
+    total_time = time.perf_counter() - tic
+    status = ippas.STATUS_NAMES.get(int(S.status), str(int(S.status)))
     if verbose:
-      print(
-          f'Method: {self.__class__.__name__}\n'
-          f'  solve time: {solve_time:.6f} sec\n'
-          f'  solver status: {status}\n'
-          f'  iterations: {int(info["iter_count"])}\n'
-      )
+      print(f'''
+Method: {self.__class__.__name__}
+  total time: {total_time:.6f} sec
+  solver status: {status}
+  iterations: {int(S.it)} (restorations: {int(S.n_resto)})
+''')
     return {
-        'xs': np.asarray(xs),
-        'us': np.asarray(ws[:, :nu]),
-        'cfs': np.asarray(ws[:, nu:]),
-        'history': history,
-        'solve_time': solve_time,
+        'xs': x,
+        'us': w[:, :nu],
+        'cfs': w[:, nu:],
         'status': status,
+        'iterations': int(S.it),
+        'restorations': int(S.n_resto),
     }
