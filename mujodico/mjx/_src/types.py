@@ -496,6 +496,8 @@ class OptionJAX(PyTreeNode):
   disableactuator: int
   sdf_initpoints: int
   has_fluid_params: bool
+  contact_far_field_margin: float = -1.0
+  contact_lookahead_ref: float = -1.0
 
 
 
