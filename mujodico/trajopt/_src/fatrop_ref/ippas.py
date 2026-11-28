@@ -29,6 +29,11 @@ from __future__ import annotations
 
 from dataclasses import dataclass
 import functools
+import dataclasses
+import hashlib
+import os
+import pickle
+import types
 from typing import Any, Callable, NamedTuple
 
 import jax
@@ -41,11 +46,12 @@ Array = jax.Array
 
 # Termination status codes.
 CONTINUE, SUCCESS, ACCEPTABLE, MAX_ITER, LOCAL_INFEASIBILITY, \
-    LINESEARCH_FAILED, STEP_ERROR = range(7)
+    LINESEARCH_FAILED, STEP_ERROR, USER_STOP = range(8)
 STATUS_NAMES = {
     SUCCESS: 'success', ACCEPTABLE: 'acceptable', MAX_ITER: 'max_iter',
     LOCAL_INFEASIBILITY: 'local_infeasibility',
-    LINESEARCH_FAILED: 'restoration_failed', STEP_ERROR: 'step_error'}
+    LINESEARCH_FAILED: 'restoration_failed', STEP_ERROR: 'step_error',
+    USER_STOP: 'user_stop'}
 # Iteration type codes (FATROP's alpha_primal_type character).
 TYPE_CHARS = 'xfhFHwsSt?'
 T_X, T_F, T_H, T_FS, T_HS, T_W, T_SOFT, T_SOFT_ORIG, T_TINY, T_UNKNOWN = range(
@@ -97,6 +103,9 @@ class IpPasOptions:
   max_it_ref: int = 5
   min_it_ref: int = 0
   iref_tol: float = 1e-8
+  # Factor and solve the structured KKT system in float32; the iterative
+  # refinement loop keeps its residuals in float64 (mixed precision).
+  kkt_float32: bool = False
   # IpLinesearch
   max_soc: int = 4
   kappa_soc: float = 0.99
@@ -316,6 +325,16 @@ class State(NamedTuple):
   trace_n: Array
   max_iter: Array
   stats: Array         # [KKT solves, model evaluations, linearizations]
+  best_x: Array        # lowest-objective iterate with violation <= best_tol
+  best_w: Array
+  best_obj: Array      # +inf until one is found
+
+
+def _kkt_cast(t, dt):
+  """Cast the floating leaves of a KKT pytree to ``dt``."""
+  return jax.tree.map(
+      lambda a: a.astype(dt) if jnp.issubdtype(jnp.asarray(a).dtype,
+                                               jnp.floating) else a, t)
 
 
 def _tmap(f, *trees):
@@ -351,14 +370,59 @@ def _cast_like(out, ref):
                                     jnp.shape(r)), out, ref)
 
 
+# Name of the vmap axis while a batch of problems is traced (solve_many), else
+# None.  Under vmap a branch predicate is per-problem, and vmap turns every
+# lax.cond / lax.switch into "run all branches, select" -- the state machine
+# would then linearize, factor (both KKT paths) and evaluate trials on every
+# loop step.  With the axis known, a branch whose predicate agrees across the
+# batch is taken for real (collective pmax/pmin give an unbatched predicate);
+# only a disagreement falls back to select.
+VMAP_AXIS = [None]
+
+
+def compile_options() -> dict:
+  """XLA compile options for the solve.  Triton GEMM fusions are kept (the
+  many tiny batched products of the KKT and the dynamics otherwise become
+  separate cuBLAS launches: ~12% per iteration) except under
+  ``--xla_gpu_deterministic_ops=true``, which cannot compile Triton's f64
+  GEMM."""
+  if (jax.default_backend() == 'gpu' and 'xla_gpu_deterministic_ops=true'
+      in os.environ.get('XLA_FLAGS', '').replace(' ', '')):
+    return {'xla_gpu_enable_triton_gemm': False}
+  return {}
+
+
+def _bcond(pred, f, g, *ops):
+  ax = VMAP_AXIS[0]
+  if ax is None:
+    return jax.lax.cond(pred, f, g, *ops)
+  p = jnp.asarray(pred, jnp.int32)
+  hi = jax.lax.pmax(p, ax); lo = jax.lax.pmin(p, ax)
+  return jax.lax.cond(
+      hi == lo,
+      lambda *o: jax.lax.cond(hi > 0, f, g, *o),
+      lambda *o: jax.lax.cond(pred, f, g, *o), *ops)
+
+
+def _bswitch(i, fs, *ops):
+  ax = VMAP_AXIS[0]
+  if ax is None:
+    return jax.lax.switch(i, fs, *ops)
+  hi = jax.lax.pmax(i, ax); lo = jax.lax.pmin(i, ax)
+  return jax.lax.cond(
+      hi == lo,
+      lambda *o: jax.lax.switch(hi, fs, *o),
+      lambda *o: jax.lax.switch(i, fs, *o), *ops)
+
+
 def _scond(pred, f, g, x):
   """``lax.cond`` for state -> state transforms with dtype-stable output."""
-  return jax.lax.cond(pred, lambda v: _cast_like(f(v), v),
-                      lambda v: _cast_like(g(v), v), x)
+  return _bcond(pred, lambda v: _cast_like(f(v), v),
+                lambda v: _cast_like(g(v), v), x)
 
 
 def _sswitch(i, fs, x):
-  return jax.lax.switch(
+  return _bswitch(
       i, [(lambda v, f=f: _cast_like(f(v), v)) for f in fs], x)
 
 
@@ -392,9 +456,46 @@ class IpPasSolver:
                hessian_mode: str = 'cost', linear_backend: str = 'pas',
                options: IpPasOptions = IpPasOptions(),
                eq_identity_cols=None, check_state=None,
-               equality_takes_next: bool = False):
+               equality_takes_next: bool = False,
+               equality_param: str | None = None,
+               ineq_param: str | None = None,
+               hessian_rows: str = 'all',
+               stop_fn: Callable | None = None, stop_every: int = 5,
+               dyn_curvature: str = 'full',
+               deriv_dynamics: Callable | None = None,
+               deriv_stage_equality: Callable | None = None):
+    # ``dyn_curvature='x_only'``: the dynamics are affine in w (controls and
+    # lifted forces enter through actuator gains and J^T f), so the w-w block
+    # of the dynamics-row Hessian is zero.  Compute d(grad)/dx with nx forward
+    # directions instead of nx + nw (exact; ~3x cheaper on fingers).
+    # ``'x_fwd'``: the same blocks by forward-over-forward differentiation.  No
+    # reverse pass means no scatter-adds, which are slow under
+    # --xla_gpu_deterministic_ops (the reverse pass doubled linearization).
+    if dyn_curvature not in ('full', 'x_only', 'x_fwd'):
+      raise ValueError(dyn_curvature)
+    self.dyn_curvature = dyn_curvature
+    # chunk size for the per-stage derivative map in _linearize (None: vmap)
+    _lb = os.environ.get('IPPAS_LIN_BATCH')
+    self.lin_batch = int(_lb) if _lb else None
+    # ``stop_fn(x, w, params) -> bool``: optional caller check of the current
+    # primal iterate, evaluated every ``stop_every`` original-mode iterations
+    # while ``params['stop_on'] > 0``.  When it passes, the solve ends with
+    # status USER_STOP and best_x/best_w hold that iterate (best_obj = -inf).
+    self.stop_fn = stop_fn
+    self.stop_every = int(stop_every)
     if hessian_mode not in ('cost', 'exact_lagrangian'):
       raise ValueError(hessian_mode)
+    if hessian_rows not in ('all', 'dynamics', 'equality'):
+      raise ValueError(hessian_rows)
+    # ``equality_param``: name of a ``params`` entry passed to the stage
+    # equality as a 4th argument (e.g. a runtime contact smoothing for
+    # continuation without recompiling).  ``hessian_rows`` restricts the
+    # constraint curvature of 'exact_lagrangian' to some constraint rows.
+    self._eq_param = equality_param
+    # ``ineq_param``: name of a ``params`` entry passed to the stage
+    # inequality as a 3rd argument (e.g. a runtime shift of force bounds).
+    self._ineq_param = ineq_param
+    self.hessian_rows = hessian_rows
     if linear_backend not in ('pas', 'serial'):
       raise ValueError(linear_backend)
     if not jax.config.jax_enable_x64:
@@ -404,6 +505,12 @@ class IpPasSolver:
     self.terminal_cost = terminal_cost
     self.dynamics = dynamics
     self.stage_equality = stage_equality
+    # Optional versions used only for derivatives (Jacobians, curvature),
+    # e.g. float32 MJX; constraint VALUES always come from the functions
+    # above, so residuals, line search and convergence stay exact.
+    self._dyn_d = deriv_dynamics or dynamics
+    self._eqf_d = deriv_stage_equality or stage_equality
+    self._mixed = deriv_dynamics is not None or deriv_stage_equality is not None
     self.stage_inequality = stage_inequality
     # stage_equality(x, w, x_next): x_next (the trajectory's next state) is
     # only a solver warm start; no derivatives are taken through it.
@@ -412,8 +519,10 @@ class IpPasSolver:
     self.linear_backend = linear_backend
     self.opt = options
     z = jnp.zeros
-    self.ne = int(stage_equality(z(nx), z(nw)).shape[0])
-    self.ni = int(stage_inequality(z(nx), z(nw)).shape[0])
+    # Shapes only: eval_shape avoids running the model op by op (an eager MJX
+    # forward costs ~1800 tiny uncached XLA compiles, ~15 s per process).
+    self.ne = int(jax.eval_shape(stage_equality, z(nx), z(nw)).shape[0])
+    self.ni = int(jax.eval_shape(stage_inequality, z(nx), z(nw)).shape[0])
     lb = np.asarray(ineq_lb, dtype=np.float64).reshape(self.ni)
     ub = np.asarray(ineq_ub, dtype=np.float64).reshape(self.ni)
     if np.any(~np.isfinite(lb) & ~np.isfinite(ub)):
@@ -446,7 +555,8 @@ class IpPasSolver:
       if_ = np.asarray(eq_identity_cols, dtype=np.int64)
       iu = np.setdiff1d(np.arange(self.nw), if_)
       xc = jnp.zeros(nx) if check_state is None else jnp.asarray(check_state)
-      F0 = np.asarray(jax.jacfwd(stage_equality, argnums=1)(xc, jnp.zeros(nw)))
+      F0 = np.asarray(jax.jit(jax.jacfwd(stage_equality, argnums=1))(
+          xc, jnp.zeros(nw)))
       if (if_.size != self.ne or
           not np.allclose(F0[:, if_], np.eye(self.ne), atol=1e-12)):
         raise ValueError('eq_identity_cols must index an identity block of '
@@ -454,22 +564,42 @@ class IpPasSolver:
       self._cond = (iu, if_)
     self._solve = jax.jit(self._solve_impl)
     self._compiled = {}
+    # Optional on-disk export of the traced solve (jax.export): with a key
+    # that fingerprints everything the trace closes over (code, model,
+    # bounds, options), later processes skip tracing and lowering.
+    self.export_key = None
+    self.export_dir = None
 
   # -------------------------------------------------------------------------
   # Model evaluation
   # -------------------------------------------------------------------------
-  def _cons(self, x, w, xn=None):
-    eq = (self.stage_equality(x, w, jax.lax.stop_gradient(xn))
-          if (self._eq_next and xn is not None) else self.stage_equality(x, w))
-    return jnp.concatenate([self.dynamics(x, w), eq,
-                            self.stage_inequality(x, w)])
+  def _eq(self, x, w, xn=None, params=None, deriv=False):
+    fn = self._eqf_d if deriv else self.stage_equality
+    if self._eq_param is not None and params is not None:
+      return fn(
+          x, w, None if xn is None else jax.lax.stop_gradient(xn),
+          params[self._eq_param])
+    if self._eq_next and xn is not None:
+      return fn(x, w, jax.lax.stop_gradient(xn))
+    return fn(x, w)
+
+  def _ineq(self, x, w, params=None):
+    if self._ineq_param is not None and params is not None:
+      return self.stage_inequality(x, w, params[self._ineq_param])
+    return self.stage_inequality(x, w)
+
+  def _cons(self, x, w, xn=None, params=None, deriv=False):
+    dyn = self._dyn_d if deriv else self.dynamics
+    return jnp.concatenate([dyn(x, w), self._eq(x, w, xn, params, deriv),
+                            self._ineq(x, w, params)])
 
   def _split(self, v):
     nx, ne = self.nx, self.ne
     return v[..., :nx], v[..., nx:nx + ne], v[..., nx + ne:]
 
   def _values(self, x, w, s, params) -> Trial:
-    vals = jax.vmap(self._cons)(x[:-1], w, x[1:])
+    vals = jax.vmap(self._cons, in_axes=(0, 0, 0, None))(
+        x[:-1], w, x[1:], params)
     fd, h, g = self._split(vals)
     costs = jax.vmap(self.stage_cost, in_axes=(0, 0, None))(x[:-1], w, params)
     obj = jnp.sum(costs) + self.terminal_cost(x[-1], params)
@@ -480,11 +610,20 @@ class IpPasSolver:
     x, w = it.x, it.w
 
     def stage(xk, wk, xnk):
-      jac, val = jax.jacfwd(lambda a, b: (self._cons(a, b, xnk),) * 2,
+      if self._mixed:   # exact values, derivatives from the deriv_* functions
+        jac = jax.jacfwd(lambda a, b: self._cons(a, b, xnk, params, True),
+                         argnums=(0, 1))(xk, wk)
+        return self._cons(xk, wk, xnk, params), jac[0], jac[1]
+      jac, val = jax.jacfwd(lambda a, b: (self._cons(a, b, xnk, params),) * 2,
                             argnums=(0, 1), has_aux=True)(xk, wk)
       return val, jac[0], jac[1]
 
-    vals, Jx, Jw = jax.vmap(stage)(x[:-1], w, x[1:])
+    # Optional memory cap: map the per-stage derivatives in chunks of
+    # ``lin_batch`` stages (lax.map) instead of one vmap over the horizon.
+    lb = getattr(self, 'lin_batch', None)
+    smap = ((lambda f: lambda *a: jax.lax.map(lambda t: f(*t), a, batch_size=lb))
+            if lb else jax.vmap)
+    vals, Jx, Jw = smap(stage)(x[:-1], w, x[1:])
     fd, h, g = self._split(vals)
     nx, ne = self.nx, self.ne
     A, E, Gx = Jx[:, :nx], Jx[:, nx:nx + ne], Jx[:, nx + ne:]
@@ -501,13 +640,73 @@ class IpPasSolver:
     gf = jax.grad(term)(x[-1])
     Hf = jax.hessian(term)(x[-1])
     if self.hessian_mode == 'exact_lagrangian':
-      yv = jnp.concatenate([it.y.cd, it.y.ch, it.y.cg], axis=1)
+      keep = {'all': (1.0, 1.0, 1.0), 'dynamics': (1.0, 0.0, 0.0),
+              'equality': (0.0, 1.0, 0.0)}[self.hessian_rows]
+      if 'hessian_weights' in params:
+        # Runtime weights of the (dynamics, equality, inequality) curvature.
+        hw = params['hessian_weights']
+        keep = (hw[0], hw[1], hw[2])
+      # Dynamics + inequality curvature never differentiates the contact
+      # law twice; the equality (contact-consistency) curvature does, and is
+      # skipped outright (not just zero-weighted) when its weight is zero.
+      def lag_e(xk, wk, yek, xnk):
+        return jnp.dot(yek, self._eq(xk, wk, xnk, params, True))
 
-      def lag(xk, wk, yk, xnk):
-        return jnp.dot(yk, self._cons(xk, wk, xnk))
+      # Dynamics curvature (contracted with the dynamics multipliers) ...
+      def hd_full(xk, wk, ydk):
+        (q, s_), (_, r) = jax.hessian(
+            lambda a, b: jnp.dot(ydk, self._dyn_d(a, b)), argnums=(0, 1))(xk, wk)
+        return q, s_, r
 
-      (Cq, Cs), (_, Cr) = jax.vmap(jax.hessian(lag, argnums=(0, 1)))(
-          x[:-1], w, yv, x[1:])
+      def hd_xonly(xk, wk, ydk):
+        # Hww = 0 (dynamics affine in w); x-columns by forward mode.
+        gd = jax.grad(lambda a, b: jnp.dot(ydk, self._dyn_d(a, b)),
+                      argnums=(0, 1))
+        hxx, hwx = jax.jacfwd(lambda a: gd(a, wk))(xk)
+        return hxx, hwx.T, jnp.zeros((wk.size, wk.size), hxx.dtype)
+
+      def hd_xfwd(xk, wk, ydk):
+        def grad_fwd(a):   # (y^T df/dx, y^T df/dw) at (a, wk), forward mode
+          jx, jw = jax.jacfwd(self._dyn_d, argnums=(0, 1))(a, wk)
+          return ydk @ jx, ydk @ jw
+        hxx, hwx = jax.jacfwd(grad_fwd)(xk)
+        return hxx, hwx.T, jnp.zeros((wk.size, wk.size), hxx.dtype)
+
+      hdf = {'x_only': hd_xonly, 'x_fwd': hd_xfwd}.get(self.dyn_curvature, hd_full)
+      # Skipped outright (Gauss-Newton on the dynamics) when its weight is 0.
+      hess_d = lambda: tuple(smap(hdf)(x[:-1], w, keep[0] * it.y.cd))
+      zeros_d = lambda: tuple(jnp.zeros(a.shape, a.dtype)
+                              for a in jax.eval_shape(hess_d))
+      if isinstance(keep[0], (int, float)):
+        Cq, Cs, Cr = hess_d() if keep[0] != 0 else zeros_d()
+      else:
+        Cq, Cs, Cr = jax.lax.cond(keep[0] != 0, hess_d, zeros_d)
+
+      # ... plus inequality curvature, skipped outright when its weight is 0
+      # (same values as the former joint Hessian of dynamics + inequality).
+      def hess_g():
+        (q, s_), (_, r) = jax.vmap(jax.hessian(
+            lambda a, b, y: jnp.dot(y, self._ineq(a, b, params)),
+            argnums=(0, 1)))(x[:-1], w, keep[2] * it.y.cg)
+        return q, s_, r
+      zeros_g = lambda: (jnp.zeros_like(Cq), jnp.zeros_like(Cs), jnp.zeros_like(Cr))
+      if isinstance(keep[2], (int, float)):
+        Gq, Gs, Gr = hess_g() if keep[2] != 0 else zeros_g()
+      else:
+        Gq, Gs, Gr = jax.lax.cond(keep[2] != 0, hess_g, zeros_g)
+      Cq, Cs, Cr = Cq + Gq, Cs + Gs, Cr + Gr
+      if self.ne:
+        def hess_e():
+          (q, s_), (_, r) = jax.vmap(jax.hessian(lag_e, argnums=(0, 1)))(
+              x[:-1], w, keep[1] * it.y.ch, x[1:])
+          return q, s_, r
+        zeros = lambda: (jnp.zeros_like(Cq), jnp.zeros_like(Cs),
+                         jnp.zeros_like(Cr))
+        if isinstance(keep[1], (int, float)):
+          Eq, Es, Er = hess_e() if keep[1] != 0 else zeros()
+        else:
+          Eq, Es, Er = jax.lax.cond(keep[1] != 0, hess_e, zeros)
+        Cq, Cs, Cr = Cq + Eq, Cs + Es, Cr + Er
     else:
       Cq = Cs = Cr = jnp.zeros((0,))
     c = Rows(x[0] - params['x0'], fd - x[1:], h, g - it.s)
@@ -875,6 +1074,11 @@ class IpPasSolver:
     Returns ``(direction, flag)`` with flag 0 success, 1 indefinite, 2 NaN.
     """
     o = self.opt
+    if o.kkt_float32:   # factor/solve in float32, refinement residuals in float64
+      lo = lambda t: _kkt_cast(t, jnp.float32)
+      hi = lambda t: _kkt_cast(t, jnp.float64)
+    else:
+      lo = hi = lambda t: t
     if self._cond is not None:
       # Hard path equalities with an identity block are condensed out;
       # restoration (regularized rows) uses the full saddle-point path.
@@ -882,34 +1086,37 @@ class IpPasSolver:
 
       def impl_cond(_):
         cd = kkt.condense(sys, iu, if_)
-        f = kkt.factor_pas(cd.sys, o.pivot_tol) if fac is None else fac
+        cs = lo(cd.sys)
+        f = kkt.factor_pas(cs, o.pivot_tol) if fac is None else fac
 
         def kkt_c(bb):
           rb = self._reduce(red, bb)
-          s_ = kkt.solve_factored(f, cd.sys, kkt.condense_rhs(cd, sys, rb, if_))
+          s_ = hi(kkt.solve_factored(f, cs, lo(kkt.condense_rhs(cd, sys, rb, if_))))
           return self._dereduce(red, bb, kkt.expand(cd, sys, rb, s_, if_)), f.ok
         return self._refine(sys, red, b, factor, kkt_c) + (f,)
 
       def impl_full(_):
-        f_full = kkt.factor_pas(sys, o.pivot_tol)
+        fs = lo(sys)
+        f_full = kkt.factor_pas(fs, o.pivot_tol)
 
         def kkt_f(bb):
-          s_ = kkt.solve_factored(f_full, sys, self._reduce(red, bb))
+          s_ = hi(kkt.solve_factored(f_full, fs, lo(self._reduce(red, bb))))
           return self._dereduce(red, bb, s_), f_full.ok
         out = self._refine(sys, red, b, factor, kkt_f)
         shape = jax.eval_shape(lambda: kkt.factor_pas(
-            kkt.condense(sys, iu, if_).sys, o.pivot_tol))
+            lo(kkt.condense(sys, iu, if_).sys), o.pivot_tol))
         return out + (_tmap(lambda l: jnp.zeros(l.shape, l.dtype), shape),)
 
-      res = jax.lax.cond(sys.resto, impl_full, impl_cond, None)
+      res = _bcond(sys.resto, impl_full, impl_cond, None)
       return res if return_fac else res[:3]
     if self.linear_backend == 'pas':
       # Factor once; every refinement solve reuses the factorization.
+      ss = lo(sys)
       if fac is None:
-        fac = kkt.factor_pas(sys, o.pivot_tol)
+        fac = kkt.factor_pas(ss, o.pivot_tol)
 
       def kkt_(bb):
-        sol_ = kkt.solve_factored(fac, sys, self._reduce(red, bb))
+        sol_ = hi(kkt.solve_factored(fac, ss, lo(self._reduce(red, bb))))
         return self._dereduce(red, bb, sol_), fac.ok
     else:
       def kkt_(bb):
@@ -1299,7 +1506,7 @@ class IpPasSolver:
         return (sel(c['cache_th']), sel(c['cache_barr']), sel(c['cache_ok']),
                 zero_c, jnp.full((K,), a))
 
-      th_v, br_v, ok_v, cvec, alphas = jax.lax.cond(
+      th_v, br_v, ok_v, cvec, alphas = _bcond(
           hit | skip_eval, lookup, evaluate, None)
       theta, barr, ok = th_v[0], br_v[0], ok_v[0]
       fill = is_bt & ~hit & ~skip_eval
@@ -1502,12 +1709,16 @@ class IpPasSolver:
     r = S.mode == 1
     return S._replace(orig=_where(r, S.orig, A), resto=_where(r, A, S.resto))
 
-  def _mu_update(self, S: State, A: AlgState):
+  def _mu_update(self, S: State, A: AlgState, params=None):
     """``IpMonotoneMuUpdate::update_barrier_parameter``."""
     o = self.opt
     cur = S.cur
     floor = max(min(o.tol, o.compl_inf_tol) / (o.barrier_tol_factor + 1.0),
                 o.mu_min)
+    if params is not None and 'mu_min' in params:
+      # Runtime override (continuation phases share one compiled program).
+      floor = jnp.maximum(min(o.tol, o.compl_inf_tol) /
+                          (o.barrier_tol_factor + 1.0), params['mu_min'])
     allowed = (jnp.asarray(o.mu_update_max_iter < 0) |
                (S.it < o.mu_update_max_iter) | (S.mode == 1))
 
@@ -1589,7 +1800,7 @@ class IpPasSolver:
     ``IpAlgorithm::optimize`` up to (and excluding) ``accept_trial_iterate``."""
     S = self._record(S, params)
     A = self._active(S)
-    S, A = self._mu_update(S, A)
+    S, A = self._mu_update(S, A, params)
     S, A, delta_w, sd_ok = self._search_dir(S, A)
 
     def do_ls(args):
@@ -1878,6 +2089,26 @@ class IpPasSolver:
                    info=S.info._replace(typ=jnp.asarray(T_X)))
     return self._check_orig(S)
 
+  def _best_update(self, S, obj, c, g, ok, params):
+    """Keep the lowest-objective iterate whose constraint violation (equality
+    and inequality rows, not the slack residual) is below
+    ``params['best_tol']`` and whose dynamics defect is below
+    ``params.get('best_tol_dyn', 1e-4)``. Disabled when the key is absent."""
+    if 'best_tol' not in params:
+      return S
+    lb, ub, flo, fhi = self._bounds()
+    gv = jnp.maximum(jnp.where(flo, lb - g, 0.0), jnp.where(fhi, g - ub, 0.0))
+    viol = jnp.maximum(_linf(c.ch),
+                       jnp.max(jnp.maximum(gv, 0.0), initial=0.0))
+    # Dynamics defects of a converged iterate are tiny; an absolute best_tol
+    # would admit e.g. an interpolated initial guess (small per-step defect).
+    dyn = jnp.maximum(_linf(c.c0), _linf(c.cd))
+    take = (ok & (viol <= params['best_tol']) &
+            (dyn <= params.get('best_tol_dyn', 1e-4)) & (obj < S.best_obj))
+    return S._replace(best_x=jnp.where(take, S.cur.x, S.best_x),
+                      best_w=jnp.where(take, S.cur.w, S.best_w),
+                      best_obj=jnp.where(take, obj, S.best_obj))
+
   # -------------------------------------------------------------------------
   # Main loop
   # -------------------------------------------------------------------------
@@ -1895,7 +2126,8 @@ class IpPasSolver:
     lb, ub, flo, fhi = self._bounds()
     it = Iterate(x, w, jnp.zeros((N, ni), dt), zero_rows,
                  jnp.zeros((N, ni), dt), jnp.zeros((N, ni), dt),
-                 ones_e, ones_e, zeros_e, zeros_e, jnp.asarray(o.mu_init, dt))
+                 ones_e, ones_e, zeros_e, zeros_e,
+                 jnp.asarray(params.get('mu_init', o.mu_init), dt))
     zdir = Direction(jnp.zeros_like(x), jnp.zeros_like(w),
                      jnp.zeros((N, ni), dt), zero_rows,
                      jnp.zeros((N, ni), dt), jnp.zeros((N, ni), dt), zeros_e,
@@ -1919,18 +2151,22 @@ class IpPasSolver:
               first_resto_iter=jnp.asarray(False), n_resto=jnp.asarray(0),
               trace=jnp.full((self._trace_cap, 12), jnp.nan, dt),
               trace_n=jnp.asarray(0), max_iter=jnp.asarray(max_iter),
-              stats=jnp.zeros((3,), jnp.int64))
+              stats=jnp.zeros((3,), jnp.int64),
+              best_x=x, best_w=w, best_obj=jnp.asarray(jnp.inf, dt))
 
     def cond(S_):
       return ((S_.status == CONTINUE) | (S_.pending != P_NONE)) & (
           S_.it < 3 * max_iter + 10)
 
     def body(S_):
-      lin = jax.lax.cond(S_.need_lin,
+      it0 = S_.it   # the iteration counter advances in this pass's check
+      lin = _bcond(S_.need_lin,
                          lambda: self._linearize(S_.cur, params),
                          lambda: S_.lin)
+      fresh = S_.need_lin & (S_.mode == 0)
       S_ = S_._replace(lin=lin, need_lin=jnp.asarray(False),
                        stats=S_.stats.at[2].add(S_.need_lin.astype(jnp.int64)))
+      S_ = self._best_update(S_, lin.obj, lin.c, lin.graw, fresh, params)
       # One switch per pass (no frequently taken identity branches: XLA
       # materializes every pass-through leaf of an untaken-work branch).
       def check(q):
@@ -1948,9 +2184,25 @@ class IpPasSolver:
       S_ = _scond((S_.status == CONTINUE) & (S_.pending == P_NONE) &
                   ~S_.need_lin,
                   lambda q: self._iteration(q, params), lambda q: q, S_)
+      if self.stop_fn is not None and 'stop_on' in params:
+        due = ((params['stop_on'] > 0) & (S_.it > it0) & (S_.mode == 0) &
+               (S_.status == CONTINUE) & (S_.it % self.stop_every == 0))
+
+        def stop_check(q):
+          ok = self.stop_fn(q.cur.x, q.cur.w, params)
+          return q._replace(
+              status=jnp.where(ok, USER_STOP, q.status),
+              pending=jnp.where(ok, P_NONE, q.pending),
+              best_x=jnp.where(ok, q.cur.x, q.best_x),
+              best_w=jnp.where(ok, q.cur.w, q.best_w),
+              best_obj=jnp.where(ok, -jnp.inf, q.best_obj))
+        S_ = _bcond(due, stop_check, lambda q: q, S_)
       return S_
 
     S = _swhile(cond, body, S)
+    if 'best_tol' in params:
+      tv = self._values(S.cur.x, S.cur.w, S.cur.s, params)
+      S = self._best_update(S, tv.obj, tv.c, tv.graw, S.mode == 0, params)
     S = self._record(S, params)
     return S
 
@@ -1968,15 +2220,68 @@ class IpPasSolver:
     key = jax.tree.structure(args), tuple(
         (jnp.shape(l), jnp.result_type(l)) for l in jax.tree.leaves(args))
     fn = self._compiled.get(key)
+    if fn is None and self.export_key is not None and self.export_dir:
+      try:
+        fn = self._exported_fn(args)
+        self._compiled[key] = fn
+      except Exception as e:  # export unavailable: trace as usual
+        print(f'ippas: export disabled ({type(e).__name__}: {e})')
+        self.export_dir = None
+        fn = None
     if fn is None:
       lowered = self._solve.lower(*args)
-      opts = {}
-      if jax.default_backend() == 'gpu':
-        # Work around an XLA GPU Triton-GEMM fusion crash on this program.
-        opts['xla_gpu_enable_triton_gemm'] = False
+      opts = compile_options()
       fn = lowered.compile(compiler_options=opts) if opts else lowered.compile()
       self._compiled[key] = fn
     return fn(*args)
+
+  _EXPORT_FIELDS = ('x', 'w', 'it', 'n_resto', 'status', 'best_obj',
+                    'best_x', 'best_w', 'stats', 'trace', 'trace_n')
+
+  def _exported_fn(self, args):
+    """Compiled solve from an on-disk jax.export artifact (created on first
+    use).  Returns a callable giving a light State view: cur.x, cur.w, it,
+    n_resto, status, best_obj, best_x, best_w, stats, trace, trace_n."""
+    leaves, in_def = jax.tree.flatten(args)
+    spec = repr(in_def) + repr([(tuple(l.shape), str(l.dtype)) for l in leaves])
+    h = hashlib.sha256((self.export_key + '|' + spec + '|' +
+                        jax.__version__ + '|' + jax.default_backend()).encode()
+                       ).hexdigest()[:40]
+    path = os.path.join(self.export_dir, h + '.jaxexp.pkl')
+
+    def flat(*ls):
+      params, x, w, mi = jax.tree.unflatten(in_def, list(ls))
+      S = self._solve_impl(params, x, w, mi)
+      return (S.cur.x, S.cur.w, S.it, S.n_resto, S.status, S.best_obj,
+              S.best_x, S.best_w, S.stats, S.trace, S.trace_n)
+    exp = None
+    if os.path.exists(path):
+      try:
+        with open(path, 'rb') as f:
+          exp = pickle.load(f)
+      except Exception:  # corrupt / incompatible: re-export
+        exp = None
+    if exp is None:
+      exp = jax.export.export(jax.jit(flat))(
+          *[jax.ShapeDtypeStruct(l.shape, l.dtype) for l in leaves])
+      # Pickle (jax's own serializer needs the optional flatbuffers package);
+      # the VJP hook is a closure and is not needed to call the export.
+      blob = pickle.dumps(dataclasses.replace(exp, _get_vjp=None))
+      os.makedirs(self.export_dir, exist_ok=True)
+      tmp = f'{path}.{os.getpid()}.tmp'
+      with open(tmp, 'wb') as f:
+        f.write(blob)
+      os.replace(tmp, path)
+    lowered = jax.jit(exp.call).lower(*leaves)
+    opts = compile_options()
+    comp = lowered.compile(compiler_options=opts) if opts else lowered.compile()
+    names = self._EXPORT_FIELDS
+
+    def fn(*a):
+      out = dict(zip(names, comp(*jax.tree.leaves(a))))
+      return types.SimpleNamespace(
+          cur=types.SimpleNamespace(x=out.pop('x'), w=out.pop('w')), **out)
+    return fn
 
   def compile(self, params: dict, x_init, w_init):
     """Ahead-of-time compile for the given argument shapes."""

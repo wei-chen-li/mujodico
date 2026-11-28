@@ -1,4 +1,5 @@
-"""BENCH COPY (2026-11-23) of handoff_2026-11-22/scripts/lfddp_v.py: only change = --kscale < 0 gives an open-loop LFDDP forward pass."""
+"""BENCH COPY (2026-11-23) of handoff_2026-11-22/scripts/lfddp_v.py: only changes = --kscale < 0 gives an open-loop LFDDP forward pass;
+(2026-11-24) the saved plan npz also holds us_work, the final working plan of the best round (no change in behaviour)."""
 """LFDDP: feasibility-driven DDP on the lifted LMS variables (x, u, cf), with model management.
 
 Problem (the same NLP IP-PAS solves; LMS transcription of the wrapper):
@@ -36,7 +37,7 @@ if '--par-ls' in sys.argv and sys.argv[sys.argv.index('--par-ls') + 1] != '0':
   os.environ['XLA_FLAGS'] = (os.environ.get('XLA_FLAGS', '') + ' --xla_force_host_platform_device_count=16').strip()
 import numpy as np
 import jax, jax.numpy as jp
-H_ = '/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs'
+H_ = '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs'
 sys.path.insert(0, H_ + '/handoff_2026-11-22/scripts')
 sys.path.insert(0, H_ + '/handoff_2026-11-14/followup/scripts')
 if '--face-ff' in sys.argv:   # planning-only per-face far-field contact candidates (trajopt/_src/face_ff.py)
@@ -261,7 +262,7 @@ if __name__ == '__main__':
   warm = 'init' if init_plan else opt('--warm', 'fixed' if '--warm-ip' in args else 'none', str)   # none | fixed | pip | init
   warm_ip = opt('--warm-ip', 20, int)  # fixed: IP iterations; pip: cap on IP iterations before a forced hand-off
   ip_mu = opt('--ip-mu', 1e-3); ip_mumin = opt('--ip-mumin', 1e-2); ip_stall = opt('--ip-stall', 20, int)
-  handoff_from = opt('--handoff-from', 'iterate', str)   # iterate (gapped IP iterate) | incumbent | true
+  handoff_from = opt('--handoff-from', 'auto', str)   # 2026-11-26 default A* (was iterate); iterate (gapped IP iterate) | incumbent | true
   restart = opt('--restart', 'sim', str)   # model-change restarts: sim (smoothed simulation of the incumbent's
                                            # controls) | true (incumbent's TRUE states, smoothed-law forces; gaps)
   cycle = opt('--cycle', 0, int)           # >0: when LFDDP exhausts its model changes short of the goal, re-explore
@@ -301,6 +302,17 @@ if __name__ == '__main__':
   ro_overlap = opt('--ro-overlap', 0, int)   # 1: IP read-outs overlap the next IP chunk (same iterates)
   ip_hess = opt('--ip-hess', 1.0)        # lifted IP dynamics-curvature weight (0: Gauss-Newton on the dynamics)
   ip_hess_cyc = opt('--ip-hess-cycle', None)   # the same, in fidelity-cycle excursions only (default: --ip-hess)
+  # 2026-11-26 exploration patience (handoff_2026-11-25_mech/HANDOFF_curvature_and_patience.md, workstream A); DEFAULT since
+  # 2026-11-26 = A* (--ip-guard 1 --ip-cap-first 160 --handoff-from auto, gate GA2); V15 = --ip-guard 0 --ip-cap-first -1 --handoff-from iterate
+  ip_guard = opt('--ip-guard', 1, int)          # default 1 since 2026-11-26 (A*); A-1: first exploration: before the true law RESPONDED (r* < (1 - tau) r_start)
+                                                # only the cap ends it; afterwards stall counted from the last tau-relative improvement
+  ip_cap_first = opt('--ip-cap-first', 160, int) # default 160 since 2026-11-26 (A*; old: -1); A-2: cap of the first exploration only (default --warm-ip); A-4: its iterations
+                                                # beyond --warm-ip are not counted in --total-budget
+  ip_restart = opt('--ip-restart', 0, int)      # A-5: first exploration: IP stopped on its own before the cap, no response ->
+                                                # restart from its iterate (fresh filter / barrier), at most 2 times
+  # --handoff-from (A-3) also: auto (incumbent if the true law responded in the first exploration, else the iterate) |
+  # itersim (the iterate's controls re-simulated under the smoothed law at the hand-off level) | autosim (incumbent or itersim);
+  # these apply to the FIRST hand-off from scratch; later hand-offs use the incumbent
   # (4) read-outs, (5) line search
   ro_every = opt('--ro-every', 1, int)
   par_ls = opt('--par-ls', 0, int)
@@ -309,7 +321,8 @@ if __name__ == '__main__':
       'sig0', 'sig_min', 'kappa', 'stall', 'budget', 'stop_tol', 'max_boosts', 'vel_w', 'curv', 'readout', 'tol_d',
       'lin_dev', 'bf_dev', 'reg0', 'mu0', 'mu_fac', 'lm', 'kscale', 'sig_ddp', 'mistrust', 'tau', 'eta', 'warm',
       'warm_ip', 'ip_mu', 'ip_mumin', 'ip_stall', 'handoff_from', 'nu_merit', 'ro_every', 'ls_mode', 'dwell',
-      'handoff_mucut', 'restart', 'cycle', 'ip_cycle', 'total_budget', 'vcyc', 'v_up', 'v_cap', 'v_stall', 'v_guard', 'v_budget', 'ip_ro', 'ip_ro_scope', 'v_restart', 'from_us', 'v_level', 'v_reset', 'prog_stall', 'v_bud_cycle', 'v_top', 'ip_hess', 'lpec', 'lpec_d0', 'ls_spec', 'lpec_solver', 'lpec_par', 'lpec_par_lazy', 'lpec_start', 'ro_overlap', 'v_local', 'ip_hess_cyc')}
+      'handoff_mucut', 'restart', 'cycle', 'ip_cycle', 'total_budget', 'vcyc', 'v_up', 'v_cap', 'v_stall', 'v_guard', 'v_budget', 'ip_ro', 'ip_ro_scope', 'v_restart', 'from_us', 'v_level', 'v_reset', 'prog_stall', 'v_bud_cycle', 'v_top', 'ip_hess', 'lpec', 'lpec_d0', 'ls_spec', 'lpec_solver', 'lpec_par', 'lpec_par_lazy', 'lpec_start', 'ro_overlap', 'v_local', 'ip_hess_cyc', 'ip_guard', 'ip_cap_first', 'ip_restart')}
+  cfg['env'] = {k_: v_ for k_, v_ in os.environ.items() if k_.split('_')[0] in ('ROUND', 'VISC', 'SMOOTH', 'CLOSURE', 'SELECT', 'ROB', 'FULLLAW', 'LPEC', 'HOMO', 'PLAN', 'DOME')}   # 2026-11-25 patch settings
   a, b = (int(v) for v in rng_.split(':'))
   CPUS = jax.devices('cpu'); CPU = CPUS[0]; GPU = jax.devices()[0]
   DL = GPU if lin_dev == 'gpu' else CPU; DB = GPU if bf_dev == 'gpu' else CPU
@@ -323,9 +336,15 @@ if __name__ == '__main__':
     task = make_task(name, seed)
     if S is None:
       PHip = dict(smoothing=sig0, iters=10, hess=[ip_hess, 0, 0], mu_init=ip_mu, mu_min=ip_mumin)
-      lms = IppasLiftedMultipleShooting(task, smoothing_schedule=[PHip], max_iter=(max(10, warm_ip + 10) if v_guard < 3 else total_budget), **LMS_KW)
+      lms = IppasLiftedMultipleShooting(task, smoothing_schedule=[PHip], max_iter=(max(10, max(warm_ip, ip_cap_first) + 10) if v_guard < 3 else max(total_budget, ip_cap_first + 10)), **LMS_KW)
       truem = IppasLiftedMultipleShooting(task)
-      S = LFDDP(task, lms, vel_w=vel_w, curv=curv, clear_w=opt('--clear-w', None, float),
+      lms_d = lms
+      if os.environ.get('ROUND_SPLIT') == '1':   # 2026-11-26 B-ii phase split: LFDDP (and LPEC) on a second planning model whose
+        # far-field margin carries a +1e-9 marker; round_patch.blur_of gives it the TRUE normals, the lifted IP keeps the blur
+        lms_d = IppasLiftedMultipleShooting(task, smoothing_schedule=[PHip], max_iter=(max(10, max(warm_ip, ip_cap_first) + 10) if v_guard < 3 else max(total_budget, ip_cap_first + 10)),
+                                            **dict(LMS_KW, far_field_margin=LMS_KW['far_field_margin'] + 1e-9))
+        print('ROUND_SPLIT: LFDDP model far-field margin', LMS_KW['far_field_margin'] + 1e-9, flush=True)
+      S = LFDDP(task, lms_d, vel_w=vel_w, curv=curv, clear_w=opt('--clear-w', None, float),
                 clear_margin=opt('--clear-margin', 0.0))
       trans = lms.transcription
       qidx = list(task.quaternion_w_idxs)
@@ -336,18 +355,46 @@ if __name__ == '__main__':
       _troll = truem._rollout
       _true_step = truem.transcription.true_step
       _sc = lambda Q, g, x: jp.where(jp.all(jp.isfinite(x)), util.state_cost(Q, g, x, qidx), jp.inf)
+      # 2026-11-25 SELECT=cost (HANDOFF_reliability.md E-R1): among SOLVED plans (metric < 0.01) prefer the lower TRUE
+      # trajectory cost J = sum_k [task stage cost + SEL_JV |actuated joint vel|^2 + SEL_OV relu(|v_obj| - SEL_VMAX)^2];
+      # key = metric if unsolved, else 0.005 + 0.005 J / (J + SEL_J0) in [0.005, 0.01) -- every 'lower is better'
+      # comparison then selects by J among solved plans, and a solved run keeps optimizing (key > stop_tol).
+      _sel = os.environ.get('SELECT', '') == 'cost'
+      _m = task.model
+      _jv = jp.asarray(sorted({_m.nq + int(_m.jnt_dofadr[int(_m.actuator_trnid[i_, 0])]) for i_ in range(_m.nu)}), int)
+      _ov = jp.asarray([_m.nq + int(_m.jnt_dofadr[j_]) for j_ in range(_m.njnt) if _m.jnt_type[j_] == 0], int)
+      _Qst = jp.asarray(task.Q); _gst = jp.asarray(task.x_goal)
+      _sjv = float(os.environ.get('SEL_JV', '1')); _sov = float(os.environ.get('SEL_OV', '10'))
+      _svm = float(os.environ.get('SEL_VMAX', '0.3')); _sj0 = float(os.environ.get('SEL_J0', '30'))
+      def _jstep(x):
+        c = util.state_cost(_Qst, _gst, x, qidx) + _sjv * jp.sum(x[_jv] ** 2)
+        if _ov.shape[0]:
+          v_ = jp.stack([x[_ov + i_] for i_ in range(3)], 1)
+          c = c + _sov * jp.sum(jp.maximum(jp.sqrt(jp.sum(v_ * v_, 1) + 1e-12) - _svm, 0.0) ** 2)
+        return c
+      def _key(Q, g, xN, J):
+        r_ = _sc(Q, g, xN)
+        if not _sel:
+          return r_
+        return jp.where(r_ < 0.01, 0.005 + 0.005 * J / (J + _sj0), r_)
       @jax.jit
       def true_eval(Q, g, x0, us):
+        X, _ = _troll(x0, us, jp.asarray(0.0))
+        J = jp.sum(jax.vmap(_jstep)(X[1:])) if _sel else 0.0
+        return _key(Q, g, X[-1], J)
+      @jax.jit
+      def true_metric(Q, g, x0, us):   # the plain success metric (final reporting under SELECT=cost)
         X, _ = _troll(x0, us, jp.asarray(0.0))
         return _sc(Q, g, X[-1])
       def _true_one(s, Q, g, Xp, Up, K):
         """true-law rollout with gains s*K about the plan (s = 0: open loop)"""
-        def body(x, k):
+        def body(c, k):
+          x, J = c
           u = jp.clip(Up[k] + s * (K[k] @ (x - Xp[k])), S.lb, S.ub)
           xn, _ = _true_step(x, u, jp.asarray(0.0))
-          return xn, u
-        xN, Ua = jax.lax.scan(body, Xp[0], jp.arange(Up.shape[0]))
-        return _sc(Q, g, xN), Ua
+          return (xn, J + (_jstep(xn) if _sel else 0.0)), u
+        (xN, J), Ua = jax.lax.scan(body, (Xp[0], jp.asarray(0.0)), jp.arange(Up.shape[0]))
+        return _key(Q, g, xN, J), Ua
       true_both = jax.jit(jax.vmap(_true_one, in_axes=(0, None, None, None, None, None)))   # fused: open + feedback
       true_one = jax.jit(_true_one)
       par_ro = ls_mode == 'par' and len(CPUS) >= 7
@@ -365,13 +412,57 @@ if __name__ == '__main__':
           setattr(S, _n, ExportedJit(getattr(S, _n), 'S' + _n, _fk, _xd))
         true_eval = ExportedJit(true_eval, 'true_eval', _fk, _xd); true_both = ExportedJit(true_both, 'true_both', _fk, _xd)
         true_one = ExportedJit(true_one, 'true_one', _fk, _xd); plan_goal = ExportedJit(plan_goal, 'plan_goal', _fk, _xd)
+      # 2026-11-25 SELECT=robust (HANDOFF_model_homotopy.md E-D3): a SOLVED candidate (plain metric < 0.01) gets the key
+      # 0.002 + 0.09 r if its open-loop true rollout also solves under all 6 constant pushes +-ROB_ALPHA m g on the scored
+      # object (rho = 1; below --stop-tol, the run ends), else 0.005 + 0.004 (1 - rho) + 0.09 r (< 0.01: the run continues
+      # at most ROB_EXTRA iterations after the first plain solve).  Unsolved candidates keep the plain metric.
+      _rob = os.environ.get('SELECT', '') == 'robust'
+      if _rob:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'handoff_2026-11-24_pace', 'scripts'))
+        from robust_judge import RobustJudge
+        _RJ = RobustJudge(task, os.environ.get('ROB_OBJ', 'cubeA')); _RF = jp.asarray(_RJ.forces(float(os.environ.get('ROB_ALPHA', '0.1'))))
+        _rob_n = [0]
+        def _rho(Q, g, x0_, us_):
+          _rob_n[0] += 1
+          return float(np.mean(np.asarray(_RJ._metrics(toC(x0_), toC(us_), toC(_RF), toC(Q), toC(g))) < 0.01))
+        def _rkey(r, Q, g, x0_, us_):
+          r = float(r)
+          if r >= 0.01:
+            return r
+          rho_ = _rho(Q, g, x0_, us_)
+          return (0.002 if rho_ >= 1.0 else 0.005 + 0.004 * (1.0 - rho_)) + 0.09 * r
+        _te0, _tb0, _to0 = true_eval, true_both, true_one
+        def true_eval(Q, g, x0_, us_):
+          return _rkey(_te0(Q, g, x0_, us_), Q, g, x0_, us_)
+        def true_both(sv_, Q, g, Xp, Up, K):
+          rs_, Us_ = _tb0(sv_, Q, g, Xp, Up, K); rs_ = np.array(rs_, float)
+          for i_ in range(len(rs_)):
+            rs_[i_] = _rkey(rs_[i_], Q, g, Xp[0], Us_[i_])
+          return rs_, Us_
+        def true_one(s_, Q, g, Xp, Up, K):
+          r_, Ua_ = _to0(s_, Q, g, Xp, Up, K)
+          return _rkey(r_, Q, g, Xp[0], Ua_), Ua_
     else:
       lms.update(task); truem.update(task)
+      if lms_d is not lms:
+        lms_d.update(task)
+      if _rob:
+        _RJ = RobustJudge(task, os.environ.get('ROB_OBJ', 'cubeA'))
     Qm = jp.asarray(getattr(task, 'metric_Q', task.Q)); g0 = jp.asarray(task.x_goal); x0 = jp.asarray(task.x_0)
     QmC, g0C, x0C = toC(Qm), toC(g0), toC(x0); x0B = toB(x0); QmB, g0B = toB(Qm), toB(g0)
     N, nu, nx = S.N, S.nu, S.nx
     p_base = trans.params
-    Pof = lambda boosts: dataclasses.replace(p_base, Qf=p_base.Qf * 10.0 ** boosts) if boosts else p_base
+    # 2026-11-24 HOMOTOPY over the smoothing ladder (env HOMO_P > 0): params.aux_w = clip((sig / HOMO_SREF) ** HOMO_P, 1,
+    # HOMO_MAX) multiplies the auxiliary stage-cost terms (closure patch): strong at coarse levels, 1 at sig <= HOMO_SREF.
+    # Task cost and contact barrier unchanged.  aux_w is always an array (a float/array mix would retrace the jits).
+    _homo_p = float(os.environ.get('HOMO_P', '0') or 0); _homo_sref = float(os.environ.get('HOMO_SREF', '0.01'))
+    _homo_max = float(os.environ.get('HOMO_MAX', '100'))
+    def _auxw(sig_):
+      if _homo_p <= 0 or sig_ is None:
+        return 1.0
+      return float(min(max((sig_ / _homo_sref) ** _homo_p, 1.0), _homo_max))
+    def Pof(boosts, sig_=None):
+      return dataclasses.replace(p_base, Qf=p_base.Qf * 10.0 ** boosts if boosts else p_base.Qf, aux_w=jp.asarray(_auxw(sig_)))
     T = dict(ip=0.0, lin=0.0, bwd=0.0, fwd=0.0, true=0.0, xfer=0.0, ro=0.0, n_bwd=0, n_ls=0)
     def tg(us):
       t0 = time.perf_counter(); r = float(true_eval(QmC, g0C, x0C, toC(us))); T['true'] += time.perf_counter() - t0
@@ -383,12 +474,28 @@ if __name__ == '__main__':
     tic = time.perf_counter()
     U_from = None if from_us is None else np.asarray(np.load(from_us.format(seed=seed))['us'])
     lp_log = []; lp_D = lpec_d0; lp_shrink = 0; best = None; tot_it = 0; tot_ip = 0; lp_step = None
+    _lp_probe = int(os.environ.get('LPEC_PROBE', '0') or 0)
+    _rob_extra = int(os.environ.get('ROB_EXTRA', '200'))
+    _lp_stall_max = int(os.environ.get('LPEC_STALL', '0') or 0)   # E-L3: in-ladder LPEC steps per round
+    _LPI = {}
+    def _inner_lp(us, D):
+      if 'f' not in _LPI:
+        if os.environ.get('LPEC_EXT') == '1':
+          sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'handoff_2026-11-24_pace', 'scripts'))
+          from lpec_step_ext import make_lpec as _mk
+        else:
+          from lpec_step import make_lpec as _mk
+        _LPI['f'] = _mk(task, S, truem, lms_d)
+      return _LPI['f'](us, D)
+    _lp_mode = os.environ.get('LPEC_PROBE_MODE', 'abs'); _lp_win = int(os.environ.get('LPEC_PROBE_WIN', '150'))
     def run_round(U_from, lpec_round):   # one PLF-V solve; round 0 from scratch (or --from-us), LPEC rounds from a step
       sig = sig0; boosts = 0; mu = mu0
       U = toB(jp.zeros((N, nu))) if U_from is None else toB(jp.asarray(U_from))
       X, C = sim(U, sig)
       u_inc = U; r_inc = tg(U); r0 = r_inc; its_ok = None; t_ok = None
+      _rh = [(0, 0.0, round(float(r_inc), 5))]; _t_rr = time.perf_counter()   # 2026-11-25: round progress (n_its, s, best r) for offline abort-rule replay
       ip_its = 0; handoff = None; events = []; streams = []; cyc_log = []; jc = 0; r_cyc = None
+      ip_free = 0; hf_later = 'incumbent' if handoff_from in ('auto', 'itersim', 'autosim') else handoff_from; hf_first = hf_later
       def restart_point(us, sig_, mode):
         """sim: smoothed-law simulation of us; true: the TRUE-law states of us with smoothed-law forces (consistent
         per stage; dynamics gaps where the smoothed and true laws differ, which FDDP / the IP close)."""
@@ -408,6 +515,11 @@ if __name__ == '__main__':
         if mode == 'iterate' and Sip is not None:
           Wi = np.asarray(Sip.cur.w)
           return toB(jp.asarray(np.asarray(Sip.cur.x))), toB(jp.asarray(Wi[:, :nu])), toB(jp.asarray(Wi[:, nu:]))
+        if mode == 'itersim' and Sip is not None:   # A-3b: a consistent smoothed-law trajectory of the iterate's controls
+          Ui_ = toB(jp.asarray(np.asarray(Sip.cur.w)[:, :nu]))
+          Xi_, Ci_ = sim(Ui_, sig_)
+          if bool(jp.all(jp.isfinite(Xi_))):
+            return Xi_, Ui_, Ci_
         Xr, Cr = restart_point(u_inc, sig_, mode if mode in ('true', 'auto') else 'sim')
         return Xr, u_inc, Cr
 
@@ -543,13 +655,13 @@ if __name__ == '__main__':
         streams.append(dict(sig=sig_c, r_start=None, stream=stream, hand='local-' + hand, idle=int(idle.sum())))
         return hand, k_it, int(idle.sum())
       def explore(Us, Xs, Cs, sig_, boosts_, cap, stall_=None, guard_ref=None, stall_guard=False, ro_lqr=False, hard_cap=None,
-                  hess_=None):
+                  hess_=None, guard_first=False, restart_n=0):
         """Lifted IP exploration (PIP loop: IP chunks of 5, true-law read-outs, ratio test, stall) from (Xs, Us, Cs)
         at smoothing sig_ until its first model-change event.  Updates the incumbent."""
         nonlocal r_inc, u_inc, its_ok, t_ok
         t0 = time.perf_counter()
         with _PLOCK:   # the transcription's parameters are shared by concurrent rounds
-          trans.params = Pof(boosts_)
+          trans.params = Pof(boosts_, sig_)
           prm = lms._params(dict(PHip, smoothing=sig_, **({} if hess_ is None else dict(hess=[hess_, 0, 0]))))
           trans.params = p_base
         prm['hom'] = jp.asarray([sig_, 1.0, 0.0, sig_, S.base])
@@ -559,20 +671,21 @@ if __name__ == '__main__':
         stall_ = ip_stall if stall_ is None else stall_
         g_ref = r0 if guard_ref is None else guard_ref
         stream = []
+        rpg_ = r_inc; lpg_ = 0; responded = False; it_off = 0; n_rst = 0; rst_log = []   # A-1 / A-5 state
         while True:
-          it_ip = int(Sip.it)
+          it_ip = it_off + int(Sip.it)
           nxt = None
           if ro_overlap:   # same read-out, but the next IP chunk runs on the GPU while the CPU reads out this iterate
             t1 = time.perf_counter()
             Wg_ = toB(Sip.cur.w[:, :nu]); Xg_ = toB(Sip.cur.x); Cg_ = toB(Sip.cur.w[:, nu:])
-            lin_ = lambda: S._lin(toL(Xg_), toL(Wg_), toL(Cg_), toL(jp.asarray(S.base * sig_)), toL(Pof(boosts_)),
+            lin_ = lambda: S._lin(toL(Xg_), toL(Wg_), toL(Cg_), toL(jp.asarray(S.base * sig_)), toL(Pof(boosts_, sig_)),
                                   toL(jp.zeros((N, nx))), toL(jp.asarray(mu0)))
             if ro_lqr and DL is GPU:   # GPU work of the read-out goes before the chunk on the stream
               Ll = lin_(); AB_ = (toB(Ll[0]), toB(Ll[1])); jax.block_until_ready(AB_)
             WC_, XC_ = toC(Wg_), toC(Xg_); jax.block_until_ready((WC_, XC_, Cg_))
             p = float(plan_goal(toG(Qm), toG(g0), Sip.cur.x))
             if HS.paused(Sip) and it_ip < max(cap, hard_cap or 0):
-              nxt = HS.resume(prm, Sip, it_ip + 5)
+              nxt = HS.resume(prm, Sip, int(Sip.it) + 5)
             T['ro'] += time.perf_counter() - t1
             t1 = time.perf_counter()
             if ro_lqr:
@@ -586,7 +699,7 @@ if __name__ == '__main__':
             T['true'] += time.perf_counter() - t1
           else:
             if ro_lqr:
-              r, Wg = readout_ip(Sip, sig_, Pof(boosts_))
+              r, Wg = readout_ip(Sip, sig_, Pof(boosts_, sig_))
             else:
               Wg = Sip.cur.w[:, :nu]; r = tg(Wg)
             p = float(plan_goal(toG(Qm), toG(g0), Sip.cur.x))
@@ -603,20 +716,32 @@ if __name__ == '__main__':
             r_inc, u_inc, last_acc = r, toB(Wg), it_ip
             if first_resp or r_inc < (1.0 - tau) * rp_:   # the progress window starts at the true law's first response
               lp_, rp_ = it_ip, r_inc
+            if r_inc < (1.0 - tau) * rpg_:   # A-1: a meaningful (tau-relative) response of the true law
+              lpg_, rpg_, responded = it_ip, r_inc, True
             if its_ok is None and r_inc < 0.01:
               its_ok = it_ip; t_ok = time.perf_counter() - tic
           if r_inc <= stop_tol:
             hand = 'done'; break
-          # stall_guard: before the true law has responded in this excursion (no new incumbent yet) only the cap ends it
-          stalled = it_ip - (lp_ if use_prog else last_acc) >= stall_ and not (stall_guard and last_acc == 0)
+          if guard_first:   # A-1: before a meaningful response only the cap (or the IP itself) ends the first exploration
+            mis = mis and responded
+            stalled = responded and it_ip - lpg_ >= stall_
+          else:
+            # stall_guard: before the true law has responded in this excursion (no new incumbent yet) only the cap ends it
+            stalled = it_ip - (lp_ if use_prog else last_acc) >= stall_ and not (stall_guard and last_acc == 0)
           # hard_cap: the discovery cap only binds before the true law has responded; afterwards stall/mistrust end the
           # excursion (a budget stop is not a stall), bounded by hard_cap (the run's remaining budget)
           capped = it_ip >= cap if (hard_cap is None or last_acc == 0) else it_ip >= hard_cap
+          if not (mis or stalled or capped) and not HS.paused(Sip) and n_rst < restart_n and not responded and it_ip < cap - 5:
+            # A-5: the IP stopped on its own before the cap without a response: restart from its iterate (fresh filter, barrier)
+            rst_log.append((it_ip, int(Sip.status))); n_rst += 1; it_off = it_ip
+            Sip = HS.start(prm, toG(Sip.cur.x), toG(Sip.cur.w), 5, max_iter=cap - it_ip)
+            continue
           if mis or stalled or capped or not HS.paused(Sip):
             hand = 'mistrust' if mis else ('stall' if stalled else 'cap'); break
-          Sip = nxt if nxt is not None else HS.resume(prm, Sip, it_ip + 5)
+          Sip = nxt if nxt is not None else HS.resume(prm, Sip, int(Sip.it) + 5)
         T['ip'] += time.perf_counter() - t0
-        streams.append(dict(sig=sig_, r_start=r_ref, stream=stream, hand=hand))
+        streams.append(dict(sig=sig_, r_start=r_ref, stream=stream, hand=hand, status=int(Sip.status), paused=bool(HS.paused(Sip)),
+                            responded=responded, restarts=rst_log))
         return Sip, hand, it_ip
 
       # ---------------- phase A: lifted IP exploration ----------------
@@ -658,7 +783,15 @@ if __name__ == '__main__':
                                          ip_hess_cyc)
           sig = s_first
         else:
-          Sip, handoff, ip_its = explore(U, X, C, sig0, 0, warm_ip, ro_lqr=(ip_ro == 'lqr' and ip_ro_scope == 'all'))
+          Sip, handoff, ip_its = explore(U, X, C, sig0, 0, ip_cap_first if ip_cap_first > 0 else warm_ip,
+                                         ro_lqr=(ip_ro == 'lqr' and ip_ro_scope == 'all'), guard_first=bool(ip_guard),
+                                         restart_n=2 if ip_restart else 0)
+          if ip_cap_first > 0:   # A-4: the first exploration's iterations beyond --warm-ip are free of --total-budget
+            ip_free = max(0, ip_its - warm_ip)
+          if handoff_from in ('auto', 'autosim'):
+            hf_first = 'incumbent' if streams[-1]['responded'] else ('iterate' if handoff_from == 'auto' else 'itersim')
+          elif handoff_from == 'itersim':
+            hf_first = 'itersim'
         # PIP's model-management decision at the hand-off
         if handoff != 'done':
           if sig_ddp > 0:
@@ -668,15 +801,35 @@ if __name__ == '__main__':
           else:
             boosts = 1
           events.append(('handoff-' + handoff, ip_its, sig, boosts))
-        X, U, C = start_point(Sip, sig, handoff_from)
-      P = Pof(boosts)
+        if hf_first != hf_later:
+          events.append(('handoff-from', hf_first))
+        X, U, C = start_point(Sip, sig, hf_first)
+      P = Pof(boosts, sig)
       # ---------------- phase B: LFDDP ----------------
       lam = jp.zeros((N, nx))
       reg = reg0; it = 0; last_acc = 0; trace = []; reason = 'budget'; n_acc = 0
+      _lps = [0]
+      _lp_hist = []
       last_prog = 0; r_prog = r_inc
       P_rec = None; R_rec = None; alpha = None; last_change = 0; n_cycle = 0; n_v = 0
       J = float(S._cost(X, U, C, toB(P), toB(jp.asarray(mu))))
-      while it < budget + v_budget * n_v and handoff != 'done' and r_inc > stop_tol and ip_its + it < total_budget + v_budget * n_v:
+      while it < budget + v_budget * n_v and handoff != 'done' and r_inc > stop_tol and ip_its - ip_free + it < total_budget + v_budget * n_v \
+          and not (_rob and its_ok is not None and ip_its + it - its_ok > _rob_extra):
+        # 2026-11-24 LPEC screening (env LPEC_PROBE > 0): an LPEC round's re-solve is a probe of LPEC_PROBE iterations
+        # (IP + LFDDP); it continues only if it has already beaten the pre-round best by the acceptance margin tau.
+        # (Screening the raw step's true goal instead would have dropped 64 of 65 accepted rounds: the re-solve does the work.)
+        if lpec_round and (not _rh or _rh[-1][2] != round(float(r_inc), 5) or (ip_its + it) - _rh[-1][0] >= 25):
+          _rh.append((ip_its + it, round(time.perf_counter() - _t_rr, 1), round(float(r_inc), 5)))
+        if lpec_round and _lp_probe > 0:
+          _n = ip_its + it; _lp_hist.append((_n, r_inc))
+          if _n >= _lp_probe and r_inc >= (1.0 - tau) * best['r']:
+            if _lp_mode == 'rate':   # 2026-11-25: abort only a round that is FLAT over the last _lp_win iterations
+              _old = [r_ for n_, r_ in _lp_hist if n_ <= _n - _lp_win]
+              flat = bool(_old) and (_old[-1] - r_inc) < tau * _old[-1]
+            else:
+              flat = True
+            if flat:
+              reason = 'lpec-screened'; events.append(('lpec-screened', _n, round(r_inc, 4), round(best['r'], 4))); break
         it += 1
         eps = jp.asarray(S.base * sig)
         t0 = time.perf_counter()
@@ -835,15 +988,15 @@ if __name__ == '__main__':
         prog_on = prog_stall == 2 or (prog_stall == 1 and n_v > 0)
         # the feasible phase's budget ends short of the goal: as exhausted as a finished ladder -> fidelity cycle
         force_cycle = (vcyc and v_bud_cycle and n_v < vcyc and warm == 'pip' and r_inc >= 0.01 and it >= budget + v_budget * n_v
-                       and ip_its + it < total_budget + v_budget * (n_v + 1))
+                       and ip_its - ip_free + it < total_budget + v_budget * (n_v + 1))
         if conv or mis or force_cycle or it - (last_prog if prog_on else last_acc) >= stall:
           why = 'mistrust' if mis else ('converged' if conv else 'stall')
           inacc = sig > sig_min * 1.0001 and abs(sgoal(u_inc, sig) - sgoal(u_inc, sig_min)) > kappa * r_inc
           if not force_cycle and sig > sig_min * 1.0001 and (inacc or boosts >= max_boosts):
             sig = max(sig_min, sig * 0.1); mu = mu * mu_fac; events.append((why + '-sharpen', it, sig))
           elif boosts < max_boosts and not force_cycle:
-            boosts += 1; P = Pof(boosts); events.append((why + '-boost', it, boosts))
-          elif not force_cycle and cycle and n_cycle < cycle and warm == 'pip' and ip_its + it < total_budget:
+            boosts += 1; P = Pof(boosts, sig); events.append((why + '-boost', it, boosts))
+          elif not force_cycle and cycle and n_cycle < cycle and warm == 'pip' and ip_its - ip_free + it < total_budget:
             # the feasible phase is stuck at a local minimum short of the goal: re-explore with the lifted IP
             n_cycle += 1
             Xr, Cr = restart_point(u_inc, sig, restart)
@@ -851,11 +1004,24 @@ if __name__ == '__main__':
             ip_its += its_c; events.append(('cycle-' + hand, it, its_c))
             if hand == 'done':
               reason = 'done'; break
-            X, U, C = start_point(Sip, sig, handoff_from)
-            J = float(S._cost(X, U, C, toB(P), toB(jp.asarray(mu)))); reg = reg0
+            X, U, C = start_point(Sip, sig, hf_later)
+            P = Pof(boosts, sig); J = float(S._cost(X, U, C, toB(P), toB(jp.asarray(mu)))); reg = reg0
             last_acc = it; lam = jp.zeros((N, nx)); P_rec = None; last_change = it; last_prog, r_prog = it, r_inc
             continue
-          elif vcyc and n_v < vcyc and warm == 'pip' and r_inc >= 0.01 and ip_its + it < total_budget + v_budget * (n_v + 1):
+          elif (_lp_stall_max > 0 and _lps[0] < _lp_stall_max and not force_cycle and r_inc >= 0.01
+                and sig <= sig_min * 1.0001 and ip_its - ip_free + it < total_budget + v_budget * (n_v + 1)):
+            # 2026-11-25 E-L3: LPEC step at an intermediate stall (finest level exhausted, before the coarse fidelity
+            # cycle); LFDDP restarts from the step.  The incumbent only moves on a better true read-out (safe).
+            _lps[0] += 1
+            stp_ = _inner_lp(np.asarray(u_inc), lpec_d0)
+            events.append(('lpec-stall', it, stp_.get('nbi'), stp_.get('released'),
+                           None if stp_.get('U1') is None else round(float(stp_['goal_true']), 4)))
+            if stp_.get('U1') is not None:
+              U = toB(jp.asarray(stp_['U1'])); X, C = restart_point(U, sig, 'sim')
+              P = Pof(boosts, sig); J = float(S._cost(X, U, C, toB(P), toB(jp.asarray(mu)))); reg = reg0
+              last_acc = it; lam = jp.zeros((N, nx)); P_rec = None; last_change = it; last_prog, r_prog = it, r_inc
+              continue
+          elif vcyc and n_v < vcyc and warm == 'pip' and r_inc >= 0.01 and ip_its - ip_free + it < total_budget + v_budget * (n_v + 1):
             # fidelity cycle: the fine model is exhausted short of the goal -> re-explore from the incumbent at a coarse
             # level with the discovery barrier; coarsen further (x10) after a cycle without sufficient decrease
             if r_cyc is not None:
@@ -877,7 +1043,7 @@ if __name__ == '__main__':
               Xr, Ur, Cr = cycle_start(u_inc, sig_c, v_restart or restart)
               Sip, hand, its_c = explore(Ur, Xr, Cr, sig_c, 0, v_cap if v_cap > 0 else warm_ip,
                                          v_stall if v_stall > 0 else None, r_cyc if v_guard else None, v_guard >= 2, ip_ro == 'lqr',
-                                         min(total_budget - 10, total_budget + v_budget * n_v - ip_its - it) if v_guard >= 3 else None,
+                                         min(total_budget - 10, total_budget + v_budget * n_v - (ip_its - ip_free) - it) if v_guard >= 3 else None,
                                          ip_hess_cyc)
               ip_its += its_c
             prod = r_inc < r_cyc or v_reset == 'always'
@@ -892,39 +1058,44 @@ if __name__ == '__main__':
                 sig = sig * 0.1
               else:
                 boosts = 1
-              P = Pof(boosts)
-              X, U, C = start_point(Sip, sig, handoff_from)
+              P = Pof(boosts, sig)
+              X, U, C = start_point(Sip, sig, hf_later)
             else:      # nothing found: keep the fine model, next cycle one level coarser
               jc += 1; r_cyc = None
               if v_level not in ('acc', 'tr') and jc > v_up:
                 reason = 'exhausted'; break
-              X, U, C = start_point(None, sig, handoff_from)
+              X, U, C = start_point(None, sig, hf_later)
               # force the next exhaustion check immediately
-            J = float(S._cost(X, U, C, toB(P), toB(jp.asarray(mu)))); reg = reg0
+            P = Pof(boosts, sig); J = float(S._cost(X, U, C, toB(P), toB(jp.asarray(mu)))); reg = reg0
             last_acc = it if prod else it - stall; lam = jp.zeros((N, nx)); P_rec = None; last_change = it
             last_prog, r_prog = last_acc, r_inc
             continue
           else:
             reason = 'exhausted'; break
-          U = u_inc; X, C = restart_point(U, sig, restart); J = float(S._cost(X, U, C, toB(P), toB(jp.asarray(mu)))); reg = reg0
+          U = u_inc; X, C = restart_point(U, sig, restart); P = Pof(boosts, sig); J = float(S._cost(X, U, C, toB(P), toB(jp.asarray(mu)))); reg = reg0
           last_acc = it; lam = jp.zeros((N, nx)); P_rec = None; last_change = it; last_prog, r_prog = it, r_inc
       if handoff == 'done' or r_inc <= stop_tol:
         reason = 'done'
-      return dict(r=r_inc, u=u_inc, reason=reason, handoff=handoff, sig=sig, mu=mu, boosts=boosts, P=P, events=events,
+      return dict(ip_free=ip_free, u_work=U, r=r_inc, u=u_inc, reason=reason, handoff=handoff, sig=sig, mu=mu, boosts=boosts, P=P, events=events,
                   trace=trace, cycles=n_v, fine_cycles=n_cycle, cyc_log=cyc_log, streams=streams, its_ok=its_ok, t_ok=t_ok,
-                  it=it, ip_its=ip_its)
+                  it=it, ip_its=ip_its, hist=_rh + [(ip_its + it, round(time.perf_counter() - _t_rr, 1), round(float(r_inc), 5))])
 
     best = run_round(U_from, False); tot_it, tot_ip = best['it'], best['ip_its']
+    r_round0 = float(best['r']); u_round0 = np.asarray(best['u'])   # 2026-11-25: plan entering the first LPEC round (C3)
     # branch-step fallback: every smoothed level is exhausted short of the goal.  The best plan of all rounds is the
     # incumbent (monotone); a round is accepted if it lowers the best true goal by the fraction tau.  With --lpec-par k,
     # the next k trust radii of the shrink sequence (D, D/2.5, D/6.25) are tried at once, as concurrent rounds.
     while lpec and best['r'] >= 0.01 and len(lp_log) < lpec:
       if lp_step is None:
-        from lpec_step import make_lpec
-        _grb_step = make_lpec(task, S, truem, lms)
+        if os.environ.get('LPEC_EXT') == '1':   # 2026-11-24: extended LPEC (candidate press + release branches; use --lpec-solver grb)
+          sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'handoff_2026-11-24_pace', 'scripts'))
+          from lpec_step_ext import make_lpec
+        else:
+          from lpec_step import make_lpec
+        _grb_step = make_lpec(task, S, truem, lms_d)
         if lpec_solver == 'fast':   # Gurobi MILP chooses the branches; the structured (parallel-in-time) QP gives the step
           from lpec_fast import make_lpec_fast
-          _fast = make_lpec_fast(task, S, truem, lms)
+          _fast = make_lpec_fast(task, S, truem, lms_d)
           def lp_step(u_, D_):
             br = _grb_step(u_, D_, branch_only=True)
             if br['nbi'] == 0 or br.get('zs') is None:
@@ -952,7 +1123,7 @@ if __name__ == '__main__':
           ent['stop'] = 'B-stationary'; lp_log.append(ent); stop = True; break
         if stp.get('U1') is None:
           ent['stop'] = 'no step: ' + stp.get('msg', ''); lp_log.append(ent); stop = True; break
-        ent.update(pressed=stp['pressed'], step_goal=round(stp['goal_true'], 4))
+        ent.update(pressed=stp['pressed'], released=stp.get('released'), nrel=stp.get('nrel'), step_goal=round(stp['goal_true'], 4))
         steps.append((ent, stp['U1']))
         print(f"  LPEC round {len(lp_log) + len(steps)}: delta {D_:g}, {stp['nbi']} biactive, pressed {stp['pressed']}, step goal "
               f"{stp['goal_true']:.4f} ({stp['time']:.0f} s); best {best['r']:.4f}", flush=True)
@@ -968,6 +1139,7 @@ if __name__ == '__main__':
       for (ent, _), o in zip(steps, outs):
         tot_it += o['it']; tot_ip += o['ip_its']
         ent.update(goal=round(o['r'], 4), t_round=round(t_b, 1), accepted=bool(o['r'] < (1.0 - tau) * r_ref), parallel=len(steps))
+        ent['hist'] = o.get('hist')
         lp_log.append(ent)
       ob = min(outs, key=lambda o: o['r'])
       if ob['r'] < best['r']:
@@ -998,11 +1170,19 @@ if __name__ == '__main__':
                 true_vs_plan_state_gap=float(np.abs(Xt[-1] - np.asarray(Xd_min)[-1]).max()))
     if os.environ.get('SAVE_DIR'):
       os.makedirs(os.environ['SAVE_DIR'], exist_ok=True)
-      np.savez(f"{os.environ['SAVE_DIR']}/{label}_{name}_{seed}.npz", us=np.asarray(u_inc))
-    row = dict(task=name, label=label, seed=seed, true_goal=r_inc, true_ok=bool(r_inc < 0.01), it=it, ip_its=ip_its,
+      np.savez(f"{os.environ['SAVE_DIR']}/{label}_{name}_{seed}.npz", us=np.asarray(u_inc), us_work=np.asarray(best['u_work']), us_r0=u_round0)   # us_work: final working plan of the best round (closure plan 4.3)
+    if os.environ.get('SELECT', '') == 'cost':   # report the plain metric; keep the selection key
+      sel_key = r_inc; r_inc = float(true_metric(QmC, g0C, x0C, toC(u_inc)))
+    else:
+      sel_key = None
+    rob = None
+    if _rob:   # report the plain metric, rho of the returned plan and the robust-key evaluations
+      sel_key = r_inc; r_inc = float(true_metric(QmC, g0C, x0C, toC(u_inc)))
+      rob = dict(rho=_rho(Qm, g0, x0, u_inc) if r_inc < 0.01 else None, n_eval=_rob_n[0], alpha=float(os.environ.get('ROB_ALPHA', '0.1')), extra=_rob_extra)
+    row = dict(select_key=sel_key, task=name, label=label, seed=seed, true_goal=r_inc, true_ok=bool(r_inc < 0.01), it=it, ip_its=ip_its,
                its_ok=its_ok, t_ok=t_ok, reason=reason, handoff=handoff, time=t, diag=diag,
                timing={k_: round(v, 3) for k_, v in T.items()}, events=events, trace=trace, cfg=cfg,
-               cycles=n_v, fine_cycles=n_cycle, cyc_log=cyc_log, streams=streams, lpec=lp_log)
+               cycles=n_v, fine_cycles=n_cycle, cyc_log=cyc_log, streams=streams, lpec=lp_log, r_round0=r_round0, robust=rob)
     print(json.dumps({k_: v for k_, v in row.items() if k_ not in ('trace', 'cfg', 'streams')}), flush=True)
     with open(out, 'a') as fo:
       fo.write(json.dumps(row) + '\n')

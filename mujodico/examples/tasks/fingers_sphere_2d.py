@@ -134,5 +134,46 @@ class FingersSphere2d(Task):
     visualizer.set_plot('trajectory', util_uplot.UplotFigure(tuple(panels)))
 
 
+class FingersSphere2dRandomized(FingersSphere2d):
+  """FingersSphere2d with a randomized goal rotation, for benchmarking.
+
+  The goal angle is drawn uniformly from ``[20, 60]`` degrees with a random
+  sign; the goal position and initial state are those of
+  :class:`FingersSphere2d`.  Goals below ~18 deg are excluded because the
+  initial state already meets the 0.01 goal-error tolerance there.  The
+  object is damped (10 on translation, 0.1 on rotation instead of 1 and
+  0.025): with the original damping, LMS methods knock the ball away rather
+  than rotating it.  The initial guess is uninformative (``x_0`` held over
+  the horizon; the base class interpolates toward the goal angle).
+
+  Reference results (24 seeds, 300 iterations, success = planned goal error
+  < 0.01), with the lifted methods at planning smoothing 1e-5 and
+  ``mu_init=1e-3``: IP-PAS 96%, LMS-IPOPT 88%, single shooting 4%.  The
+  default ``mu_init=0.1`` lets the barrier on the lifted contact forces
+  dominate early iterations, and the fingers clamp the ball without
+  rotating it.
+  """
+
+  GOAL_ANGLE_DEG = (20.0, 60.0)
+  OBJECT_DAMPING = (10.0, 10.0, 0.1)
+
+  def __init__(self, seed=0):
+    super().__init__(seed)
+    rng = np.random.default_rng(seed)
+    angle = rng.uniform(*self.GOAL_ANGLE_DEG)
+    if rng.uniform() < 0.5:
+      angle = -angle
+    x_goal = self.x_goal.copy()
+    x_goal[6] = np.deg2rad(angle)
+    # Frozen dataclass: the goal is set after the base constructor's checks
+    # (the object's hinge is unbounded, so they still hold).
+    object.__setattr__(self, 'x_goal', x_goal)
+    self.model.dof_damping[4:7] = self.OBJECT_DAMPING
+
+  @property
+  def xs_init(self):
+    return np.tile(self.x_0, (self.horizon + 1, 1))
+
+
 if __name__ == '__main__':
   FingersSphere2d().print_summary()

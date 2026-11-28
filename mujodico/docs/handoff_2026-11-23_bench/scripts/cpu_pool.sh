@@ -3,7 +3,7 @@
 # Each line of <jobfile> is a command (run from the repo root mujodico-main-dev). Runs up to K at once, each pinned
 # to 2 CPU cores starting at first_core. Logs "start/done <line>" lines.
 JF=$1; LOG=$2; K=${3:-4}; C0=${4:-12}
-cd /home/gchou/PycharmProjects/mujodico-main-dev
+cd /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev
 declare -A slot
 i=0
 while read -r line; do

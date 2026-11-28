@@ -1,6 +1,6 @@
 #!/bin/bash
 # option 3: throughput of mixed GPU + CPU processes, PushT2dHard seeds 6:18, V14 flags (after chain_s7)
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
 V=$(cat $H/results/vcycle/V14flags.txt)
 export GRB_TL=300
 while pgrep -f "chain_s7[.]sh" >/dev/null; do sleep 5; done

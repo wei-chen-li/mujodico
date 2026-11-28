@@ -1,0 +1,77 @@
+%=====================================================================
+\section{Hyperparameters and implementation flags}
+\label{app:hyper}
+%=====================================================================
+
+\Cref{tab:hyper} lists every setting of the method with its value and the command-line flag or environment variable of the experiment drivers (\texttt{lfddp\_v.py}, \texttt{lfddp\_v\_bench\_next.py}, \texttt{lfddp\_v\_dump\_rp.py}/\texttt{\_rs.py}), so that the paper's symbols can be traced to the logs.
+
+\begin{table}[h]
+\centering
+\caption{Settings, values, and driver flags.}
+\label{tab:hyper}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.6cm}>{\raggedright\arraybackslash}p{5.4cm}@{}}
+\toprule
+Symbol & Meaning & Value & Flag / variable \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Common (V14/V15)}} \\
+$C$ & exploration cap (continuation explorations, cycles) & 80 & \texttt{--warm-ip 80} \\
+-- & LM regularization tied to accepted step & on & \texttt{--lm 1} \\
+$\eta$, dwell & ratio test, dwell & 0.25, 10 & \texttt{--mistrust 1 --dwell 10} \\
+-- & parallel line search & 5 step sizes & \texttt{--par-ls 1} \\
+-- & LFDDP read-out period & every 2nd accepted & \texttt{--ro-every 2} \\
+-- & explorations at the current model & 2 & \texttt{--cycle 2} \\
+$\mu_0$ & LFDDP barrier (hands, grippers / pushers) & $10^{-3}$ / $10^{-2}$ & \texttt{--mu0} \\
+$\mu$ & IP barrier (pushers, knob) & 0.1 & \texttt{--ip-mu --ip-mumin} \\
+$\sigma_0$ & coarsest level (knob) & 1 (10) & \texttt{--sig0} \\
+$V$ & fidelity-cycle budget & 10 & \texttt{--vcycle 10} \\
+-- & iterations per cycle & 400 & \texttt{--v-budget 400} \\
+-- & read-outs in excursions & LQR closed loop & \texttt{--ip-readout lqr} \\
+-- & level rule; reset & trust region; always & \texttt{--v-level tr --v-reset always} \\
+-- & sufficient-decrease stall & on & \texttt{--prog-stall 1} \\
+-- & start of an excursion & auto & \texttt{--v-restart auto} \\
+$h$ & curvature in cycle excursions & 0 & \texttt{--ip-hess-cycle 0} \\
+$R_L$ & LPEC round budget & 6 & \texttt{--lpec 6} \\
+-- & structured QP; lazy parallel radii (V15) & on; 3 & \texttt{--lpec-solver fast --lpec-par 3 --lpec-par-lazy 1} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{First exploration (A$^\ast$, GN2)}} \\
+-- & response guard & on & \texttt{--ip-guard 1} \\
+$C_1$ & first-exploration cap & 160 (330) & \texttt{--ip-cap-first} \\
+$\tau_g$ & response threshold & 0.3 & \texttt{--ip-guard-tau 0.3} \\
+-- & hand-off without response & last iterate / simulated / plan-best & \texttt{--handoff-from auto/autosim/autobest} \\
+$N_{\mathrm{rp}}$ & re-projections & 8 & \texttt{--ip-reproject 8} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Discovery-stage homotopy (cube recipe)}} \\
+$W$ & normal blend in stage 1; LFDDP/LPEC true & 1 & \texttt{BLUR\_SCHED=1:320:100 ROUND\_SPLIT=1 ROUND\_G=0.001} \\
+-- & blend mode (\cref{eq:ncore,eq:ncorep}) & core, torque-consistent & \texttt{ROUND\_MODE=ncorep} \\
+$K_1$, $N_2$ & stage-1 limit, stage-2 limit & 320, 100 & \texttt{BLUR\_SCHED} \\
+$s_m$ & planning mass scale, stage 1 only & 0.3 & \texttt{PLAN\_MODEL=GripperCubeLiftM03 PLAN\_STAGE=2} \\
+$s_I$ & planning inertia scale, stage 1 only & 10 (FJI2) & \texttt{PLAN\_INERTIA=10 PLAN\_STAGE=2} \\
+-- & stage 2 from simulation & on & \texttt{STAGE2\_SIM=1} \\
+$a_{\max}$ & effort floor; actuators & 0.1; jaws (6, 7) & \texttt{--effort-amax 0.1 --effort-act 6,7} \\
+$K_H$ & held-goal selection window & 5 & \texttt{HELD\_SEL=5} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%=====================================================================
+\section{Definitions used in the analyses}
+\label{app:defs}
+%=====================================================================
+
+\paragraph{Straddle.} An iterate of the first exploration straddles the object if both jaws are within 6\,mm of it and the opposition of the two pads' \emph{true} contact normals is at least 0.3 (the opposition is the negated inner product of the two pads' unit normals, so 1 means exactly opposed). It is counted only if the interior-point method is in normal mode with primal infeasibility below 0.05 at that iterate.
+
+\paragraph{Jaw collapse.} Both jaw openings are below 10\,mm at the last feasible iterate.
+
+\paragraph{Plan classes on stacking and carrying.} PUSH: object A ends at table height after sliding; CARRY: A is held by both jaws while airborne for several consecutive steps; FLICK: A is launched by one jaw in the last steps and is airborne at $t = T$. We classify by whether A is held while airborne, not by its maximum height.
+
+\paragraph{Approach sector.} $\varphi = 180^\circ + \operatorname{atan2}(y_A, x_A) - \psi_A$, with $(x_A, y_A)$ the cube's position relative to the wrist start and $\psi_A$ its yaw. Sector boundaries at $213.7^\circ$ and $241^\circ$.
+
+\paragraph{Statistics.} Two-sided Fisher exact tests on $2 \times 2$ tables of solved/unsolved counts. Comparisons are on the same seeds unless stated.
+
+%=====================================================================
+\section{Reproducibility notes}
+\label{app:repro}
+%=====================================================================
+
+\note{To be expanded.} Results tables are generated from stored rows: regression gate rows in \texttt{handoff\_2026-11-22/results/vcycle/gateO.jsonl} (labels GA2, GN1, GN2, GJ); multi-stroke rows in \texttt{handoff\_2026-11-22/results/vcycle}; cube and capsule rows in \texttt{handoff\_2026-11-25\_mech/results/\{pa,rg,se,cx,nx\}}; held-goal and night-of-2026-11-28 rows in \texttt{handoff\_2026-11-28\_fixes/results/\{cpu,gpu\}}. The discovery-stage homotopies and held-goal selection exist only in the dump drivers (\texttt{LFV=dumprp}/\texttt{dumprs}); the effort floor, response guard, and consistent hand-off are also in the bench driver (\texttt{LFV=next}).

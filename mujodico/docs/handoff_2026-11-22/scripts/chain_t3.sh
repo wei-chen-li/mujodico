@@ -1,5 +1,5 @@
 #!/bin/bash
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts
 V="$(cat $H/../results/vcycle/V11flags.txt)"
 for T in PushT2d PushT2dHard; do
   SCRIPT=lfddp.py $H/vplf.sh $T 0:6 IPLF idle.jsonl | tail -1 | sed "s/^/PLF $T: /"

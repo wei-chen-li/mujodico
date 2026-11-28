@@ -1,0 +1,4 @@
+# E-A1 phase 2 (hand-off): unmodified PLF-V (rounding off, sharp judge), --from-us the phase-1 plan (incumbent if solved, else working plan)
+RBh  h1.jsonl GripperCubeLift 0:20 -- --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/mh/handoff_w1/RB_GripperCubeLift_{seed}.npz
+RJh  h1.jsonl GripperCubeLift 0:20 SMOOTH_KAPPA=0.01 -- --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/mh/handoff_w1/RJ_GripperCubeLift_{seed}.npz
+RJsh h1.jsonl GripperCubeLift 0:20 SMOOTH_KAPPA=0.01 -- --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/mh/handoff_w1/RJs_GripperCubeLift_{seed}.npz

@@ -1,7 +1,7 @@
 #!/bin/bash
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
 R=$H/results/vcycle; V=$(cat $R/V13flags.txt)
-cd /home/gchou/PycharmProjects/mujodico-main-dev
+cd /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev
 while pgrep -f chain_gn.sh >/dev/null; do sleep 5; done
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
 # (a) per-iteration IP cost, exact vs Gauss-Newton dynamics Hessian

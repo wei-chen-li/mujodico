@@ -1,6 +1,6 @@
 #!/bin/bash
 # E1 (HANDOFF_ladder_search.md): lfddp_v.py vs restructured lfddp_l.py, V14 flags, deterministic ops
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
 P=$H/results/vcycle/plans; V=$(cat $H/results/vcycle/V14flags.txt)
 export GRB_TL=300 DET=1
 for sc in v l; do

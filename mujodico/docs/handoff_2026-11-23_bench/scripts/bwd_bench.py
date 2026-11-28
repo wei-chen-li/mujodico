@@ -5,7 +5,7 @@ os.environ['JAX_PLATFORMS'] = 'cpu'
 os.environ['XLA_FLAGS'] = '--xla_force_host_platform_device_count=16 ' + os.environ.get('EXTRA', '')
 import jax; jax.config.update('jax_enable_x64', True)
 import jax.numpy as jp, numpy as np
-sys.path.insert(0, '/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts')
+sys.path.insert(0, '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts')
 from lfddp_v import _boxqp
 def make(nx, nu):
   lb, ub = -jp.ones(nu), jp.ones(nu); I = jp.eye(nu)

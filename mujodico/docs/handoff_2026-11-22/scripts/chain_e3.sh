@@ -1,6 +1,6 @@
 #!/bin/bash
 # ladder-search handoff E3 (gain-ratio regularization) + reference check (current lfddp_v defaults vs committed 44ca93a)
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
 V=$(cat $H/results/vcycle/V14flags.txt)
 export GRB_TL=300
 while pgrep -f "chain_lv[.]sh" >/dev/null; do sleep 10; done

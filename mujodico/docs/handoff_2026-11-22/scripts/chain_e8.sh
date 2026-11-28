@@ -1,6 +1,6 @@
 #!/bin/bash
 # E8 (HANDOFF_ladder_search.md §4.8, §5 E8): IP vs lifted (carried-gap) excursion engine from cycle-start incumbents.
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
 R=$H/results/ladder; PV=$H/results/vcycle/plans; V=$(cat $H/results/vcycle/V15flags.txt)
 export SCRIPT=lfddp_l_e8.py
 L=$H/scripts/lplf.sh

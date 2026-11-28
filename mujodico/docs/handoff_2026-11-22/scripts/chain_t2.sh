@@ -1,5 +1,5 @@
 #!/bin/bash
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts
 V="$(cat $H/../results/vcycle/V11flags.txt)"
 $H/vplf.sh PushT2dHard 0:6 PV11g plfv.jsonl $V | tail -1 | sed "s/^/PV11g T2dHard: /"
 for i in 1 2; do

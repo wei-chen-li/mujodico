@@ -2,7 +2,7 @@
 usage: JAX_PLATFORMS=cpu MUJOCO_GL=egl render_plan.py <out_dir> <Task> <seed> <plan.npz> <key>"""
 import os, sys, json
 OUT, NAME, SEED, PLAN, KEY = sys.argv[1], sys.argv[2], int(sys.argv[3]), sys.argv[4], sys.argv[5]
-H = '/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-23_bench/scripts'
+H = '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-23_bench/scripts'
 sys.path.insert(0, H)
 sys.argv = [sys.argv[0], OUT, '__none__']          # render_witness's module-level loop renders nothing
 import numpy as np

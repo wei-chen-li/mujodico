@@ -1,8 +1,8 @@
 #!/bin/bash
 # usage: vplf.sh <Task> <a:b> <label> <out.jsonl-name> [extra lfddp_v.py flags]
 # PLF settings of HANDOFF_trust_ratio.md §14.5 by task class + extra flags; rows -> results/ladder/<out>, plans -> results/ladder/plans
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
-cd /home/gchou/PycharmProjects/mujodico-main-dev
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+cd /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
 [ -z "$DET" ] && unset XLA_FLAGS || export XLA_FLAGS="--xla_gpu_deterministic_ops=true --xla_gpu_enable_triton_gemm=false"
 # CPU1T=1: single-threaded Eigen on the CPU devices (read-outs, line search, backward pass); roundoff-level changes on Allegro

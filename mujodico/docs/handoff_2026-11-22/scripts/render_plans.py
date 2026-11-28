@@ -5,7 +5,7 @@ the solved seeds of that task and label (not hand-picked); extra rows can be nam
 usage: MUJOCO_GL=egl render_plans.py <out_dir>          (writes <out_dir>/<key>.gif and <out_dir>/manifest.json)"""
 import os, sys, json
 import numpy as np
-H_ = '/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs'
+H_ = '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs'
 sys.path.insert(0, H_ + '/handoff_2026-11-22/scripts'); sys.path.insert(0, H_ + '/handoff_2026-11-14/followup/scripts')
 import mujoco
 from PIL import Image, ImageDraw, ImageFont

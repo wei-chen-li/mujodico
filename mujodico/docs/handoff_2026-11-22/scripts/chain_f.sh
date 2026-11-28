@@ -1,6 +1,6 @@
 #!/bin/bash
 # candidate final: V13 + GN in cycle excursions; gate, LPEC fallback from a stuck slide, pen from scratch with --lpec
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
 R=$H/results/vcycle; V=$(cat $R/V13flags.txt)
 while pgrep -f "chain_e[.]sh" >/dev/null; do sleep 5; done
 $H/scripts/vgate.sh GC1 gate_gc.jsonl $V --ip-hess-cycle 0

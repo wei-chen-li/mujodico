@@ -35,7 +35,7 @@ def sim_true(task, us, x0=None):
   """True-law rollout on the CPU device.  Returns states (N+1, nx)."""
   import jax
   from mujodico.examples.methods import IppasLiftedMultipleShooting
-  key = (type(task).__name__, task.horizon)
+  key = (type(task).__name__, task.horizon, task.model.geom_pos.tobytes(), task.model.geom_size.tobytes())   # 2026-11-25: seed-dependent geometry (pedestal)
   cpu = jax.devices('cpu')[0]
   with jax.default_device(cpu):
     if key not in _TRUE:

@@ -15,8 +15,8 @@ usage: c1_accept.py <Task> <a:b> <label> <out.jsonl> [--mu0 1e-3] [--k 20] [--bu
 import os, sys, json, time
 import numpy as np
 import jax, jax.numpy as jp
-sys.path.insert(0, '/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts')
-sys.path.insert(0, '/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-14/followup/scripts')
+sys.path.insert(0, '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts')
+sys.path.insert(0, '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-14/followup/scripts')
 from mujodico.examples.benchmark_ippas import make_task
 from mujodico.examples.methods import IppasLiftedMultipleShooting, util
 from mujodico.trajopt._src.fatrop_ref import ippas

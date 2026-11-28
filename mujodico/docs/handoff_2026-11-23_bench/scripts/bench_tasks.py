@@ -102,6 +102,8 @@ def register(cls):
         _apply_offset(self)
         if getattr(type(self), 'AT_REST', True):
           _apply_at_rest(self)
+        if getattr(type(self), 'TERMINAL_ONLY', False):   # 2026-11-24: no stage pose cost (Qf and metric_Q unchanged);
+          object.__setattr__(self, 'Q', np.zeros_like(np.asarray(self.Q)))   # applied AFTER the at-rest goal (built from Q)
     __init__.__doc__ = orig.__doc__
     cls.__init__ = __init__
   return cls
@@ -185,6 +187,8 @@ class GripperCubeStack(BenchTask):
   GRIP_LO = 0.0     # lowest grip command (0 = jaws closed); < 0 allows commanding past closed
   PAD_X = (0.0,)    # pad sphere columns across the pad width (2 rows x len(PAD_X) spheres per pad)
   PAD_SOLREF = None # pad contact (timeconst, dampratio); None = default (floored to 2 dt = 0.1 s)
+  COUPLED = False   # True: jaws coupled by a joint equality (jr = jl) with ONE grip actuator, as on a Robotiq 2F-85
+                    # (needs FULLLAW=1: the unpatched lifted law has no equality constraints)
 
   def __init__(self, seed=0):
     h = CUBE_H
@@ -209,7 +213,7 @@ class GripperCubeStack(BenchTask):
     </body>"""
     ranges = ((-0.3, 0.3), (-0.3, 0.3), (PAD_LOW, 0.35), (-1.6, 1.6), (-1.6, 1.6), (-3.2, 3.2))
     m = E.gripper_model(env, wrist_pos=np.zeros(3), ranges=ranges, timestep=self.DT, grip_lo=self.GRIP_LO,
-                        pad_x=self.PAD_X, pad_solref=self.PAD_SOLREF)
+                        pad_x=self.PAD_X, pad_solref=self.PAD_SOLREF, coupled=self.COUPLED)
     nq, nv = m.nq, m.nv
     x0 = np.zeros(nq + nv)
     a, b = _qpos_adr(m, 'cubeA'), _qpos_adr(m, 'cubeB')
@@ -390,3 +394,287 @@ for _mod in ('tasks_gripper', 'tasks_tools_a', 'tasks_tools_b'):
   except ModuleNotFoundError as _e:
     if _e.name != _mod:
       raise
+
+
+# ---------------------------------------------------------------------------------------------
+# 2026-11-24 (PACE session, handoff_2026-11-24_pace): landscape tests for grasp discovery from a far start.
+#   Coupled  = Robotiq-like coupled jaws (equality jr = jl, one grip actuator); run with FULLLAW=1.
+#   Term     = no stage pose cost: the object's pose (and rest) is charged only at t = T (Qf, metric unchanged), so
+#              momentary flicks / drags earn nothing along the way.
+# ---------------------------------------------------------------------------------------------
+def _landscape_variant(base, tag, attrs):
+  cls = type(base.__name__ + tag, (base,), dict(attrs))
+  cls.__qualname__ = cls.__name__
+  cls.__doc__ = f'{base.__name__} with {attrs} (2026-11-24 landscape test).'
+  return register(cls)
+
+
+for _b in (GripperCubeLift, GripperCubeStack):
+  _landscape_variant(_b, 'Coupled', dict(COUPLED=True))
+  _landscape_variant(_b, 'Term', dict(TERMINAL_ONLY=True))
+  _landscape_variant(_b, 'CoupledTerm', dict(COUPLED=True, TERMINAL_ONLY=True))
+
+
+# =============================================================================================
+# 2026-11-25 reliability plan variants (handoff_2026-11-24_pace/HANDOFF_reliability.md)
+# =============================================================================================
+CAP_R, CAP_HL = 0.025, 0.015   # capsule radius / half-length of the cylinder part: 8 cm tall, 5 cm wide like the cube
+
+
+@register
+class GripperCapsuleLift(BenchTask):
+  """Geometry diagnostic for GripperCubeLift: cube A replaced by an UPRIGHT CAPSULE (radius 2.5 cm, overall height 8 cm,
+  0.1 kg, friction 0.8) standing on 4 hidden base spheres (r 4 mm, ring radius 1.5 cm; the table touches only these, so it
+  cannot balance on its tip).  Body / joint keep the name 'cubeA' so every analysis script applies.  Same seeds' xy, same
+  cube B, same contact count (16), same goal (8 cm up, at rest), same cost weights."""
+  HORIZON = 50
+  DT = 0.05
+  GRIP_LO = 0.0
+  PAD_X = (0.0,)
+  PAD_SOLREF = None
+  COUPLED = False
+  FEET_RING = 0.015   # 2026-11-25 capsule-mechanism variants: ring radius of the 4 hidden base feet
+  HL = CAP_HL         # half-length of the cylinder part
+  FEET_MU = None      # feet friction (None = default 0.7)
+
+  def __init__(self, seed=0):
+    h = CUBE_H; hz = CAP_R + self.HL
+    rng = np.random.default_rng(5000 + seed)
+    pa = np.array([0.10 + rng.uniform(-0.03, 0.03), 0.08 + rng.uniform(-0.03, 0.03), hz - 1e-4])
+    pb = np.array([-0.08 + rng.uniform(-0.03, 0.03), -0.06 + rng.uniform(-0.03, 0.03), h - 1e-4])
+    ya, yb = rng.uniform(-0.5, 0.5, 2)
+    c = self.FEET_RING / np.sqrt(2)
+    fmu = '' if self.FEET_MU is None else f' friction="{self.FEET_MU}"'
+    feet = '\n'.join(f'      <geom name="capA_f{i}" type="sphere" size="0.004" pos="{fmt((sx * c, sy * c, -hz + 0.004))}" mass="0" '
+                     f'contype="4" conaffinity="0"{fmu} rgba="0.2 0.2 0.8 0" group="3"/>'
+                     for i, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))))
+    env = f"""    <geom name="table" type="box" size="0.4 0.4 0.02" pos="0 0 -0.02" rgba="0.55 0.45 0.35 1"
+          contype="0" conaffinity="{4 | 8}" friction="0.6"/>
+    <body name="cubeA" pos="{fmt(pa)}">
+      <freejoint name="cubeA"/>
+      <geom name="capA" type="capsule" size="{CAP_R} {self.HL}" mass="0.1" rgba="0.85 0.3 0.25 1" contype="0" conaffinity="1" friction="0.8"/>
+{feet}
+    </body>
+    <body name="cubeB" pos="{fmt(pb)}">
+      <freejoint name="cubeB"/>
+      <geom name="cubeB" type="box" size="{h} {h} {h}" mass="0.1" rgba="0.25 0.5 0.85 1" contype="0" conaffinity="4" friction="0.8"/>
+{_corner_spheres('cubeB', (h, h, h), 0.004, ct=8, bottom_only=True)}
+      <geom name="cubeB_mark" type="box" size="{h * 0.6} 0.003 0.0005" pos="0 0 {h}" contype="0" conaffinity="0" mass="0" rgba="1 1 1 1"/>
+    </body>"""
+    ranges = ((-0.3, 0.3), (-0.3, 0.3), (PAD_LOW, 0.35), (-1.6, 1.6), (-1.6, 1.6), (-3.2, 3.2))
+    m = E.gripper_model(env, wrist_pos=np.zeros(3), ranges=ranges, timestep=self.DT, grip_lo=self.GRIP_LO,
+                        pad_x=self.PAD_X, pad_solref=self.PAD_SOLREF, coupled=self.COUPLED)
+    nq, nv = m.nq, m.nv
+    x0 = np.zeros(nq + nv)
+    a, b = _qpos_adr(m, 'cubeA'), _qpos_adr(m, 'cubeB')
+    x0[a:a + 3] = pa; x0[a + 3:a + 7] = yaw_quat(ya)
+    x0[b:b + 3] = pb; x0[b + 3:b + 7] = yaw_quat(yb)
+    w = _qpos_adr(m, 'wx')
+    x0[w:w + 6] = [0.0, 0.0, 0.15, 0.0, 0.0, 0.0]
+    x0[_qpos_adr(m, 'jl')] = x0[_qpos_adr(m, 'jr')] = 0.04
+    g = x0.copy(); g[a + 2] += 0.08
+    Q = pose_Q(m, 'cubeA') + pose_Q(m, 'cubeB', w_rot=0.1)
+    u_ref = np.concatenate([x0[w:w + 6], [0.04] * (m.nu - 6)])
+    R = np.diag([1e-2] * 3 + [1e-3] * 3 + [1e-1] * (m.nu - 6))
+    super().__init__(model=m, horizon=self.HORIZON, x_0=x0, x_goal=g, Q=Q, Qf=40 * Q,
+                     u_ref=u_ref, R=R, contact_smoothing=0.002)
+
+
+@register
+class GripperCubeLiftAligned(GripperCubeLift):
+  """Yaw-alignment control: GripperCubeLift with cube A's yaw set to 0 (faces aligned with the jaw axis)."""
+
+  def __init__(self, seed=0):
+    super().__init__(seed)
+    m = self.model; a = _qpos_adr(m, 'cubeA')
+    x0 = self.x_0.copy(); g = self.x_goal.copy()
+    x0[a + 3:a + 7] = yaw_quat(0.0); g[a + 3:a + 7] = yaw_quat(0.0)
+    object.__setattr__(self, 'x_0', x0); object.__setattr__(self, 'x_goal', g)
+
+
+@register
+class GripperCubeLift60(GripperCubeLift):
+  """Horizon-slack diagnostic: GripperCubeLift with 60 steps (3.0 s)."""
+  HORIZON = 60
+
+
+@register
+class GripperCubeLiftRest(GripperCubeLift):
+  """At-rest diagnostic: GripperCubeLift with the TERMINAL velocity weight of cube A x5 (Qf only; success metric unchanged)."""
+
+  def __init__(self, seed=0):
+    super().__init__(seed)
+    m = self.model; v = _qvel_adr(m, 'cubeA'); Qf = np.array(self.Qf, copy=True)
+    for i in range(6):
+      Qf[v + i, v + i] *= 5.0
+    object.__setattr__(self, 'Qf', Qf)
+
+
+# 2026-11-25 HANDOFF_model_homotopy.md E-B1: object-viscosity diagnostic variants (true law viscous too).
+# Every free-joint object gets damping b_lin = beta m / dt, b_rot_i = beta I_i / dt on its 6 dofs: with implicitfast a free
+# body keeps 1 / (1 + beta) of its velocity per step.  Same seeds, goal, costs.
+def _visc_variant(beta, tag):
+  class _V(GripperCubeLift):
+    __doc__ = f'GripperCubeLift with object viscosity beta = {beta} (E-B1 diagnostic).'
+    BETA = beta
+
+    def __init__(self, seed=0):
+      super().__init__(seed)
+      m = self.model; dt = float(m.opt.timestep)
+      for j in range(m.njnt):
+        if m.jnt_type[j] == mujoco.mjtJoint.mjJNT_FREE:
+          da, b = int(m.jnt_dofadr[j]), int(m.jnt_bodyid[j])
+          m.dof_damping[da:da + 3] = beta * float(m.body_mass[b]) / dt
+          m.dof_damping[da + 3:da + 6] = beta * np.asarray(m.body_inertia[b], float) / dt
+  _V.__name__ = _V.__qualname__ = 'GripperCubeLiftVisc' + tag
+  return register(_V)
+
+
+for _b, _t in ((0.3, '03'), (1.0, '1'), (3.0, '3')):
+  globals()['GripperCubeLiftVisc' + _t] = _visc_variant(_b, _t)
+
+
+
+# =============================================================================================
+# 2026-11-25 capsule-vs-cube mechanism (HANDOFF_model_homotopy.md, after FA-1): one-factor task variants.
+# Same seeds (xy, yaw), cube B, gripper, cost weights and goal (cube A 8 cm up, at rest) as GripperCubeLift.
+#   GripperTallBoxLift      box 5 x 5 x 8 cm (sharp, flat faces) = capsule height; grasp at 4 cm
+#   GripperCubeRaisedLift   the 5 cm cube on a fixed 1.5 cm pedestal (same footprint, yaw); grasp at 4 cm
+#   GripperCubeNarrowLift   the 5 cm cube standing on 4 hidden feet (ring 1.5 cm, friction 0.8) like the capsule
+#                           (its box face no longer touches the table): tips like the capsule
+#   GripperCapsuleLiftWide  the capsule on feet at ring 2.5 cm, friction 0.8 (as wide/grippy as the cube)
+# =============================================================================================
+import table_contacts  # noqa: E402
+
+
+class _BoxLiftVariant(BenchTask):
+  HORIZON = 50
+  DT = 0.05
+  HZ = CUBE_H        # half height of cube A
+  PED = 0.0          # pedestal height under cube A
+  NARROW = False     # support on 4 hidden feet instead of the box face
+  PROTRUDE = 0.0     # >0: feet stick out this far below the box and the box face KEEPS its table contact (backstop at large tilt)
+  PED_HALF = None    # pedestal half-size in x, y (None = the cube's footprint)
+  FEET_RING = 0.015
+  FEET_MU = 0.8
+
+  def __init__(self, seed=0):
+    h = CUBE_H; hz = self.HZ; ped = self.PED
+    rng = np.random.default_rng(5000 + seed)
+    pa = np.array([0.10 + rng.uniform(-0.03, 0.03), 0.08 + rng.uniform(-0.03, 0.03), ped + hz - 1e-4 + self.PROTRUDE])
+    pb = np.array([-0.08 + rng.uniform(-0.03, 0.03), -0.06 + rng.uniform(-0.03, 0.03), h - 1e-4])
+    ya, yb = rng.uniform(-0.5, 0.5, 2)
+    ped_xml = ''
+    if ped > 0:
+      ph = h if self.PED_HALF is None else self.PED_HALF
+      ped_xml = (f'    <geom name="pedA" type="box" size="{ph} {ph} {ped / 2}" pos="{pa[0]:.5f} {pa[1]:.5f} {ped / 2}" euler="0 0 {ya:.6f}" '
+                 f'contype="0" conaffinity="4" friction="0.6" rgba="0.5 0.5 0.5 1"/>')
+    feet = ''
+    if self.NARROW:
+      c = self.FEET_RING / np.sqrt(2)
+      feet = '\n'.join(f'      <geom name="cubeA_f{i}" type="sphere" size="0.004" pos="{fmt((sx * c, sy * c, -hz + 0.004 - self.PROTRUDE))}" mass="0" '
+                       f'contype="{table_contacts.TABLE_BIT}" conaffinity="0" friction="{self.FEET_MU}" rgba="0.2 0.2 0.8 0" group="3"/>'
+                       for i, (sx, sy) in enumerate(((1, 1), (1, -1), (-1, 1), (-1, -1))))
+    env = f"""    <geom name="table" type="box" size="0.4 0.4 0.02" pos="0 0 -0.02" rgba="0.55 0.45 0.35 1"
+          contype="0" conaffinity="{4 | 8}" friction="0.6"/>
+{ped_xml}
+    <body name="cubeA" pos="{fmt(pa)}">
+      <freejoint name="cubeA"/>
+      <geom name="cubeA" type="box" size="{h} {h} {hz}" mass="0.1" rgba="0.85 0.3 0.25 1" contype="0" conaffinity="1" friction="0.8"/>
+{_corner_spheres('cubeA', (h, h, hz), 0.004, ct=4, bottom_only=True)}
+{feet}
+      <geom name="cubeA_mark" type="box" size="{h * 0.6} 0.003 0.0005" pos="0 0 {hz}" contype="0" conaffinity="0" mass="0" rgba="1 1 1 1"/>
+    </body>
+    <body name="cubeB" pos="{fmt(pb)}">
+      <freejoint name="cubeB"/>
+      <geom name="cubeB" type="box" size="{h} {h} {h}" mass="0.1" rgba="0.25 0.5 0.85 1" contype="0" conaffinity="4" friction="0.8"/>
+{_corner_spheres('cubeB', (h, h, h), 0.004, ct=8, bottom_only=True)}
+      <geom name="cubeB_mark" type="box" size="{h * 0.6} 0.003 0.0005" pos="0 0 {h}" contype="0" conaffinity="0" mass="0" rgba="1 1 1 1"/>
+    </body>"""
+    ranges = ((-0.3, 0.3), (-0.3, 0.3), (PAD_LOW, 0.35), (-1.6, 1.6), (-1.6, 1.6), (-3.2, 3.2))
+    m = E.gripper_model(env, wrist_pos=np.zeros(3), ranges=ranges, timestep=self.DT, grip_lo=0.0,
+                        pad_x=(0.0,), pad_solref=None, coupled=False)
+    if self.NARROW and self.PROTRUDE <= 0:   # the box face no longer touches the table (only the feet do)
+      gid = m.geom('cubeA').id
+      m.geom_contype[gid] = int(m.geom_contype[gid]) & ~table_contacts.TABLE_BIT
+    nq, nv = m.nq, m.nv
+    x0 = np.zeros(nq + nv)
+    a, b = _qpos_adr(m, 'cubeA'), _qpos_adr(m, 'cubeB')
+    x0[a:a + 3] = pa; x0[a + 3:a + 7] = yaw_quat(ya)
+    x0[b:b + 3] = pb; x0[b + 3:b + 7] = yaw_quat(yb)
+    w = _qpos_adr(m, 'wx')
+    x0[w:w + 6] = [0.0, 0.0, 0.15, 0.0, 0.0, 0.0]
+    x0[_qpos_adr(m, 'jl')] = x0[_qpos_adr(m, 'jr')] = 0.04
+    g = x0.copy(); g[a + 2] += 0.08
+    Q = pose_Q(m, 'cubeA') + pose_Q(m, 'cubeB', w_rot=0.1)
+    u_ref = np.concatenate([x0[w:w + 6], [0.04] * (m.nu - 6)])
+    R = np.diag([1e-2] * 3 + [1e-3] * 3 + [1e-1] * (m.nu - 6))
+    super().__init__(model=m, horizon=self.HORIZON, x_0=x0, x_goal=g, Q=Q, Qf=40 * Q,
+                     u_ref=u_ref, R=R, contact_smoothing=0.002)
+
+  @classmethod
+  def grasp_center(cls):
+    return cls.PED + cls.HZ
+
+
+@register
+class GripperTallBoxLift(_BoxLiftVariant):
+  """Mechanism variant: 5 x 5 x 8 cm box (capsule height), sharp flat faces."""
+  HZ = 0.04
+
+  def __init__(self, seed=0):   # own __init__ so that register() wraps it (start-relative servos, at-rest goal)
+    super().__init__(seed)
+
+
+@register
+class GripperCubeRaisedLift(_BoxLiftVariant):
+  """Mechanism variant: the 5 cm cube on a fixed 1.5 cm pedestal (grasp centre at 4 cm, as the capsule)."""
+  PED = 0.015
+
+  def __init__(self, seed=0):   # own __init__ so that register() wraps it (start-relative servos, at-rest goal)
+    super().__init__(seed)
+
+
+@register
+class GripperCubeNarrowLift(_BoxLiftVariant):
+  """Mechanism variant: the 5 cm cube on 4 hidden feet (ring 1.5 cm, friction 0.8), tippable like the capsule."""
+  NARROW = True
+
+  def __init__(self, seed=0):   # own __init__ so that register() wraps it (start-relative servos, at-rest goal)
+    super().__init__(seed)
+
+
+@register
+class GripperCapsuleLiftWide(GripperCapsuleLift):
+  """Mechanism variant: the capsule on feet at ring 2.5 cm, friction 0.8 (support as wide and grippy as the cube's)."""
+  FEET_RING = 0.025
+  FEET_MU = 0.8
+
+
+
+@register
+class GripperCubeRaisedWideLift(_BoxLiftVariant):
+  """Mechanism variant (fixed): the 5 cm cube on a WIDE fixed 1.5 cm pedestal (12 x 12 cm), so it slides as on the table."""
+  PED = 0.015
+  PED_HALF = 0.06
+
+  def __init__(self, seed=0):   # own __init__ so that register() wraps it (start-relative servos, at-rest goal)
+    super().__init__(seed)
+
+
+@register
+class GripperCubeRockLift(_BoxLiftVariant):
+  """Mechanism variant (fixed): the 5 cm cube resting on 4 feet (ring 1.5 cm) that stick out 2 mm below it; the box face
+  keeps its table contact as a backstop, so the cube rocks (about 8 deg) like the capsule but cannot topple."""
+  NARROW = True
+  PROTRUDE = 0.002
+
+  def __init__(self, seed=0):   # own __init__ so that register() wraps it (start-relative servos, at-rest goal)
+    super().__init__(seed)
+
+
+
+@register
+class GripperCapsuleLiftLow(GripperCapsuleLift):
+  """Mechanism variant: the capsule shrunk to cube height (half-length ~0: a 5 cm sphere on the same 4 feet), centre 2.5 cm."""
+  HL = 0.0001

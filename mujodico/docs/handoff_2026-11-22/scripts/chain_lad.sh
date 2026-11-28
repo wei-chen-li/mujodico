@@ -1,6 +1,6 @@
 #!/bin/bash
 # HANDOFF_ladder_search.md: E2, E4, E6, E7, E5 with the frozen driver lfddp_l_f.py (V15 flags); after E1
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
 R=$H/results/ladder; PV=$H/results/vcycle/plans; V=$(cat $H/results/vcycle/V15flags.txt)
 export GRB_TL=300 SCRIPT=lfddp_l_f.py
 L=$H/scripts/lplf.sh
@@ -38,9 +38,9 @@ echo E6DONE
 # ---- E7: stop classes and fixed points (deterministic ops) ----
 DET=1 $L PushT2dHard 0:30 E7 e7.jsonl $V | tail -1 | sed "s/^/E7 PushT2dHard: /"
 DET=1 $L PushT2dHardLong 0:18 E7 e7.jsonl $V | tail -1 | sed "s/^/E7 Long: /"
-/home/gchou/PycharmProjects/mujodico-main-dev/.venv/bin/python - <<'PY' > $R/e7_restart_list.txt
+/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/bin/python - <<'PY' > $R/e7_restart_list.txt
 import json
-for l in open('/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/results/ladder/e7.jsonl'):
+for l in open('/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/results/ladder/e7.jsonl'):
   r = json.loads(l)
   if r['label'] == 'E7' and r['stop_class'] != 'goal':
     print(r['task'], r['seed'], r['stop_class'])

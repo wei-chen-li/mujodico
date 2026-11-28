@@ -1,0 +1,346 @@
+<title>Contact Planner Diagnosis</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=Instrument+Sans:wght@500;600;700&display=swap">
+<style>
+/* Layout: a single reading column (lab notebook) with wide figure rows that break out to two video columns. */
+:root {
+  --bg: #f6f7f9;
+  --surface: #ffffff;
+  --fg: #16202c;
+  --muted: #566273;
+  --line: #dde2ea;
+  --accent: #0f6e78;
+  --plan: #2b5fb8;
+  --true: #c4621d;
+  --ok: #1f7a4a;   --ok-bg: #e3f3e9;
+  --bad: #b3322f;  --bad-bg: #f8e4e3;
+  --warn: #8a6100; --warn-bg: #f7ecd2;
+  --f-display: "Instrument Sans", "IBM Plex Sans", system-ui, sans-serif;
+  --f-body: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --f-mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #10151c; --surface: #171e27; --fg: #e4e9f0; --muted: #98a3b3; --line: #2a3441;
+  --accent: #4cc2cc; --plan: #7aa5f0; --true: #f0a060;
+  --ok: #6fd39a; --ok-bg: #173527; --bad: #f08a86; --bad-bg: #3a1c1c; --warn: #e8c063; --warn-bg: #3a2f14;
+  color-scheme: dark; } }
+:root[data-theme="dark"] {
+  --bg: #10151c; --surface: #171e27; --fg: #e4e9f0; --muted: #98a3b3; --line: #2a3441;
+  --accent: #4cc2cc; --plan: #7aa5f0; --true: #f0a060;
+  --ok: #6fd39a; --ok-bg: #173527; --bad: #f08a86; --bad-bg: #3a1c1c; --warn: #e8c063; --warn-bg: #3a2f14;
+  color-scheme: dark; }
+
+body { background: var(--bg); color: var(--fg); font: 400 15.5px/1.6 var(--f-body);
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+main { max-width: 1060px; margin: 0 auto; padding-block: 40px 72px; display: grid; gap: 56px; }
+.prose { max-width: 68ch; }
+h1, h2, h3 { font-family: var(--f-display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(30px, 4.5vw, 42px); line-height: 1.1; font-weight: 700; }
+h2 { font-size: 25px; line-height: 1.2; font-weight: 600; }
+h3 { font-size: 18px; font-weight: 600; }
+p { margin: 0; }
+section { display: grid; gap: 18px; }
+.eyebrow { font: 500 12px/1 var(--f-mono); letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.lede { font-size: 18px; color: var(--muted); max-width: 66ch; }
+.meta { font: 400 13px/1.5 var(--f-mono); color: var(--muted); }
+b, strong { font-weight: 600; }
+code, .mono { font-family: var(--f-mono); font-size: 0.9em; }
+a { color: var(--accent); }
+a:focus-visible, video:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+
+.verdict { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 16px; }
+.vcard { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 18px 20px; display: grid; gap: 8px; align-content: start; }
+.vcard .k { font: 500 12px/1 var(--f-mono); letter-spacing: 0.06em; text-transform: uppercase; color: var(--muted); }
+.vcard h3 { font-size: 19px; }
+
+.tablewrap { overflow-x: auto; border: 1px solid var(--line); border-radius: 10px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; font-size: 14.5px; font-variant-numeric: tabular-nums; }
+th, td { text-align: left; padding: 9px 14px; border-bottom: 1px solid var(--line); vertical-align: top; }
+th { font: 500 12px/1.3 var(--f-mono); letter-spacing: 0.05em; text-transform: uppercase; color: var(--muted); }
+tr:last-child td { border-bottom: 0; }
+td.n { font-family: var(--f-mono); white-space: nowrap; }
+
+.pill { display: inline-block; font: 500 11.5px/1 var(--f-mono); letter-spacing: 0.04em; padding: 4px 8px; border-radius: 99px; white-space: nowrap; }
+.pill.ok { color: var(--ok); background: var(--ok-bg); }
+.pill.bad { color: var(--bad); background: var(--bad-bg); }
+.pill.warn { color: var(--warn); background: var(--warn-bg); }
+.pill.run { color: var(--accent); background: transparent; border: 1px solid var(--accent); }
+
+.clips { display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 470px), 1fr)); gap: 20px; }
+.clips.three { grid-template-columns: repeat(auto-fit, minmax(min(100%, 320px), 1fr)); }
+.clip { margin: 0; display: grid; gap: 8px; min-width: 0; }
+.cliphead { display: flex; gap: 10px; align-items: baseline; flex-wrap: wrap; }
+.cliptitle { font-weight: 500; font-size: 14.5px; min-width: 0; }
+.clip video { width: 100%; max-width: 100%; aspect-ratio: 2 / 1; background: #000; border-radius: 8px; display: block; }
+.clip figcaption { display: flex; gap: 14px; flex-wrap: wrap; font: 400 12.5px/1.4 var(--f-mono); color: var(--muted); }
+.lg::before { content: ""; display: inline-block; width: 9px; height: 9px; border-radius: 2px; margin-right: 6px; vertical-align: 0; }
+.lg.plan::before { background: var(--plan); }
+.lg.true::before { background: var(--true); }
+
+.chart { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 16px; display: grid; gap: 10px; }
+.chart svg { width: 100%; height: auto; display: block; }
+.chart .grid { stroke: var(--line); stroke-width: 1; }
+.chart .tick { fill: var(--muted); font: 400 11px var(--f-mono); }
+.chart .axl { fill: var(--muted); font: 400 12px var(--f-body); }
+.chart .ref { stroke: var(--muted); stroke-dasharray: 4 4; stroke-width: 1; }
+.chart .reflab { fill: var(--muted); font: 400 11px var(--f-mono); }
+.chart .sk { fill: none; stroke: var(--true); stroke-width: 1.6; opacity: 0.85; }
+.chart .sf { fill: none; stroke: var(--plan); stroke-width: 1.6; opacity: 0.85; }
+.chart .sk-pt { fill: var(--true); } .chart .sf-pt { fill: var(--plan); }
+.legend { display: flex; gap: 18px; flex-wrap: wrap; font: 400 12.5px/1.4 var(--f-mono); color: var(--muted); }
+.legend .sw { display: inline-block; width: 14px; height: 3px; vertical-align: middle; margin-right: 6px; border-radius: 2px; }
+
+.bars { display: grid; gap: 10px; }
+.bar { display: grid; grid-template-columns: 9.5em 1fr 4em; gap: 12px; align-items: center; font-size: 14px; }
+.bar .track { height: 12px; background: var(--line); border-radius: 6px; overflow: hidden; }
+.bar .fill { height: 100%; background: var(--accent); border-radius: 6px; }
+.bar .v { font-family: var(--f-mono); text-align: right; }
+
+.callout { border-left: 3px solid var(--accent); padding: 4px 0 4px 16px; max-width: 70ch; }
+ul.tight { margin: 0; padding-left: 1.2em; display: grid; gap: 6px; max-width: 70ch; }
+ol.tight { margin: 0; padding-left: 1.4em; display: grid; gap: 8px; max-width: 72ch; }
+ol.tight ul.tight { margin-top: 6px; }
+.wvfig { background: var(--surface); border: 1px solid var(--line); border-radius: 10px; padding: 14px 16px; }
+.wvfig svg { width: 100%; height: auto; display: block; }
+.wvfig .ax { stroke: var(--muted); stroke-width: 1; }
+.wvfig .tk { fill: var(--muted); font: 400 12px var(--f-mono); }
+.wvfig .lb { fill: var(--fg); font: 500 12.5px var(--f-body); }
+.wvfig .plan { fill: var(--plan); opacity: 0.18; stroke: var(--plan); stroke-dasharray: 4 3; }
+.wvfig .commit { fill: var(--plan); opacity: 0.85; }
+.wvfig .roll { stroke: var(--true); stroke-width: 2; fill: none; }
+.wvfig .dot { fill: var(--true); }
+hr { border: 0; border-top: 1px solid var(--line); margin: 0; }
+@media (max-width: 520px) { .bar { grid-template-columns: 7.5em 1fr 3.4em; } }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<main>
+<header style="display:grid; gap:14px">
+  <div class="eyebrow">LMS + IP-PAS contact planner · follow-up to the 2026-11-14 handoff</div>
+  <h1>A general contact planner, and why fingers-hard and knob failed</h1>
+  <p class="lede">Success means the plan's controls reach the goal (cost &lt; 0.01) when executed open-loop under the unsmoothed contact law from an x0-held initial guess. Every number below comes from that replay.</p>
+  <p class="meta">Updated {{UPDATED}} · the first section is new; the diagnosis below it is from 2026-11-15 (H3 plans) · videos: plan on the left, true-law replay on the right</p>
+</header>
+
+
+<section>
+  <div class="eyebrow">New · general planner</div>
+  <h2>Plan in short windows from the true state, look one window ahead</h2>
+  <p class="prose">The diagnosis below found two failure kinds: open-loop fragility (knob) and contact-sequence search (fingers-hard). Both shrink when the solver only ever faces a short problem whose start is the state the real system actually reaches. Windowed verified contact planning (WVCP) does this without anything task-specific. It runs on top of the unchanged solver (LMS + IP-PAS with the smoothing homotopy).</p>
+  {{WV_SVG}}
+  <ol class="tight">
+    <li><b>Windows.</b> Split the horizon into 1 s windows. The target at each window boundary moves the cost-weighted coordinates an equal share of the remaining way to the goal, with slerp for quaternions.</li>
+    <li><b>Look ahead, commit one.</b> Solve two windows ahead (to the further target, or to the goal), but keep only the first window's controls. This is the overlap idea from Schwarz decomposition.</li>
+    <li><b>Stitch through the true law.</b> Roll the committed controls out under the unsmoothed contact law. The next window starts from that state. The returned controls therefore reproduce the returned trajectory exactly; the stitch error is 0.0 on every run.</li>
+    <li><b>Verify, then escalate.</b> Each candidate is checked by a true-law rollout against its target:
+      <ul class="tight">
+        <li>the second start runs only if the first misses;</li>
+        <li>the smoothing homotopy stops as soon as the check passes;</li>
+        <li>a window that still misses is split in two.</li>
+      </ul></li>
+    <li><b>Margin.</b> Intermediate targets carry a soft penalty that keeps limited actuated joints away from their limits.</li>
+    <li><b>Lookahead fallback</b> (last column). If the lookahead solve misses its far target, also solve the plain one-window problem, and commit that plan if it ends at less than half the cost. Lookahead doubles the progress each solve must make, which hurts when progress per window is the bottleneck (AllegroPen). Without the "less than half" condition the fallback fired on fingers-hard too and cost seeds.</li>
+  </ol>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Task (true law, open-loop, x0-held init)</th><th>One-shot (H3 / best earlier)</th><th>Windows, no lookahead</th><th>Windows + lookahead (V3)</th><th>V3 + lookahead fallback</th></tr></thead>
+    <tbody>
+{{V3_ROWS}}
+    </tbody>
+  </table></div>
+  <p class="meta">"Held out" tasks were never used to design anything. FingerCircularKnob and AllegroPen ignore the seed, so each is a single instance. Times are per seed with 5–7 jobs sharing one GPU. AllegroCube has only 10 steps, so every variant is a single solve there and the differences between columns are run-to-run noise. The V3 FingerCircularKnob run diverged: one window's true-law rollout became NaN and was committed. A guard now rejects non-finite rollouts. A rerun succeeded (cost 2e-6) without the guard firing, so the divergence is intermittent; that rerun is not counted in the table.</p>
+  <div class="clips three">
+    {{V_V3FH0}}
+    {{V_V3FH5}}
+    {{V_V3K3}}
+  </div>
+  <div class="clips three">
+    {{V_V3PB}}
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Held-out failure, diagnosed</div>
+  <h2>PushBox2d: the paper's "100%" was a ghost force, and the real task needs an approach maneuver</h2>
+  <ul class="tight">
+    <li><b>The paper defaults "solve" it by exploiting the model.</b> They reach the planned goal on 6/6 (cost 0.001) but 0/6 under the true law. Their consistency residual is 0.1–1.8, and they push with the velocity-amplified far field, the same leak as the knob ghosts.</li>
+    <li><b>Under the honest model the pusher must go around the box.</b> The box has to travel toward the pusher's side, so the pusher needs about 0.6 m, roughly 1.2 s at its speed limit, before any useful contact. No local contact gradient points that way.</li>
+    <li><b>The one-shot planner finds the maneuver but can't verify it.</b> It finds it in the smoothed model but never passes the consistency test: 1/6. Eight random-control starts did not help.</li>
+    <li><b>Windows without lookahead never start the approach.</b> A 1 s window cannot reach the far side and push, so every window's best move is to do nothing (0/6).</li>
+    <li><b>Windows with one-window lookahead solve it.</b> The window can spend its committed second on an approach that only pays off in the next one: {{PB_V3}}. Doubling the window length instead, with no lookahead, reaches 1/2. So the lookahead, not the window length, is what matters.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="eyebrow">Speed</div>
+  <h2>Where the time goes, and what parallelism can buy</h2>
+  <ul class="tight">
+    <li><b>Horizon length is nearly free.</b> IP-PAS solves each Newton system with a parallel associative scan over time. One iteration costs 0.19 s at 50 steps and 0.29 s at 400. So K sequential windows cost about K/1.5 one-shot solves, which is why the first windowed runs were slow.</li>
+    <li><b>Verification as a stopping rule</b> (lazy second start, early exit from the homotopy): knob 871 → 254 s and fingers 537 → 199 s on the same seeds, still successful. Phases otherwise run to their iteration caps; the solver rarely meets its own tolerance.</li>
+    <li><b>Batching</b> (<code>vmap</code> over starts, implemented as <code>batch_starts</code>): same plans, but no gain while 5–7 jobs saturate the GPU (74 vs 71 s). A synthetic 4-problem batch gave 2–3× throughput. Still to measure on an idle GPU.</li>
+  </ul>
+  <div class="callout prose">
+    <p><b>On overlapping Schwarz decomposition</b> (Na, Shin, Anitescu, Zavala, <a href="https://arxiv.org/abs/2005.06674">arXiv:2005.06674</a>). It solves overlapping time windows in parallel and exchanges primal and dual boundary values until they agree. Its convergence rests on exponential decay of sensitivity: a perturbation at one end of a window fades toward the other.</p>
+    <ul class="tight">
+      <li><b>Where the theory fails here.</b> That decay assumption fails on the hard cases. A knob velocity error grows 100–170× instead of fading, and the decay conditions (second-order sufficiency and controllability) break across contact switches, where the object cannot be moved without contact. Schwarz would also converge to the full-horizon <i>smoothed</i> optimum, which is exactly the plan that failed open-loop on knob.</li>
+      <li><b>What to borrow: overlap.</b> Planning one window further than you commit is what fixed both the last-window lag on fingers-hard and the PushBox2d approach.</li>
+      <li><b>Where parallelism would come from.</b> The scan already parallelizes within a solve, so on one GPU the gain is in batching. Solve all windows at once from predicted boundary states, then correct sequentially through the true law (a parareal-style sweep), warm-starting each correction. The speedup depends on how often a predicted boundary is close enough that a correction is cheap. I have not built this yet.</li>
+    </ul>
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Verdict</div>
+  <h2>The model is fine. The failures are planning failures of two different kinds.</h2>
+  <div class="verdict">
+    <div class="vcard">
+      <span class="k">Fingers-hard (±60–120°, 200 steps)</span>
+      <h3>The solver does not find a consistent contact sequence</h3>
+      <p>Every consistent plan works under the true law (8/8, error 0.004 rad). Every unverified plan fails (0/16). Their consistency residual is about 5, larger than the contact impulses themselves. The plan-level "near misses" are not trajectories of any model.</p>
+    </div>
+    <div class="vcard">
+      <span class="k">Knob (400 steps)</span>
+      <h3>The plans are open-loop fragile</h3>
+      <p>The knob amplifies an early velocity error 100–170× beyond free coasting, because a slightly different angle changes where the pusher hits the square. Impulse residuals of 0.007 and the tiny ε = 1e-5 vs 0 model gap both grow to tenths of a radian. Consistent plans work open-loop only 2 times in 6.</p>
+    </div>
+  </div>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Task (H3, hold init)</th><th>Consistent plans</th><th>→ open-loop success</th><th>Unverified plans</th><th>→ open-loop success</th></tr></thead>
+    <tbody>
+      <tr><td>Circle-hard</td><td class="n">20</td><td class="n">20 <span class="pill ok">100%</span></td><td class="n">0</td><td class="n">–</td></tr>
+      <tr><td>Allegro-hard</td><td class="n">20</td><td class="n">20 <span class="pill ok">100%</span></td><td class="n">0</td><td class="n">–</td></tr>
+      <tr><td>Fingers randomized (±20–60°)</td><td class="n">22</td><td class="n">22 <span class="pill ok">100%</span></td><td class="n">2</td><td class="n">0</td></tr>
+      <tr><td>Fingers-hard (±60–120°)</td><td class="n">8</td><td class="n">8 <span class="pill ok">100%</span></td><td class="n">16</td><td class="n">0 <span class="pill bad">0%</span></td></tr>
+      <tr><td>Knob</td><td class="n">6</td><td class="n">2 <span class="pill warn">33%</span></td><td class="n">34</td><td class="n">4 <span class="pill bad">12%</span></td></tr>
+    </tbody>
+  </table></div>
+  <p class="prose">A plan is <b>consistent</b> when its lifted contact forces match the contact law at the smoothing it was returned at (residual ≤ 0.01). The solver returns an <b>unverified</b> plan when no iterate in any continuation phase passed that test. On every task but knob, "consistent" is equivalent to "executes correctly".</p>
+</section>
+
+<section>
+  <div class="eyebrow">Error decomposition</div>
+  <h2>Where the open-loop error comes from</h2>
+  <p class="prose">Each plan's controls are replayed twice: once under the smoothed law it was planned with, and once under the true law. The first gap measures how far the plan is from its own model (planning). The second measures smoothed vs true law (modeling). Values are medians of the final object-angle error, in radians.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Plans</th><th>Count</th><th>Consistency residual</th><th>Planning error</th><th>Modeling error</th><th>Total</th></tr></thead>
+    <tbody>
+      <tr><td>Fingers-hard, consistent</td><td class="n">8</td><td class="n">0.006</td><td class="n">0.0004</td><td class="n">0.003</td><td class="n">0.004</td></tr>
+      <tr><td>Fingers-hard, unverified</td><td class="n">16</td><td class="n">5.05</td><td class="n">0.42</td><td class="n">0.32</td><td class="n">0.13</td></tr>
+      <tr><td>Knob, consistent</td><td class="n">6</td><td class="n">0.007</td><td class="n">0.10</td><td class="n">0.24</td><td class="n">0.34</td></tr>
+      <tr><td>Knob, unverified</td><td class="n">34</td><td class="n">0.11</td><td class="n">0.68</td><td class="n">0.62</td><td class="n">0.88</td></tr>
+    </tbody>
+  </table></div>
+  <p class="prose">For fingers, a consistent plan carries almost no error into the real system. For knob, even a consistent plan carries 0.1 rad of planning error and 0.24 rad of modeling error, from residuals that would be negligible on any other task.</p>
+</section>
+
+<section>
+  <div class="eyebrow">Open-loop sensitivity</div>
+  <h2>Knob amplifies errors about 1000× more than fingers</h2>
+  <p class="prose">The chart shows the change in the final object angle per unit error in the object's angular velocity, injected at time t along a consistent plan and propagated under the true law (finite differences). A freely coasting knob would give 0.22 s, its inertia over its hinge damping.</p>
+  <div class="chart">
+    {{SENS_SVG}}
+    <div class="legend"><span><span class="sw" style="background:var(--true)"></span>knob, 4 consistent plans (seeds 1, 6, 26, 39)</span><span><span class="sw" style="background:var(--plan)"></span>fingers-hard, 4 consistent plans (seeds 1, 2, 12, 21)</span><span>y: |dθ<sub>N</sub>/dω<sub>t</sub>| in seconds, log scale</span></div>
+  </div>
+  <ul class="tight">
+    <li><b>Knob, first second (approach and first impacts):</b> 20–40 s. An error here changes where the pusher strikes the square, and the whole push sequence diverges.</li>
+    <li><b>Knob, late (pusher in sustained contact):</b> 0.1–1 s. The velocity-servoed pusher pins the knob, so errors stop growing.</li>
+    <li><b>Fingers:</b> 0.003–0.1 s throughout. The ball is held between two fingers and damped, so open-loop errors decay.</li>
+  </ul>
+</section>
+
+<section>
+  <div class="eyebrow">Fingers-hard</div>
+  <h2>Difficulty grows with the rotation the plan must chain together</h2>
+  <p class="prose">The share of individual discovery starts (M5 run, 5 starts per seed) that end in a plan that works under the true law, by goal angle:</p>
+  <div class="bars" style="max-width:640px">
+    <div class="bar"><span>20–60° (randomized)</span><div class="track"><div class="fill" style="width:80%"></div></div><span class="v">0.80</span></div>
+    <div class="bar"><span>60–80° (6 seeds)</span><div class="track"><div class="fill" style="width:50%"></div></div><span class="v">0.50</span></div>
+    <div class="bar"><span>80–100° (8 seeds)</span><div class="track"><div class="fill" style="width:23%"></div></div><span class="v">0.23</span></div>
+    <div class="bar"><span>100–120° (10 seeds)</span><div class="track"><div class="fill" style="width:10%"></div></div><span class="v">0.10</span></div>
+  </div>
+  <p class="prose">Successful plans rotate the ball with one fingertip rubbing at the friction limit (sliding ratio ≈ 1) while the other finger holds. The rubbing finger briefly releases and repositions, and joints run close to their ±90°/±100° limits. Friction is only 0.2, so each stroke yields limited rotation and large goals need several rub-and-reposition cycles. Failed plans stall at 45–70°, pin a joint at its limit and lean on forces across a 1 cm gap. Nearly every hard seed has been solved by some start in some run, so the problem is feasible; the solver rarely finds the longer contact sequence. Identical runs can differ on the same seed (goal error 0.0005 vs 0.3) because GPU rounding decides between two of these sequences.</p>
+  <div class="clips three">
+    {{V_FH12}}
+    {{V_FH13}}
+    {{V_FH22}}
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Knob</div>
+  <h2>Flick-and-coast plans that only work in the model they were tuned on</h2>
+  <p class="prose">The knob is a 2.6 kg square with hinge damping 0.05, so it coasts for about 0.2 s after every push. The cost weights only the final angle, plus a 0.001 weight on knob velocity. The optimizer therefore finds dynamic plans: strike the square, let it spin, strike again. In seed 3 the plan transmits force across a 1–3 mm gap that the true law treats as separation. The true replay drifts from 2 s on and loses contact entirely at 4 s.</p>
+  <div class="clips three">
+    {{V_K3}}
+    {{V_K1}}
+    {{V_K39}}
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Systematic fix</div>
+  <h2>Plan in strokes that end in a reusable posture</h2>
+  <p class="prose">The hard part of fingers-hard is the regrasp between strokes, not the rotation. Splitting the goal into two half-rotations failed (9/24). The first stroke always succeeded, but it ended with the fingers wound up near their joint limits, and the second stroke stalled about 35° short. Adding the start posture of the fingers to the intermediate sub-goal turns the regrasp into an explicit target. Each stroke is then a short, reliable sub-problem, solved from one deterministic start with no random restarts.</p>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Fingers-hard, true-law open-loop</th><th>Solves per seed</th><th>Success</th></tr></thead>
+    <tbody>
+      <tr><td>H3 recipe (3 discovery starts)</td><td class="n">3</td><td class="n">8/24</td></tr>
+      <tr><td>M5 recipe (5 starts, incl. random perturbations)</td><td class="n">5</td><td class="n">15/24</td></tr>
+      <tr><td>2 half-rotation sub-goals, no posture reset</td><td class="n">2</td><td class="n">9/24</td></tr>
+      <tr><td><b>2 strokes with posture reset</b></td><td class="n">2</td><td class="n"><b>20/24</b> <span class="pill ok">deterministic</span></td></tr>
+      <tr><td>3 strokes with posture reset</td><td class="n">3</td><td class="n">18/24 <span class="meta">(16/16 up to 101°)</span></td></tr>
+      <tr><td>2 strokes, then 3 if the true-law check fails</td><td class="n">2–5</td><td class="n"><b>22/24</b></td></tr>
+    </tbody>
+  </table></div>
+  <p class="prose">The same idea applied to knob (4 quarter-turn sub-goals of 100 steps) doubles open-loop success to 14/40. Each sub-problem is short enough for the solver to make consistent (19/40 seeds, was 5/40). The remaining knob failures are sub-problems that must turn more than about 60° in 100 steps, plus residual fragility; an 8-sub-goal run is testing both.</p>
+  <div class="clips">
+    {{V_SGR0}}
+    {{V_SGR16}}
+  </div>
+</section>
+
+<section>
+  <div class="eyebrow">Experiments</div>
+  <h2>What has been tried against each failure</h2>
+  <div class="tablewrap"><table>
+    <thead><tr><th>Experiment</th><th>Task</th><th>Open-loop result</th><th>Reading</th></tr></thead>
+    <tbody>
+      <tr><td>200 instead of 100 iterations</td><td>fingers-hard, 14 failures</td><td class="n">2/14</td><td>No better than a fresh draw. Not under-iteration.</td></tr>
+      <tr><td>3 starts with seeded control noise</td><td>fingers-hard</td><td class="n">17/24 <span class="meta">(H3 8/24)</span></td><td>Independent draws of the contact sequence pay off.</td></tr>
+      <tr><td>5 starts (current recipe, M5)</td><td>fingers-hard</td><td class="n">15/24</td><td>A perfect selector over the same plans also gets 15/24.</td></tr>
+      <tr><td>4 extra starts with larger noise</td><td>fingers-hard, 9 failures</td><td class="n">3/9</td><td>Per-start rate about 1/12 on these seeds. Diminishing returns.</td></tr>
+      <tr><td>Re-seed from a simulated rollout</td><td>fingers-hard</td><td class="n">12/24</td><td>Every plan becomes consistent and every goal-reaching plan transfers, but finding the sequence is unchanged.</td></tr>
+      <tr><td>10× tighter consistency tolerance</td><td>knob</td><td class="n">3/40 <span class="meta">(TVLQR 34)</span></td><td>Rarely met, and does not cure fragility.</td></tr>
+      <tr><td>Re-seed from a simulated rollout</td><td>knob</td><td class="n">7/40 <span class="meta">(TVLQR 18)</span></td><td>Consistent by construction, but only 19/40 reach the goal, and they are still fragile.</td></tr>
+      <tr><td>Sub-goals: split the rotation in two, one deterministic start each, then polish</td><td>fingers-hard</td><td class="n">9/24</td><td>The first half is always solved cleanly. The second half stalls about 35° short because stroke 1 ends with the fingers wound up near their limits. The hard part is the regrasp between strokes.</td></tr>
+      <tr><td>Penalize knob velocity (0.1 instead of 0.001)</td><td>knob</td><td class="n">7/40 <span class="meta">(TVLQR 31)</span></td><td>Consistent plans now work open-loop 4 times in 5 (was 2 in 6), but only 5/40 plans are consistent.</td></tr>
+      <tr><td>Velocity penalty plus re-seed from a simulated rollout</td><td>knob</td><td class="n">8/40</td><td>All consistent, but only 23/40 reach the goal.</td></tr>
+      <tr><td><b>2 strokes with a posture reset</b> (sub-goal 1 also returns the fingers to their start posture)</td><td>fingers-hard</td><td class="n"><b>20/24</b></td><td>One deterministic start per stroke, no restarts. See the section above.</td></tr>
+      <tr><td>3 strokes with posture resets</td><td>fingers-hard</td><td class="n">18/24</td><td>Every goal up to 101° succeeds (16/16). Fails on different seeds from the 2-stroke run, so trying 2 and then 3 reaches 22/24.</td></tr>
+      <tr><td>4 quarter-turn sub-goals</td><td>knob</td><td class="n"><b>14/40</b></td><td>Consistent sub-plans on 19/40 seeds (was 5/40), 12 of which work open-loop.</td></tr>
+      <tr><td>8 sub-goals, with and without the velocity penalty</td><td>knob</td><td class="n">15/40 · 18/40</td><td>More sub-goals add little over 4. Sub-plans were stitched at the <i>plan</i> end state, so errors still compound; stitching at the true state (next section) removes this.</td></tr>
+    </tbody>
+  </table></div>
+</section>
+
+<section>
+  <div class="eyebrow">Solved tasks</div>
+  <h2>For reference: consistent plans that execute as planned</h2>
+  <div class="clips three">
+    {{V_FR0}}
+    {{V_AH0}}
+    {{V_CH0}}
+  </div>
+</section>
+
+<section>
+  <hr>
+  <div class="eyebrow">Files</div>
+  <ul class="tight meta">
+    <li>Videos, diagnostic sheets and viser playbacks: <code>docs/handoff_2026-11-14/followup/media/</code>. Load a <code>.pkl</code> in the visualizer; history 0 is the plan, history 1 the true-law replay.</li>
+    <li>Principles, recipe and the full log: <code>docs/handoff_2026-11-14/followup/PRINCIPLES.md</code>.</li>
+    <li>For seed-by-seed comparisons, run with <code>XLA_FLAGS="--xla_gpu_deterministic_ops=true --xla_gpu_enable_triton_gemm=false"</code>. It was about 3× slower in one test.</li>
+  </ul>
+</section>
+</main>

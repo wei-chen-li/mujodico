@@ -1,0 +1,30 @@
+%=====================================================================
+\section{Discussion and Limitations}
+\label{sec:discussion}
+%=====================================================================
+
+\paragraph{Why verified proposals.} The single design decision that shaped every other one is that the judge never changes. Because every accepted plan is an exact rollout of the true dynamics (\cref{prop:mono}), the rest of the method is free to plan against models that are known to be wrong: coarse smoothing in fidelity cycles, blended contact normals and a light object in the discovery stage, an LPEC step whose own true goal is worse than the incumbent's. This freedom is what made the discovery-stage homotopies possible, and the same structure makes failure modes visible. When a component ``solves'' a task by exploiting a model error, the judge rejects it, and the failure appears as a measured gap between plan and read-out instead of as a false success.
+
+\paragraph{Discovery is a property of the first exploration.} On every grasping task we instrumented, whether the method succeeds was decided by what the first exploration handed to the refinement phase. The refinement phase is a capable local method: from any start within about 5\,cm of a pre-grasp it solved every gripper instance, and from a consistent straddle it pinched and lifted in a few iterations. The first exploration is a barrier-driven drift on a flat cost, in which each robot geometry is attracted to its own nearest point of the object. This picture explains each failure we found: the slide around round objects, the absence of a path on flat faces, the jaw collapse, and the push basin on tasks where pushing makes partial progress. It also explains why changing the cost was not the remedy we wanted. A cost term that rewards a relation between the robot and the object tells the drift where to go, which works on the task it was designed for and breaks others.
+
+\paragraph{Is the effort floor a cost term?} The effort floor \cref{eq:effort} changes the effort weights during discovery. We regard it as a unit-consistency rule rather than task shaping: it does not reward any contact or geometric relation, it is stated in units of the barrier for every actuator, and its only effect is that the barrier can no longer move an actuator across its range for free. Nevertheless it is a change of the discovery-stage objective, it costs 12\% total time on the regression gate in its all-actuator form, and the jaw-only form names actuators. A version that derives the floor from the model without naming actuators, and that passes the gate at no time cost, would be preferable.
+
+\paragraph{The light planning object trades discovery for conversion.} The light planning cube is what gives an opposed squeeze a cost signal in the discovery model, and it is also what lets the discovery plan lift the cube by force at a distance in the last few steps. The remaining cube-lift failures are of this kind. Promising directions are a closed-loop read-out in the first exploration (which tracks the hover rather than replaying it), a planning-only cap on robot--object forces, and a held goal that makes last-moment lifts unprofitable.
+
+\paragraph{Limitations.}
+\begin{itemize}[leftmargin=*,nosep]
+\item The discovery-stage homotopies are evaluated on one object class (boxes with a parallel gripper), and their full combination has not been run on the regression gate; only the effort floor has, in its all-actuator form.
+\item Stacking, carrying from a far start, Allegro bar lifting, and the tool-use and assembly benchmark are not solved. On stacking and carrying the first exploration's true-law response is a push, and none of our discovery-stage variants moves it out of that basin.
+\item Most cube-lift solutions are transient. Held-goal selection is preliminary.
+\item Most comparisons use one run per instance, and neither GPU arithmetic nor CPU results across node types are reproducible bit for bit. We counter this with 40-instance comparisons, unseen-seed confirmation, and significance tests, but differences of 2--3 instances per 20 remain unresolved.
+\item Several single-instance results (the pen) measure run-to-run variability, not generalization.
+\item The pen metric weights orientation by 0.01, and one solved pen plan ends flipped.
+\item Computation on grasping tasks is minutes per instance on CPU, dominated by the runs that fail and exhaust the cycle and LPEC budgets.
+\end{itemize}
+
+%=====================================================================
+\section{Conclusion}
+\label{sec:conclusion}
+%=====================================================================
+
+We presented a contact-implicit planner in which a lifted, smoothed program proposes controls and an exact simulation under the full unsmoothed law accepts them, so that every returned plan's reported performance is its executed performance. On this structure, we manage model fidelity in both directions with fidelity cycles and an LPEC branch step, judge the first contact-discovery phase by the response of the true dynamics and hand off a consistent trajectory, and, for flat-faced objects, plan the discovery stage against a model whose contact normals are round, whose object is light, and in which no actuator moves for free. These components solve multi-stroke pushing and an Allegro pen lift that the one-sided method does not solve, make capsule lifting reliable without any cost term, and raise cube lifting from a far start to about 85\% on unseen instances, while leaving a 114-instance regression set unchanged. Stacking, carrying, and dexterous grasping with a multi-fingered hand remain open, and our analysis points to the same place for all of them: what the first exploration finds, and whether it survives the switch to the true model.

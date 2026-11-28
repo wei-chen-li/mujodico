@@ -1,0 +1,5 @@
+# starting-motion diagnostic: correct task (start-relative servos, at-rest goal), --from-us a low start (wrist straight down to its floor at the start xy, jaws closed)
+LOWk  w10.jsonl GripperCubeLift 0:20 SMOOTH_KAPPA=0.01 -- --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/mh/inits_low/LOW_GripperCubeLift_{seed}.npz
+CLOWk w10.jsonl GripperCapsuleLift 0:20 SMOOTH_KAPPA=0.01 -- --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/mh/inits_low/LOW_GripperCapsuleLift_{seed}.npz
+LOWn  w10.jsonl GripperCubeLift 0:20 -- --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/mh/inits_low/LOW_GripperCubeLift_{seed}.npz
+CLOWn w10.jsonl GripperCapsuleLift 0:20 -- --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/mh/inits_low/LOW_GripperCapsuleLift_{seed}.npz

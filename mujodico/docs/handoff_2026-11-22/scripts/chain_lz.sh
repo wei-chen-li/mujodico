@@ -1,6 +1,6 @@
 #!/bin/bash
 # lazy parallel radii (first radius alone, the rest concurrently after a miss), Gurobi vs structured QP, from the stuck plans
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
 P=$H/results/vcycle/plans; V=$(cat $H/results/vcycle/V14flags.txt)
 export GRB_TL=300
 while pgrep -f "chain_e3[.]sh" >/dev/null; do sleep 10; done

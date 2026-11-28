@@ -25,6 +25,9 @@ def _grb(c, A, lo, hi, lb, ub, integ, Qobj=None, time_limit=None, extra=None):
   from gurobipy import GRB
   m = gp.Model(env=_env()); m.setParam('TimeLimit', time_limit or int(os.environ.get('GRB_TL', 300)))
   m.setParam('MIPGap', 1e-4); m.setParam('DualReductions', 0)
+  # GRB_THREADS caps Gurobi's threads (0 = Gurobi default: all cores). 2026-11-24 PACE: uncapped MILPs from several solver
+  # processes per node oversubscribed the cores (MILPs 100-440 s, hitting the 300 s TimeLimit); pace_env.sh sets 2 / 60 s.
+  m.setParam('Threads', int(os.environ.get('GRB_THREADS', 0)))
   vt = np.where(integ > 0, GRB.BINARY, GRB.CONTINUOUS)
   x = m.addMVar(len(c), lb=np.where(np.isinf(lb), -GRB.INFINITY, lb), ub=np.where(np.isinf(ub), GRB.INFINITY, ub), vtype=vt)
   A = sp.csr_matrix(A, copy=True); A.data[np.abs(A.data) < 1e-9] = 0.0; A.eliminate_zeros()

@@ -1,3 +1,4 @@
+import numpy as np
 import jax.numpy as jp
 from mujodico import trajopt
 from mujodico.examples.methods import util
@@ -7,7 +8,9 @@ from mujodico.examples.tasks import Task
 class LiftedMultipleShootingTranscription:
 
   def __init__(self, task: Task, contact_smoothing: float | None = None,
-               sap_warmstart: bool = False):
+               sap_warmstart: bool = False,
+               far_field_margin: float | None = None,
+               lookahead_ref: float | None = None):
     if contact_smoothing is None:
       contact_smoothing = task.contact_smoothing * 0.001
     self.contact_smoothing = contact_smoothing
@@ -18,6 +21,8 @@ class LiftedMultipleShootingTranscription:
         contact_smoothing=contact_smoothing,
         u_bounds=task.u_bounds,
         sap_warmstart=sap_warmstart,
+        far_field_margin=far_field_margin,
+        lookahead_ref=lookahead_ref,
     )
 
     def stage_cost(x, w, params):
@@ -27,14 +32,27 @@ class LiftedMultipleShootingTranscription:
           + util.control_cost(params.R, params.u_ref, u)
       )
 
+    # Soft margin on limited actuated joints: sum(((q - center) / half_range)^8),
+    # ~0 mid-range and steep near a limit.  Weighted by params.margin_w (0 = off).
+    m = task.model
+    jids = [int(m.actuator_trnid[a, 0]) for a in range(m.nu)
+            if m.actuator_trntype[a] == 0 and m.jnt_limited[m.actuator_trnid[a, 0]]]
+    m_idx = jp.asarray([int(m.jnt_qposadr[j]) for j in jids], dtype=int)
+    m_c = jp.asarray([float(m.jnt_range[j].mean()) for j in jids])
+    m_h = jp.asarray([float(np.diff(m.jnt_range[j])[0] / 2) for j in jids])
+
     def terminal_cost(x, params):
-      return util.state_cost(params.Qf, params.x_goal, x, task.quaternion_w_idxs)
+      c = util.state_cost(params.Qf, params.x_goal, x, task.quaternion_w_idxs)
+      if len(jids):
+        c = c + params.margin_w * jp.sum(((x[m_idx] - m_c) / m_h) ** 8)
+      return c
 
     x_bounds = task.x_bounds
 
     self.stage_cost = stage_cost
     self.terminal_cost = terminal_cost
     self.dynamics = dynamics
+    self.true_step = getattr(dynamics, 'true_step', None)
     self.stage_equality = stage_equality
     self.stage_inequality = stage_inequality
     self.x_bounds = x_bounds
@@ -57,4 +75,6 @@ class LiftedMultipleShootingTranscription:
         Qf=jp.asarray(task.Qf),
         u_ref=jp.asarray(task.u_ref),
         R=jp.asarray(task.R),
+        margin_w=jp.asarray(float(getattr(task, 'boundary_margin', 0.0))),
+        aux_w=jp.asarray(1.0),
     )

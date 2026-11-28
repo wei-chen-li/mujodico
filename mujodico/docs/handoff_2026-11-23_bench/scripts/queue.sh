@@ -2,7 +2,7 @@
 # usage: queue.sh <jobfile>   each line: <Task> <a:b> <label> <out.jsonl> [extra flags]
 # Runs jobs one at a time through run_plfv.sh; before each job waits while the other session's
 # wall-time windows is open (chain_lad.txt: E4DONE..E6DONE, E7DONE..E5DONE); a running job is stopped (whole process group) when a window opens.
-LAD=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/results/ladder/chain_lad.txt
+LAD=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/results/ladder/chain_lad.txt
 H=$(dirname "$(readlink -f "$0")")
 in_window() {   # other session's wall-time windows: E4DONE..E6DONE (E6) and E7DONE..E5DONE (E5)
   { grep -q E4DONE "$LAD" && ! grep -q E6DONE "$LAD"; } || { grep -q E7DONE "$LAD" && ! grep -q E5DONE "$LAD"; }

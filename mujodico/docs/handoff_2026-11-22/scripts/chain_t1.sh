@@ -1,6 +1,6 @@
 #!/bin/bash
 # waits for this session's pen jobs, then: JarC PLF vs PLF-V, timing pair PLF vs PLF-V (fingers-hard, fingers, PushBox2d)
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts
 while pgrep -f "lfddp_v.py AllegroPen" > /dev/null; do sleep 20; done
 V="$(cat $H/../results/vcycle/V11flags.txt)"
 SCRIPT=lfddp.py $H/vplf.sh AllegroJarC 0:5 PLFm3r plfv_hard.jsonl --clear-margin 0.003 | tail -1

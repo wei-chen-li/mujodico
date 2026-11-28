@@ -93,6 +93,33 @@ for _n in ('GripperCubeLift', 'GripperCubeLiftPregrasp', 'GripperCubeLiftGrasped
   WITNESS[_n + 'Still'] = WITNESS[_n + 'RunStill'] = WITNESS[_n]
 
 
+@witness
+def GripperCapsuleLift(t):   # 2026-11-25 geometry diagnostic: grasp the capsule at mid height (yaw irrelevant)
+  pa, _ = _free(t, 'cubeA')
+  zg = T.CAP_R + type(t).HL + 0.035
+  kf = [(0.8, dict(a_wx=pa[0], a_wy=pa[1], a_wz=0.12, a_wrz=0.0)), (1.3, dict(a_wz=zg)),
+        (1.6, dict(a_grip=0.0)), (2.2, dict(a_wz=zg + 0.08))]
+  return keyframes(t, kf)
+
+
+for _n in ('GripperCubeLiftAligned', 'GripperCubeLift60', 'GripperCubeLiftRest', 'GripperCubeLiftVisc03', 'GripperCubeLiftVisc1', 'GripperCubeLiftVisc3'):
+  WITNESS[_n] = WITNESS['GripperCubeLift']
+
+
+def _var_lift(t):   # 2026-11-25 mechanism variants: as GripperCubeLift, grasp at the object's centre height
+  pa, qa = _free(t, 'cubeA')
+  ya = _wrap_near(_yaw(qa), 0.0)
+  zg = type(t).grasp_center() + 0.035
+  kf = [(0.8, dict(a_wx=pa[0], a_wy=pa[1], a_wz=max(0.12, type(t).PED + 2 * type(t).HZ + 0.07), a_wrz=ya)), (1.3, dict(a_wz=zg)),
+        (1.6, dict(a_grip=0.0)), (2.2, dict(a_wz=zg + 0.08))]
+  return keyframes(t, kf)
+
+
+for _n in ('GripperTallBoxLift', 'GripperCubeRaisedLift', 'GripperCubeNarrowLift', 'GripperCubeRaisedWideLift', 'GripperCubeRockLift'):
+  WITNESS[_n] = _var_lift
+WITNESS['GripperCapsuleLiftWide'] = WITNESS['GripperCapsuleLiftLow'] = WITNESS['GripperCapsuleLift']
+
+
 def main(argv):
   name = argv[1]
   a, b = (int(v) for v in (argv[2] if len(argv) > 2 and ':' in argv[2] else '0:1').split(':'))

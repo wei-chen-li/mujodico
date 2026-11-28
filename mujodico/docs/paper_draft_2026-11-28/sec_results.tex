@@ -1,0 +1,421 @@
+%=====================================================================
+\section{Experimental Results}
+\label{sec:results}
+%=====================================================================
+
+We ask five questions. (Q1) Do the method's general components leave the tasks that the one-sided method already solves unchanged, in success and in time (\cref{sec:gate})? (Q2) Do fidelity cycles and the LPEC fallback solve tasks that need a new contact mode partway through the motion (\cref{sec:multistroke})? (Q3) Does judging the first exploration by the response of the true dynamics, and handing off a consistent trajectory, enable grasp discovery (\cref{sec:capsule})? (Q4) Do discovery-stage model homotopies enable grasp discovery on flat-faced objects, and is each of their parts needed (\cref{sec:cube})? (Q5) What remains unsolved, and why (\cref{sec:held,sec:beyond,sec:negatives})?
+
+\note{Status of the numbers. Every number below is read from stored result rows. Results marked ``preliminary'' come from runs of the night of 2026-11-28 that were still in progress or had not been written up when this draft was prepared (\cref{sec:held,sec:beyond}); they will change.}
+
+%---------------------------------------------------------------------
+\subsection{Setup}
+\label{sec:setup}
+%---------------------------------------------------------------------
+
+\paragraph{Success criterion.} An instance is solved if the returned controls, executed open-loop under $\ftrue$ from $\hat x_0$ on the task's true model, reach $r(U) \le \etas = 0.01$ (or $r_H(U) \le 0.01$ for held tasks). All controls start at zero. Seeds index task instances (start poses, object poses, goals); they never seed the solver.
+
+\paragraph{Tasks.} \Cref{tab:tasks} lists the tasks. The regression gate is the set of tasks on which the one-sided method was developed, plus two Allegro tasks; the multi-stroke tasks require relocating the pusher or establishing a new grasp mid-motion; the grasping tasks use a floating parallel gripper on a 6-DoF position-servoed wrist with two independently servoed jaws (two pad spheres per jaw), or a floating Allegro hand. In all gripper tasks the wrist starts 15\,cm above the table at the origin with the jaws open; cube A (5\,cm, 100\,g, friction 0.8) is placed at $x \in 0.10 \pm 0.03$\,m, $y \in 0.08 \pm 0.03$\,m with yaw in $\pm 0.5$\,rad, and a second cube B at $(-0.08, -0.06) \pm 0.03$\,m. Every gripper task has 16 candidate contact pairs (4 pad spheres vs.\ cube A, 4 bottom-corner spheres of each cube vs.\ the table, cube A's corners vs.\ cube B). The cost weights are pose weights on the cubes (position 100, quaternion 1 for A and 0.1 for B), $Q_f = 40 Q$, effort weights $R = \diag(10^{-2} I_3, 10^{-3} I_3, 10^{-1} I_2)$ (wrist translation, wrist rotation, jaws), plus the at-rest velocity weights of \cref{sec:problem}. A metric of 0.01 corresponds to about 1\,cm or 11$^\circ$.
+
+\begin{table}[t]
+\centering
+\caption{Tasks. $T$ is the number of steps; $\delta t = 0.05$\,s unless noted.}
+\label{tab:tasks}
+\small
+\begin{tabularx}{\linewidth}{@{}lXcc@{}}
+\toprule
+Task & Description & $T$ & Instances \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Regression gate (114 instances)}} \\
+Fingers / FingersHard & two-finger planar rotation of a sphere; hard: $\pm$60--120$^\circ$ over 4\,s & 2--4\,s & 24 + 24 \\
+PushSphere2d / Hard & point pusher moves a sphere & & 10 + 10 \\
+PushMultiSphere2d & pusher moves several spheres & & 6 \\
+PushBox2d & pusher moves a box (needs a 1.2\,s approach around the box) & & 6 \\
+AllegroBallTableHard & Allegro in-hand ball reorientation & & 10 \\
+Knob & square knob turned from an angle within $\pm1$ revolution & 400 & 20 \\
+AllegroPen, AllegroCube & Allegro pen lift (single instance, 2 runs); Allegro cube reorientation & 200; -- & 2 + 2 \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Multi-stroke}} \\
+PushT2d / Hard / HardLong & point pusher moves a T-block to the origin; initial yaw $\pm1$ / $\pm2.6$\,rad; Long: 11\,s & 100 / 140 / 220 & 18 / 30 / 18 \\
+AllegroPen & lift a lying pen to a raised goal pose & 200 & runs \\
+AllegroJar / JarC & break a sealed jar lid and turn it; C: 3\,mm link clearance & 60 & 5 / 5 \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Grasping (parallel gripper unless noted)}} \\
+GripperCapsuleLift & lift an upright capsule (radius 2.5\,cm, height 8\,cm, 100\,g) 8\,cm, at rest & 50 & 40 \\
+GripperCubeLift & lift cube A 8\,cm straight up, at rest; B stays put & 50 & 40 + 40 unseen \\
+GripperCubeLiftH & as above, held over the last $K_H = 5$ steps & 50 & 20 \\
+Gripper\{Cube,Capsule\}Carry & lift A 8\,cm and move it elsewhere, at rest & & 20 \\
+GripperCubeStack & stack A on B with A's yaw $=$ B's yaw $+ 90^\circ$ & 90 & 20 \\
+GripperCubeStackGrasped & stack from a start in which A is already grasped & & 10 \\
+AllegroBarLift & palm-down Allegro on a 6-DoF wrist picks a bar off the table and lifts it 8\,cm & 75 & 10 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Protocol and noise.} One run per instance unless stated. GPU arithmetic is not bitwise deterministic in our default configuration, and identical CPU runs differ across node types; repeated runs of the same configuration differ by about $\pm 2$--3 solves per 20 instances on the grasping tasks. We therefore report counts over 40 instances where possible, compare arms on the same seeds, report two-sided Fisher exact tests for the key comparisons, confirm the best recipe on 40 unseen seeds that were not looked at before the run, and treat differences of one or two instances out of 20 as noise. Gripper experiments ran on CPU nodes (16--24 cores, several solver processes per node); the gate and the Allegro tasks ran on one GPU (H200 or RTX 5070 Ti).
+
+%---------------------------------------------------------------------
+\subsection{Q1: The general components do not change the regression gate}
+\label{sec:gate}
+%---------------------------------------------------------------------
+
+\Cref{tab:gate} shows the regression gate for the general configurations. All of them solve 114/114. The fidelity cycles and LPEC rounds run only after the one-sided method has returned a failure, and the code reproduces the one-sided path exactly where no cycle fires (identical iterates, goals, and times on PushBox2d), so on the gate their effect is by construction limited to instances the one-sided method fails; earlier, the cycles solved the one knob instance that the one-sided method always missed (110/110 vs.\ 109/110 on the 110-instance version of the gate). The response guard with the consistent hand-off (GN2) is \emph{faster} than the reference: 0.99$\times$ the median time per run, 0.91$\times$ the total time, and 0.77$\times$ the total iterations. The meaningful-response threshold alone (GN1) is borderline in time (1.085$\times$ median; AllegroCube 1.25$\times$, Fingers randomized 1.20$\times$). The all-actuator effort floor (GJ) leaves the median time unchanged (1.006$\times$) but costs 1.12$\times$ the total time (AllegroCube 1.26$\times$, AllegroPen 1.29$\times$, FingersHardLong 1.32$\times$), which is why it is a task-class option.
+
+\begin{table}[t]
+\centering
+\caption{Regression gate (114 instances: 90-instance gate set, knob 20, AllegroPen $\times 2$, AllegroCube $\times 2$). Times are relative to the reference GA2 (V14 + A$^\ast$) on the same gate.}
+\label{tab:gate}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Label & Configuration & Solved & Median time & Total time & Total iterations \\
+\midrule
+GA2 & V14 + A$^\ast$ (reference) & 114/114 & 1 & 1 & 1 \\
+GN1 & GA2 + $\tau_g = 0.3$ & 114/114 & 1.085 & 1.07 & 1.00 \\
+GN2 & GA2 + $\tau_g = 0.3$ + consistent hand-off & 114/114 & 0.99 & 0.91 & 0.77 \\
+GJ & GN2 + effort floor (all actuators) & 114/114 & 1.006$^\dagger$ & 1.12$^\dagger$ & 1.27$^\dagger$ \\
+\midrule
+GA1 & V14 + guard and $C_1 = 160$ (vs.\ V14) & 112/112 + pen 2/2 + cube 2/2 & 0.97 & -- & -- \\
+\bottomrule
+\end{tabular}
+
+\smallskip
+\raggedright\footnotesize $^\dagger$ relative to GN2.
+\end{table}
+
+Per task, GN2's total time relative to GA2 is 0.97 (AllegroBallTableHard), 1.08 (AllegroCube), 0.71 (AllegroPen), 1.02 (FingersHardLong), 0.94 (Fingers), 0.91 (PushBox2d), 0.90 (PushMultiSphere2d), 0.92 (PushSphere2d), 0.93 (PushSphere2dHard), and 0.93 (Knob).
+
+%---------------------------------------------------------------------
+\subsection{Q2: Fidelity cycles and the LPEC fallback on multi-stroke tasks}
+\label{sec:multistroke}
+%---------------------------------------------------------------------
+
+\Cref{tab:multistroke} compares the one-sided method (PLF) with fidelity cycles (V13) and with Gauss--Newton excursions plus the LPEC fallback (V14). These results predate the first-exploration protocol of \cref{sec:first}; V15 changes only runs that reach the LPEC and is otherwise identical to V14.
+
+\begin{table}[t]
+\centering
+\caption{Multi-stroke tasks: success under the unsmoothed dynamics. One run per instance unless the number of runs is given in brackets.}
+\label{tab:multistroke}
+\small
+\fitwidth{\begin{tabular}{@{}llccc@{}}
+\toprule
+Task & Instances & PLF & V13 (cycles) & V14 (+ GN excursions + LPEC) \\
+\midrule
+PushT2d & seeds 0--5 & 5/6 & 6/6 & 6/6 \\
+ & seeds 6--17 & -- & 11/12 & 12/12 \\
+PushT2dHard & seeds 0--5 & 2/6; seeds 0, 4: 0/24 runs & 28/30 [5] & 5/6 \\
+ & seeds 6--29 & -- & 22/24 & 24/24 \\
+PushT2dHardLong & seeds 0--5 & 0/6 & 6/6 & 5/6 \\
+ & seeds 6--17 & -- & 11/12 & 12/12 \\
+AllegroPen & runs from scratch & 0/1 & 15/21 & 12/12 (11/12 without LPEC) \\
+AllegroJar / JarC & seeds 0--4 & 5/5 / 5/5 & 5/5 / 5/5 & = PLF (no cycle fires) \\
+Gate (90) + Knob (20) & & 90/90, 19/20 [2] & 90/90, 20/20 [4] & 90/90, 20/20 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Cycles convert the one-sided method's failures.} Every cell that PLF fails is solved in most runs once cycles are added: PushT2dHard rises from 2/6 to 29/30 instances with V14 (seeds 0--5 and 6--29), PushT2dHardLong from 0/6 to 17/18, and the pen, which no previous configuration had lifted under the unsmoothed law, is lifted in 12 of 12 runs. All earlier configurations returned the same pen plan, which slides the pen across the palm to the goal's planar position (true goal 0.597). The pen is a single instance, so its counts measure run-to-run variability, not generalization.
+
+\paragraph{The mechanism, not re-rolling.} Since runs are not deterministic, one might suspect that cycles simply re-roll the solver. Three observations rule this out. In 24 independent runs, the one-sided stage (the same process before its first cycle) never solved PushT2dHard seeds 0 and 4; with cycles they were solved in 5/6 and 4/6 runs. With deterministic GPU arithmetic, cycles solve 5/6 PushT2dHard and 6/6 PushT2d instances and the pen (0.0029). And the cycle logs show monotone progress, one coarse excursion at a time (seed 0: 1.954, 1.714, 1.136, 0.852, 0.737, 0.183, then below $\etas$).
+
+\paragraph{Where the excursions find progress.} Excursions at $\sigma_0$ were productive in 57 of 69 cases; the finer levels that the trust-region rule reaches after failed cycles were productive in 3 of 12. Almost all of the benefit therefore comes from re-opening discovery at the coarse level, and the contraction mainly bounds the cost of a run that will fail. In a larger log (261 coarse excursions on T-pushing), 150 were unproductive, every one at the cap of 80, and they consumed 12{,}000 of 16{,}090 excursion iterations; an early-stop rule for excursions was rejected by replay because it would have cut 12 of 68 productive pen excursions.
+
+\paragraph{Ablations of the cycle.} \Cref{tab:abl_cycle} removes one ingredient at a time (PushT2dHard seeds 0--5, against 5--6/6 per run for the full rule). The closed-loop read-out and the ladder reset are clearly needed. The other ingredients each cost about one instance on T-pushing, which is within noise, but they are needed on the pen: without response-gated termination the excursion that lifts the pen was stopped while still improving, without the sufficient-decrease stall the feasible phase crept for 350 iterations at a large regularization, and without the reproduction test for the start, the coarse rollout of a stuck pen plan diverged.
+
+\begin{table}[t]
+\centering
+\caption{Ablations of the fidelity cycle (PushT2dHard seeds 0--5, one run each) and rejected alternatives.}
+\label{tab:abl_cycle}
+\small
+\fitwidth{\begin{tabular}{@{}lll@{}}
+\toprule
+Variant & Solved & Remaining misses (true goal) \\
+\midrule
+Full rule & 5--6/6 per run (37/42 over 7 runs, $V = 6$) & \\
+Without the closed-loop read-out & 4/6 & 1.82, 0.24 \\
+Without the ladder reset after every cycle & 4/6 & 0.72, 0.014 \\
+Cap binds after the first response & 5/6 & 0.15 \\
+Without the sufficient-decrease stall & 5/6 & 0.014 \\
+Fixed levels ($\sigma_0$, then $10\sigma_0$) instead of the trust region & 5/6 & 0.19 \\
+\midrule
+Level from the accuracy test & 4/6 & creeping far incumbents \\
+Closed-loop read-out also in the first exploration & 5/6, 5/6 & pen 0/2 (0.18, 0.16) \\
+Coarse only on contact-free stages (in the feasible phase) & seed 4: 0.41, 1.63 & vs.\ 0.09--0.20 with the full rule \\
+Gauss--Newton everywhere & gate: PushBox2d seed 5 at 0.0091 & pen 4/9 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{The LPEC fallback.} On the pen, the in-solver LPEC step freed slides at which every smoothed level was stationary (0.597 $\to$ 0.0018 in one round, 253\,s; with V14, 0.0022 with 20 biactive pairs of which 6 were pressed). On T-pushing, V14 solved all 5 instances that Gauss--Newton excursions alone had missed, after one or two rounds. In three of these five the step pressed no branch: it was the true-law trust-region step with the complementarity kept, and its own true goal was worse than the incumbent's (e.g., 0.545 $\to$ 1.18). To test whether the step or merely the restart frees these plans, we restarted the method from the same stuck plans without the step: it stayed stuck on 4 of 5, and every coarse excursion ended at its cap without a response. The sample is small. The structured QP and lazy parallel radii (V15) solved a set of 7 stuck plans in 410\,s against 6/7 in 814\,s for V14.
+
+\paragraph{What the solutions look like.} T-pushing solutions consist of several pushes on different faces of the block separated by relocations; failing PLF runs push one face once. Pen solutions lift the pen to the goal height of 10\,cm (9.2--10.1\,cm where measured) with position error 0.2--8.7\,mm; the orientation error is 15--59$^\circ$, and in one LPEC-rescued run the pen ends flipped (133$^\circ$). The pen metric weights orientation by 0.01, so these count as solved; a task that requires the upright pose must weight it.
+
+%---------------------------------------------------------------------
+\subsection{Q3: Judging the first exploration by the true response}
+\label{sec:capsule}
+%---------------------------------------------------------------------
+
+\Cref{tab:capsule} shows capsule lifting. No configuration uses any grasp-related cost term.
+
+\begin{table}[t]
+\centering
+\caption{GripperCapsuleLift (no cost term). ``Round 0'' counts lifts achieved by the first exploration and its continuation, before any cycle.}
+\label{tab:capsule}
+\small
+\begin{tabular}{@{}lll@{}}
+\toprule
+Configuration & Round 0 & Full solver \\
+\midrule
+V15, stall rule $S = 20$ (no guard) & 4/20 lifted & 11/40 \\
+V15, stall $S = 80$ & 12/20 lifted, 9 solved & -- \\
+A$^\ast$ (guard, $C_1 = 160$, hand-off \emph{auto}) & 19/20 & 20/20 (s0--19) + 17/20 (s20--39) $=$ 37/40 \\
+A$^\ast$ + consistent hand-off (\emph{autosim}), $\tau_g = 0.3$ & -- & 20/20 (s0--19) \\
+\quad + effort floor, jaws only & -- & 38/40 \\
+\quad + effort floor, all actuators & -- & \textbf{40/40} \\
+\midrule
+A$^\ast$ with Gauss--Newton first exploration ($h = 0$) & 0/20 & -- \\
+(reference) A$^\ast$ + joint-velocity smoothness cost & -- & 17/20 (no gain) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Discovery happens in the first exploration, and the stall rule hid it.} Instrumenting the iterates shows where discovery happens: the true law first responds in the LFDDP stage right after the first exploration, and only when that exploration hands over a two-sided near-contact pose; LFDDP then pinches and lifts in a few iterations. With the stall rule, the exploration reached a straddle in 8 of 20 instances and handed one off in 4. With a longer stall (80), it reached a straddle in 17/20. The response guard reproduces the longer-stall census exactly without lengthening later explorations; the \emph{auto} hand-off turns every straddle into a straddle hand-off; and the cap of 160 lets the true law respond inside the exploration. Under A$^\ast$, round 0 alone solves 19/20 instances. A longer stall in the \emph{whole} solver, rather than only in the first exploration, lengthened every later excursion and consumed the iteration budget (0/4 at 0.638 in combination with a closure cost), which is why the guard applies to the first exploration only.
+
+\paragraph{Curvature in the first exploration.} With Gauss--Newton curvature in the first exploration, no capsule instance was lifted (0/20); Gauss--Newton iterates reached apparently two-sided poses quickly but were far from feasible. The base curvature ($h = 1$) is needed for discovery, which is consistent with \cref{sec:why_lifting}: the directional signal is in the dynamics curvature.
+
+%---------------------------------------------------------------------
+\subsection{Q4: Discovery-stage model homotopies on the cube}
+\label{sec:cube}
+%---------------------------------------------------------------------
+
+\paragraph{The cube without homotopies.} Before the model was fixed (\cref{sec:fulllaw}; independent jaws), no cube was lifted from the real start; after it, every start within about 5\,cm of a pre-grasp solved (pre-grasp 3/3, grasped 3/3, offset pre-grasps 8/8, 3--24\,s each), but the real start did not (0/3; with a 70-step horizon, 1/3). The smoothed objective at the hold-still plan is flat at $\sigma \le 1$ ($|\nabla J|/J \approx 10^{-4}$, identical for far-field margins of 1 and 10\,cm) and repulsive at $\sigma = 10$: smoothed normal forces are push-only, so a distant pad can only shove the cube, which the lift goal penalizes. With A$^\ast$, the cube's first exploration never ended two-sided with true normals (14/20 explorations ended with both jaws collapsed on one face).
+
+\paragraph{Main result.} \Cref{tab:cube} shows the progression of cube-lift recipes on the same 40 seeds and on 40 unseen seeds. The normal blend in every exploration (S1) gives 17/40; confining it to a first stage (S2) gives 20/40; adding jaw-hold, the torque-consistent blend, and the light planning cube (FPJM) gives 31/40; adding re-projection (FPJMR) gives 33/40. On the unseen seeds 40--79, FPJM solves 33/40 and FPJMR 34/40, against 11/40 for S2 ($p = 10^{-6}$ and $3 \cdot 10^{-7}$). Over both seed sets, FPJM solves 64/80 against S2's 31/80 ($p = 2 \cdot 10^{-7}$). Solved runs need about 210 iterations (S2: about 400), and FPJMR's median wall time per solved instance on the unseen seeds is 172\,s on a shared CPU node.
+
+\begin{table}[t]
+\centering
+\caption{GripperCubeLift, real start, all-zero controls, no grasp-related cost term. ``Straddle'': a feasible first-exploration iterate with both jaws within 6\,mm of the cube and true-normal opposition $\ge 0.3$. $p$: two-sided Fisher test against S2 on the same seeds.}
+\label{tab:cube}
+\small
+\fitwidth{\begin{tabular}{@{}lllcl@{}}
+\toprule
+Label & Configuration & Seeds 0--39 & Straddle $\to$ solved & Median its (solved / missed) \\
+\midrule
+V15 & no homotopy & 0/3 (seeds 0--2) & -- & -- \\
+NS & normal blend in exploration, LFDDP on true normals, A$^\ast$ & 7/20 + 5/16 & -- & -- \\
+S1 & NS + $\tau_g = 0.3$ + consistent hand-off & 17/40 & -- & -- \\
+S2 & two-stage first exploration (\cref{sec:homotopy}) & 20/40 & 18 $\to$ 17 & 400 / 2300 \\
+FJ & S2 + jaw-hold & 25/40 ($p = 0.37$) & 32 $\to$ 24 & 400 / 2428 \\
+FPJ & S2 + torque-consistent blend + jaw-hold & 25/40 & 32 $\to$ 25 & 416 / 2313 \\
+FPJM & FPJ + light planning cube ($s_m = 0.3$) & \textbf{31/40} ($p = 0.02$) & 37 $\to$ 31 & 207 / 2114 \\
+FPJMR & FPJM + re-projection & \textbf{33/40} ($p = 0.004$) & 40 $\to$ 33 & 210 / 2278 \\
+FPAM & FPJM, effort floor on all actuators & 29/40 & 39 $\to$ 29 & 220 / 2132 \\
+FJI2 & S2 + jaw-hold + inertia scale $s_I = 10$ in stage 1 & 30/40 ($p = 0.04$) & 39 $\to$ 30 & 246 / 2424 \\
+FJIa & FJI2 with $s_I = 10$ in every planning model & 24/40 & -- & 251 / 1046 \\
+FQ1 & FPJM, leave stage 1 on a 20\% plan response & 22/40 & 36 $\to$ 22 & 246 / 2179 \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Modifiers of FPJMR (seeds 0--39; none differs significantly from FPJMR's 33/40)}} \\
+FPJMRL & + closed-loop read-outs in the first exploration & 35/40 (2$\times$ time) & & \\
+FPJMRI & + inertia scale $s_I = 10$ & 33/40 & & \\
+FPRMP & mass ramp $0.3 \to 0.6 \to 1$ & 32/40 & & \\
+FP5R & $s_m = 0.5$ & 32/40 & & \\
+FJI2R & FJI2 + re-projection & 31/40 & & \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Unseen seeds 40--79}} \\
+S2 & & 11/40 & & \\
+FPJM & & \textbf{33/40} ($p = 10^{-6}$) & 39 straddles & \\
+FPJMR & & \textbf{34/40} ($p = 3 \cdot 10^{-7}$) & & 172\,s median (solved) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{The outcome was decided by the approach geometry.} Before the homotopies, the outcome of an instance was predicted by a single number: the direction $\varphi$ from the cube to the wrist start, measured in the cube's frame ($\varphi = 180^\circ + \text{azimuth} - \text{cube yaw}$; $225^\circ$ points straight at a vertical edge). \Cref{tab:sector} shows S2's successes by sector. When the gripper approaches a vertical edge (sector B), the edge passes between the pads, one pad lands on each adjacent face, and the slide of Mechanism 1 works. When it approaches a face (sector A), both pads see the same face as their nearest feature, and the trailing pad can get closer only by closing its jaw toward the leading pad. Jaw-hold fixes sector A: feasible straddles in sector A rise from 3/13 to 12/13 ($p = 0.001$). S2 solved exactly the instances whose first stage reached a feasible straddle (17 of 18 with one, 3 of 22 without), so S2's limitation was discovery.
+
+\begin{table}[t]
+\centering
+\caption{S2 on GripperCubeLift seeds 0--39 by approach sector, and first-exploration straddles in the census of \cref{tab:census}.}
+\label{tab:sector}
+\small
+\begin{tabular}{@{}lllccc@{}}
+\toprule
+Sector & $\varphi$ & Approach & Seeds & S2 solved & Feasible straddle (baseline / jaw-hold) \\
+\midrule
+A & $< 213.7^\circ$ & face-on & 13 & 1 & 3 / 12 \\
+B & $213.7$--$241^\circ$ & a vertical edge between the pads & 24 & 18 & 19 / -- \\
+C & $> 241^\circ$ & & 3 & 1 & 2 / -- \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Each part of the homotopy, in isolation.} \Cref{tab:census} isolates the parts by a census of the first exploration alone (40 seeds, cap 400), counting a straddle only on feasible iterates (normal mode, primal infeasibility below 0.05). We introduced the feasibility condition after finding that earlier censuses counted straddle-like geometry in infeasible iterates after a blow-up, which inflated counts by 1--4 per 20 seeds. Each change addresses the mechanism it was designed for: jaw-hold removes every collapse and brings the first straddle forward from iteration 195 to 112; the inertia scale cuts restoration entries from 28 to 6; the light cube makes any opposed squeeze lift in the plan. The torque-consistent blend adds nothing by itself (23 vs.\ 24), and the combination of jaw-hold and the light cube reaches 40/40.
+
+\begin{table}[t]
+\centering
+\caption{First-exploration census, GripperCubeLift seeds 0--39 (blend $W = 1$ in the first exploration, $\tau_g = 0.3$, cap 400). ``Plan lifts'': the plan goal falls below 0.3 inside the exploration; ``true lifts'': a read-out does.}
+\label{tab:census}
+\small
+\fitwidth{\begin{tabular}{@{}llccccc@{}}
+\toprule
+Label & Change & Straddle /40 & Sector A /13 & Restoration & Plan lifts & True lifts \\
+\midrule
+GW1 & baseline (blend only) & 24 & 3 & 28 & 1 & 1 \\
+CJ01 & jaw-hold & 34 & 12 & 24 & 6 & 5 \\
+CI10 & inertia $\times 10$ & 35 & 8 & 6 & 23 & 14 \\
+CM03 & mass $\times 0.3$ & 32 & 10 & 30 & 13 & 2 \\
+CP & torque-consistent blend & 23 & 4 & 32 & 3 & 3 \\
+CPJ & torque-consistent + jaw-hold & 32 & 10 & 26 & 5 & 3 \\
+CPM & torque-consistent + mass $\times 0.3$ & 37 & 12 & 10 & 30 & 15 \\
+CPJM & torque-consistent + jaw-hold + mass $\times 0.3$ & \textbf{40} & \textbf{13} & 6 & 40 & 21 \\
+CA01 & effort floor, all actuators (30 seeds) & 21/30 & 7/10 & 20 & 3 & 3 \\
+CNC / CCP & horizontal-only blend (true / consistent point) & 18 / 17 & 5 / 3 & 28 / 28 & 3 / 1 & 0 / 0 \\
+CT1 / CT01 & tighter IP filter envelope (1.0 / 0.1) & 20 / 0 & 2 / 0 & 31 / 40 & 1 / 0 & 1 / 0 \\
+\midrule
+CT0 & true normals (no blend), A$^\ast$, seeds 0--19 & 0/20 & -- & -- & -- & -- \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+Against the baseline's 24/40, jaw-hold, the inertia scale, and the combination have $p = 0.02$, $0.01$, and $5 \cdot 10^{-6}$. On the capsule, the same discovery-stage settings do not hurt: 40/40 with the all-actuator floor and 38/40 with the jaw-only floor.
+
+\paragraph{What is left on the cube lift: conversion.} In FPJM, FPJMR, FJI2, and FPJM on the unseen seeds, 155 of 160 first explorations contain a feasible straddle, and every miss is a run whose best true goal over the first exploration stayed at 0.58--0.70: the true cube was never lifted. Inspecting a missed instance (FPJM seed 8) shows why. The stage-1 plan solves its own model (plan goal 0.0002, cube 81\,mm up) with a lift in the last four of 50 steps; before that the gripper comes down, hovers at the cube, goes back up to 124\,mm, and comes down again. At the lift the planned pad gaps are 0.2--1.4\,mm: the light planning cube is lifted by force at a distance. Under the true law one pad is 1.3\,mm short and the other 2.4\,mm into the face at that moment, and the cube is knocked 126\,mm sideways (true goal 1.8; doing nothing is 0.64). Solved instances have the same late lift (the first step with the cube above 10\,mm is step 47 of 50), and the true law happens to follow. The light planning cube is thus both what creates the opposed straddle and what creates the hover-and-yank plan, and the best recipe's 80--85\% is the rate at which such a plan survives the true law. Closed-loop read-outs in the first exploration (FPJMRL) were the most promising remedy (+2 at twice the time, not significant). For FJI2's misses (true-mass plans), stage 1 straddled in 9/10 but planned lifts of only 7--13\,mm, and at the stage switch to the true inertia 7/10 entered restoration and the jaws collapsed.
+
+\paragraph{Instances that fail everywhere.} Seeds 1 and 39 fail in every arm; seeds 17, 27, and 29 fail in several. FPJM-type arms and FJI2 miss different seeds (in common only 1 and 29).
+
+%---------------------------------------------------------------------
+\subsection{Held goals (preliminary)}
+\label{sec:held}
+%---------------------------------------------------------------------
+
+All 67 stored FPJMR cube-lift solutions are transient: at $t = T$ the cube is at the goal and at rest, but in the last steps the jaw commands chatter and open. On the held-goal task (pose and rest charged over the last 5 steps), FPJMR with selection on the final-instant metric solved 10/20 by $r$ but only 1/20 by $r_H$ (FPJMR on the plain task: 16/20 on the same seeds). With selection, stopping, and reporting on the held metric (\cref{sec:held_method}), the run in progress at the time of writing has \textbf{6 of 18} instances held ($r_H \le 0.01$; seeds 2, 3, 6, 12, 13, 18, with $r_H$ between 0.0010 and 0.0029), against 1/20. This is the first configuration that produces held lifts at a non-trivial rate, but it also shows that most of the transient solutions do not have a held counterpart within the solver's budget.
+
+%---------------------------------------------------------------------
+\subsection{Beyond lifting: carrying, stacking, and the Allegro hand}
+\label{sec:beyond}
+%---------------------------------------------------------------------
+
+\Cref{tab:beyond} summarizes the tasks that remain unsolved. We include them because they show where the discovery mechanism of \cref{sec:homotopy} stops working, and why.
+
+\begin{table}[t]
+\centering
+\caption{Carrying, stacking, and Allegro bar lifting. ``Prelim.'': runs of 2026-11-28 night, some still in progress.}
+\label{tab:beyond}
+\small
+\fitwidth{\begin{tabular}{@{}lll@{}}
+\toprule
+Task & Configuration & Solved \\
+\midrule
+GripperCubeStack (s0--19) & S2; FJI2-analog; light A; slippery exploration table (2 levels); $10\times$ z-weight on A in discovery & 0/20 each (0/120) \\
+ & heavy ($\times 100$) objects in stage 1 (KHV); + planning force cap 0.5\,N (KHC, KHCK) \emph{(prelim.)} & 0/10, 0/8, 0/9 \\
+GripperCubeStackGrasped & baseline & 2/10 (rerun 2/10) \\
+ & yaw symmetry mod $90^\circ$ / + wrist-yaw effort $\times 0.08$ / static B / friction $\times 0.7$ / all \emph{(prelim.)} & 1/7 / 1/3 / 0/5 / 0/7 / 0/8 \\
+GripperCubeCarry (grasped start) & held-goal variant in brackets & 9/10 (10/10 held) \\
+Gripper\{Cube,Capsule\}Carry (real start) & A$^\ast$, blend recipes, z-heavy discovery & 0/6, 0/7, 0/60 (push basin) \\
+\midrule
+GripperCubeLift & heavy ($\times 100$) objects in stage 1 (FHV) \emph{(prelim.)} & 0/10 (FPJMR: 4 of 5 same seeds) \\
+\midrule
+AllegroBarLift (s0--9) & A$^\ast$ / V15 & 0/10 / 1/10 \\
+ & heavy bar ($\times 100$) in stage 1 (ABS) & 1/10 (opposed approach 0 $\to$ 9/10) \\
+ & + start stage 2 from the stage-1 iterate (ABSK) \emph{(prelim.)} & 1/10 \\
+ & + planning force cap 0.5\,N / 2\,N / 0.2\,N (ABSC05 / ABSC2 / ABSC02) \emph{(prelim.)} & 2/10 / 1/10 / 0/10 \\
+ & + cap 0.5\,N and iterate start (ABSCK05) \emph{(prelim.)} & 0/9 \\
+ & + mass ramp $\times 10$ middle stage (ABSR) \emph{(prelim., 5 of 10 seeds)} & 1/5 \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\paragraph{Stacking and carrying: a push basin.} When the goal can be partly reached by pushing, the first exploration's true-law response is that push, and the incumbent never becomes a grasp. On stacking, pushing cube A along the table removes 93\% of the initial goal error (xy 88\%, yaw 8\%), including the 90$^\circ$ yaw, which the push solves on the table; what remains is 5\,cm of height plus A resting against B's side. All 120 stacking runs over six discovery-stage variants ended in this basin (118 pushes; two short real carries that never cleared B). Lifting works only because it has no grasp-free descent direction. A z-reweighted carry appeared to lift, but on inspection its plans were one-jaw flicks launched in the last steps, profitable only because the reweighted height outweighed the terminal velocity weight; we therefore classify plans by whether the object is held while airborne, not by its maximum height.
+
+\paragraph{Transport is a separate problem.} From a grasped start, carrying succeeds (9/10, 10/10 held) but stacking does not (2/10): it fails on clearance over B, loss of the grasp, and wrist yaw. Stacking therefore has a transport problem in addition to discovery; the preliminary variants that remove the yaw requirement or freeze B have not changed this.
+
+\paragraph{An immovable discovery object makes the jaws straddle on every task, but the straddle is lost at the switch.} Making the objects $100\times$ heavier in the stage-1 model (preliminary) produced straddles on every gripper task during the exploration: stack 4/4, carry 4/4, lift 7/7 instances, against 1/10, 1/10, 9/10 with the light model. At the end of the exploration, however, only 1/4, 1/4, 1/7 still straddled, and the hand-off rollouts were pushes or nothing. The mechanism is the same on the Allegro bar: with an immovable planning object, pressing is free (large forces cost nothing), so the plan presses hard; the true object, $100\times$ lighter, is shoved 40--85\,mm sideways, and after the switch to the true mass the thumb is 7--48\,mm off and never returns. Immobility fixes the approach geometry but makes the forces wrong. A planning-only cap on robot--object normal forces in the stage-1 model is the natural correction; its first results are within noise (Allegro 2/10 at 0.5\,N against 1/10).
+
+\paragraph{The Allegro bar: reach before discovery.} In half of the Allegro bar instances the wrist stops 36--60\,mm short, with the index, middle, and ring fingers on the near side of the bar; at a 40\,mm wrist offset the minimum thumb--bar gap over all thumb configurations is 14--17\,mm, so the thumb is kinematically out of reach. A heavy planning bar fixes the approach (opposed thumb and fingers in 9/10 true rollouts), but conversion remains the limit.
+
+\paragraph{Tool-use and assembly tasks.} On a separate 10-task benchmark (tool use with an Allegro hand on a 6-DoF wrist; drawer, peg insertion, table-leg twist, and stacking with the gripper), each with a scripted witness certified under the true law, the method does not yet solve the tasks from their real starts. From witness-prefix starts, the gripper tasks solve only from 50--70\% of the witness (the hard window is the grasp and the lift, not the reach or the placement), and the Allegro tool tasks produced no physically valid solution; two apparent Allegro successes were exploits (a tossed tool, and a true-law blow-up), which led us to add physical-validity checks before counting such results.
+
+%---------------------------------------------------------------------
+\subsection{Alternatives that did not work}
+\label{sec:negatives}
+%---------------------------------------------------------------------
+
+\Cref{tab:negatives} lists alternatives we implemented and evaluated, grouped by the question they addressed. We report them because several are natural first ideas.
+
+\begin{table}[p]
+\centering
+\caption{Alternatives that did not work (or did not help enough to adopt).}
+\label{tab:negatives}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Alternative & Outcome \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Fidelity management and solver structure}} \\
+Tie smoothing to the barrier ($\epsilon = c\mu$) & refuted as a unifier: knob wants large $\mu$, regrasping wants small $\mu$, whatever the smoothing \\
+Level from the accuracy test; fixed coarse levels & worse than the trust region (\cref{tab:abl_cycle}) \\
+Gauss--Newton everywhere & gate regression (PushBox2d), pen 4/9 \\
+Terminal multiplier instead of boosts & loses T-hard instances, doubles PushBox2d iterations \\
+One solver (gap-carrying lifted DDP) & 0\% productive excursions vs.\ 39\% for the IP \\
+Cap on cycles inside an LPEC round & passes replay, loses 4 instances in a rerun \\
+Priced complementarity in the cost & harmful-direction forces set to 0; PushSphere2d 0/10 \\
+Barrier shift $\gamma \ge -\delta$ & removes the two-finger clamp, breaks regrasping (12 $\to$ 1--2/24) \\
+Per-face far-field candidates & T-push 0--3/6: the first-order cue prefers rotate-first pushes \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{First exploration}} \\
+Longer stall in the whole solver & eats the budget of later excursions \\
+Gauss--Newton first exploration & capsule 0/20 \\
+Patient re-exploration from the plan-best iterate & 20/40, no gain; with early exit 16/40 \\
+Second curvature weight; effort floor at weak weights & within noise \\
+IP filter envelope tightening & 20/40 and 0/40 straddles \\
+Early exit from the discovery stage on plan response & 22/40 vs.\ 31/40 \\
+\midrule
+\multicolumn{2}{@{}l}{\emph{Grasp discovery (cost- and model-level)}} \\
+Soft force-closure cost & cube 7/19 (vs.\ 0/18; 15/20 with a joint-velocity smoothness term), but juggling plans (median 7 wrist reversals vs.\ 1), and with smoothness it fails the pen (0/2) \\
+Centroid reach term & cube 3/5--4/10; prescribes which geometry contacts which object \\
+Free virtual forces on objects; adhesion relaxation & juggling; suction from the top; do not anneal \\
+Per-face candidate contact forces & 0/9 hand-offs \\
+Configuration-space (correlated) smoothing & non-flat gradients, but L-BFGS finds shoves and throws \\
+Coupled jaws; terminal-only object cost & 0/5 each \\
+Shape rounding (inner/outer) & discovers on the rounded model, plans strike true corners (1/7 survive) \\
+Object viscosity in discovery & 0--1/20 without a cost term \\
+Robustness-based plan selection & separates steady plans (AUC 0.83) but does not make plans steadier \\
+Horizontal-only normal blend & 17--18/40 straddles vs.\ 24 \\
+Immovable ($\times 100$) discovery object & straddles everywhere, lost at the switch (\cref{sec:beyond}) \\
+Elastic restoration with virtual controls; bounded contact tail & no gain; the tail regresses a known solution \\
+Residual-goal re-exploration & stack 0/10 vs.\ 0/10; lift 10/20 vs.\ 10/20 \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%---------------------------------------------------------------------
+\subsection{Computation}
+\label{sec:speed}
+%---------------------------------------------------------------------
+
+\Cref{tab:speed} reports where the time goes. On the T-pushing tasks the interior-point iteration costs about 13\,ms regardless of the curvature, because these small problems are limited by kernel launches, not arithmetic. On the Allegro tasks, dropping the dynamics curvature reduces the iteration cost by 45--61\%. Instances on which cycles fire take longer than the one-sided method's failed attempt (6--20\,s on PushT2dHard against 3--5\,s), which we consider a good trade, since the one-sided result is a failure. On the cube, solved runs take about 210 iterations and missed runs 2100--2300 (the misses exhaust the cycle and LPEC budgets); a process compiles three planning models in the two-stage recipe, which adds about 3 minutes of start-up.
+
+\begin{table}[t]
+\centering
+\caption{Computation. Wall times are medians per instance excluding the first instance of a process (Allegro and T on an idle GPU; cube on a shared CPU node).}
+\label{tab:speed}
+\small
+\fitwidth{\begin{tabular}{@{}lcccc@{}}
+\toprule
+ & AllegroPen & AllegroJarC & PushT2dHard & GripperCubeLift \\
+\midrule
+IP iteration, base curvature & 139\,ms & 58\,ms & 12.8\,ms & -- \\
+IP iteration, Gauss--Newton & 54\,ms (46 with the solve derivative) & 32\,ms & 12.6\,ms & -- \\
+Read-out (lin.\ + LQR + two true rollouts), per 5 its & 125\,ms & -- & 20\,ms & -- \\
+Start-up of the IP loop, traced / exported & 40\,s / 14\,s & -- & 26\,s / 9\,s & 3--5\,min compile \\
+\midrule
+Wall time per instance & 100\,s (V14) & -- & 7.1\,s (V14) & 172\,s (FPJMR, solved) \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+%---------------------------------------------------------------------
+\subsection{What the results support}
+\label{sec:support}
+%---------------------------------------------------------------------
+
+We believe the following are well supported. (i) Re-opening discovery from the incumbent at a coarse level, with acceptance by the true dynamics, solves multi-stroke instances that the one-sided method does not solve in 24 independent runs, also under deterministic arithmetic. (ii) The general components do not change the regression gate (114/114), and the response guard with the consistent hand-off is faster on it. (iii) On grasping, discovery happens in the first exploration, and judging that exploration by the response of the true dynamics turns capsule lifting from a rare event into a reliable one (11/40 $\to$ 37--40/40) without any grasp-related cost term. (iv) On flat-faced cubes, each of the three discovery-stage changes fixes the mechanism it targets in a first-exploration census, and together they raise full-solver success from 20/40 to 31--33/40, confirmed on 40 unseen instances (33--34/40 against 11/40). (v) When every smoothed model is stationary, the LPEC branch step frees the plan where a restart does not.
+
+The following are suggestive but not established: differences of one or two instances between configurations on T-pushing; the value of re-projection (+2 instances in one arm, +1 in two others); the benefit of closed-loop read-outs in the cube's first exploration (+2, $p = 0.76$); the held-goal selection result (one partial run); and all preliminary results of \cref{sec:beyond}.

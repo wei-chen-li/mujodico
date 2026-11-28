@@ -1,6 +1,6 @@
 #!/bin/bash
 # (3) throughput: 12 PushT2dHard seeds, one GPU process vs 3 concurrent GPU processes vs 4 CPU-only processes
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
 R=$H/results/vcycle; V="$(cat $R/V13flags.txt) --ip-hess-cycle 0"
 while pgrep -f "chain_f[.]sh" >/dev/null; do sleep 5; done
 t0=$(date +%s.%N); $H/scripts/vplf.sh PushT2dHard 6:18 PA1 par.jsonl $V | tail -1; t1=$(date +%s.%N)

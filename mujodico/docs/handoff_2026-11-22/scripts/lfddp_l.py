@@ -35,7 +35,7 @@ if '--par-ls' in sys.argv and sys.argv[sys.argv.index('--par-ls') + 1] != '0':
   os.environ['XLA_FLAGS'] = (os.environ.get('XLA_FLAGS', '') + ' --xla_force_host_platform_device_count=16').strip()
 import numpy as np
 import jax, jax.numpy as jp
-H_ = '/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs'
+H_ = '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs'
 sys.path.insert(0, H_ + '/handoff_2026-11-22/scripts')
 sys.path.insert(0, H_ + '/handoff_2026-11-14/followup/scripts')
 if '--face-ff' in sys.argv:   # planning-only per-face far-field contact candidates (trajopt/_src/face_ff.py)

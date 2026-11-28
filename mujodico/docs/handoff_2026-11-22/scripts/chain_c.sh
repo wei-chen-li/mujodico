@@ -1,6 +1,6 @@
 #!/bin/bash
 # Gauss-Newton IP Hessian (--ip-hess 0): validation on the gate, T family, Allegro jar and pen (sequential)
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
 R=$H/results/vcycle; V=$(cat $R/V13flags.txt)
 while pgrep -f "chain_b[.]sh" >/dev/null; do sleep 5; done
 $H/scripts/vgate.sh GN1 gate_gn.jsonl $V --ip-hess 0

@@ -1,7 +1,7 @@
 """Per-iteration cost of the lifted IP (resumable homotopy loop, chunks of 5) from the zero-control start of a task,
 as PLF's first exploration runs it.  usage: ip_bench.py <Task> <hess 0|1> [iters 60] [--profile dir]"""
 import sys, time
-H_ = '/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs'
+H_ = '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs'
 sys.path.insert(0, H_ + '/handoff_2026-11-22/scripts'); sys.path.insert(0, H_ + '/handoff_2026-11-14/followup/scripts')
 import numpy as np, jax, jax.numpy as jp
 jax.config.update('jax_enable_x64', True)

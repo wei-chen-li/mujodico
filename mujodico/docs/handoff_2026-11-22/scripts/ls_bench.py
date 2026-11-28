@@ -3,7 +3,7 @@ usage: ls_bench.py <Task>   (set XLA_FLAGS before to test CPU threading options)
 import os, sys, time, threading
 if '--xla_force_host_platform_device_count' not in os.environ.get('XLA_FLAGS', ''):
   os.environ['XLA_FLAGS'] = (os.environ.get('XLA_FLAGS', '') + ' --xla_force_host_platform_device_count=8').strip()
-H_ = '/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs'
+H_ = '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs'
 sys.path.insert(0, H_ + '/handoff_2026-11-22/scripts'); sys.path.insert(0, H_ + '/handoff_2026-11-14/followup/scripts')
 import numpy as np, jax, jax.numpy as jp
 jax.config.update('jax_enable_x64', True)

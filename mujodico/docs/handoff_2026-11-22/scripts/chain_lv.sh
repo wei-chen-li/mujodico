@@ -1,6 +1,6 @@
 #!/bin/bash
 # validation: V14 + structured-QP LPEC (--lpec-solver fast) + parallel trust radii (--lpec-par 3), from the stuck plans of chain_r2
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
 P=$H/results/vcycle/plans; V=$(cat $H/results/vcycle/V14flags.txt)
 export GRB_TL=300
 while pgrep -f "chain_r2[.]sh" >/dev/null; do sleep 10; done

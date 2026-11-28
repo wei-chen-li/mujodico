@@ -2,7 +2,7 @@
 # usage: vpar.sh <Task> <a:b> <label> <out.jsonl-name> <k> [extra lfddp_v.py flags]
 # vplf.sh with the seed range split over k concurrent processes (throughput for small, launch-bound tasks:
 # PushT2dHard 12 seeds, 3 GPU processes 1.65x; CPU-only processes: CPU=1). Rows are appended to <out> per part.
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
 T=$1; R=$2; L=$3; O=$4; K=$5; shift 5
 a=${R%%:*}; b=${R#*:}; n=$((b - a)); step=$(((n + K - 1) / K))
 [ -n "$CPU" ] && export JAX_PLATFORMS=cpu

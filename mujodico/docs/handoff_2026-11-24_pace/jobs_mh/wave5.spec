@@ -1,0 +1,3 @@
+# FA-7 fallback pipeline (HANDOFF_reliability.md 10 item 3): closure discovery (KJ1 / KJ1c) -> polish with closure off, kappa 0.03
+KJ1Q  w5.jsonl GripperCubeLift 0:20 SMOOTH_KAPPA=0.03 -- --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/closure/plans_kj1/KJ1_GripperCubeLift_{seed}.npz
+KJ1cQ w5.jsonl GripperCubeLift 20:40 SMOOTH_KAPPA=0.03 -- --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/mh/plans_kj1c/KJ1c_GripperCubeLift_{seed}.npz

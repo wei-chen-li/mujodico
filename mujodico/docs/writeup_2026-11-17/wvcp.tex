@@ -1,0 +1,554 @@
+\documentclass[11pt]{article}
+\usepackage[margin=1in]{geometry}
+\usepackage{amsmath,amssymb,amsthm,mathtools,bm}
+\usepackage{booktabs,multirow,makecell,array,tabularx}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage[hidelinks]{hyperref}
+\usepackage{cleveref}
+\crefformat{equation}{(#2#1#3)}
+\crefmultiformat{equation}{(#2#1#3)}{ and~(#2#1#3)}{, (#2#1#3)}{ and~(#2#1#3)}
+\usepackage{caption}
+\setlength{\tabcolsep}{4pt}
+
+\newtheorem{problem}{Problem}
+\newtheorem{proposition}{Proposition}
+\newtheorem{remark}{Remark}
+\newcommand{\relu}[1]{\left(#1\right)_+}
+\newcommand{\ftrue}{f_{\mathrm{true}}}
+\newcommand{\fint}{f_{\mathrm{int}}}
+\newcommand{\epsref}{\bar{\epsilon}}
+\newcommand{\etas}{\eta_{\mathrm{succ}}}
+\newcommand{\etastop}{\eta_{\mathrm{stop}}}
+\newcommand{\etac}{\eta_{\mathrm{c}}}
+\newcommand{\T}{\mathcal{T}}
+\newcommand{\note}[1]{\textcolor{blue}{[#1]}}
+
+\title{Windowed, Verified Contact Planning with Lifted Multiple Shooting\\[2pt]
+\large Method and results (working draft, 2026-11-17)}
+\author{}
+\date{}
+
+\begin{document}
+\maketitle
+
+\begin{abstract}
+Lifted multiple shooting exposes contact impulses as decision variables and enforces their consistency with a contact model as an equality constraint. This lets a Newton-type solver discover contact from a contact-free initial guess, but we show that the plans it returns are often valid only for the smoothed contact model used during planning: the optimizer exploits forces at a distance, plans against a contact law whose smoothing never reaches the physical one, and lets the interior-point barrier, rather than the task, select the contact mode. Evaluated by executing the planned controls open-loop under the unsmoothed dynamics, a configuration that reaches the planned goal on 30 of 40 square-knob instances produces physically valid plans on only 8. We propose two changes. First, a smoothing continuation for the Hunt--Crossley contact law in which every smoothing-induced term is tied to a single parameter, so that the law stays convex at every smoothing level and becomes the unsmoothed law exactly at the end of the continuation, together with solver choices that make the continuation reliable. Second, windowed, verified contact planning (WVCP), a task-agnostic outer loop that solves short lookahead windows from the state the true dynamics actually reaches, commits only controls whose execution has been verified under the unsmoothed law, and spends additional computation only when that verification fails. The returned controls reproduce the returned trajectory exactly under the unsmoothed dynamics. Across eleven pushing and dexterous manipulation tasks, WVCP raises open-loop success under the unsmoothed dynamics from 6--7/40 to 40/40 on square-knob rotation, from 1/6 to 5/6 on box pushing, from 0/6 to 6/6 on circular-knob rotation, and from 15/24 to 21--23/24 on large-angle in-hand rotation that requires repeated regrasping.
+\end{abstract}
+
+%=====================================================================
+\section{Introduction}
+%=====================================================================
+
+Lifted multiple shooting (LMS) \cite{li2027lifted} transcribes trajectory optimization through contact as a standard nonlinear program by introducing the contact impulse $\gamma_t$ at every timestep as a decision variable, using it in the state transition $x_{t+1} = \fint(x_t, u_t, \gamma_t)$, and separately enforcing its consistency with the contact model, $\gamma_t = \Phi_\epsilon(x_t, u_t)$. Solved with an interior-point method, LMS reaches the planned goal from naive initial guesses far more often than single or multiple shooting. However, success in that evaluation was measured on the \emph{planned} terminal state, i.e., on a trajectory that satisfies the smoothed contact model $\Phi_\epsilon$ only up to the solver's tolerance. Since the controls, not the planned states, are what a robot executes, the question that matters is whether the planned controls reach the goal when executed under the physical (unsmoothed) contact law. In this work, we show that the answer is frequently no, explain why, and propose a method for which the answer is yes by construction.
+
+Our method is based on two observations. First, the property that makes lifting work, namely that a small far-field gradient of the smoothed contact law sits in an \emph{equality} residual that Newton's method divides by, also makes the optimizer exploit any part of the smoothed law that produces force where physics would not. Thus, the smoothing must be designed as a continuation whose only purpose is to guide the iterates, and whose endpoint is exactly the physical law. Second, even a plan that is consistent with the physical law can fail when executed open-loop over a long horizon, because small force errors are amplified by the object's dynamics (for the square knob, a perturbation of $0.01$\,rad/s in the knob's angular velocity during the first second changes its final angle by 0.2--0.4\,rad). Thus, the plan must be built from the state the physical system actually reaches, in short pieces whose execution can be checked directly.
+
+Our contributions are fourfold:
+\begin{itemize}[leftmargin=*]
+\item We identify the mechanism by which lifting lets the solver discover contact from a contact-free initial guess, and show through ablations that the same mechanism is responsible for the characteristic failures of LMS: forces applied at a distance (``ghost'' contacts), plans that are valid only for the smoothed model, and contact modes that are decided by the interior-point barrier rather than by the task (\cref{sec:analysis}).
+\item We propose a smoothing continuation for the Hunt--Crossley contact law in which the far-field force depends on position only and every smoothing-induced term vanishes with a single smoothing parameter. We show that the resulting law is convex in the contact velocity at every smoothing level and equals the unsmoothed law at zero smoothing. We pair it with solver choices that make the continuation reliable: curvature from the dynamics constraints only, barrier restarts per continuation phase, and two barrier initializations selected by the planning objective (\cref{sec:homotopy}).
+\item We propose windowed, verified contact planning (WVCP), a task-agnostic outer loop that plans one window ahead, commits one window of controls after rolling them out under the unsmoothed law, re-plans from the resulting state, and decides every escalation (a second start, splitting a window, a shorter fallback plan, longer iteration budgets) by that same rollout. The returned controls reproduce the returned trajectory exactly under the unsmoothed dynamics (\cref{sec:wvcp}).
+\item We evaluate on eleven tasks, from planar pushing to Allegro-hand manipulation, with success defined by open-loop execution under the unsmoothed dynamics. We show that the planned-goal metric substantially overstates success, and that WVCP solves tasks on which a single long-horizon solve fails nearly always under this metric, including large-angle in-hand rotation that requires repeated regrasping (\cref{sec:results}).
+\end{itemize}
+
+%=====================================================================
+\section{Preliminaries and Problem Statement}
+\label{sec:prelim}
+%=====================================================================
+
+\Cref{tab:symbols} collects the symbols used throughout. We follow the notation of \cite{li2027lifted} where possible.
+
+\begin{table}[t]
+\centering
+\caption{Symbols.}
+\label{tab:symbols}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Symbol & Meaning \\
+\midrule
+$q, v$; $x = (q, v)$ & generalized coordinates and velocities; state \\
+$u$; $\gamma$ & control; contact impulse (one block per contact) \\
+$t = 0,\dots,T$; $\delta t$ & time index and horizon; timestep \\
+$M(q)$, $J(q)$, $\phi(q)$ & mass matrix, contact Jacobian, signed distance (gap) of each contact \\
+$\phi_0$, $v_n$ & gap at the current configuration; contact normal velocity at the next step \\
+$k$, $d$, $\mu$ & contact stiffness, Hunt--Crossley dissipation, friction coefficient \\
+$\fint(x,u,\gamma)$ & state transition given an impulse (semi-implicit Euler, \cref{eq:dyn}) \\
+$\Phi_\epsilon(x,u)$ & impulse returned by the convex contact solve at smoothing level $\epsilon$ \\
+$\ftrue(x,u)$ & one step of the unsmoothed dynamics ($\epsilon = 0$), applying \emph{every} constraint force (contacts and joint limits) \\
+$\epsilon$, $\epsref$ & contact smoothing; reference (planning) smoothing level \\
+$\rho = \epsilon/\epsref$ & smoothing multiplier of a continuation phase \\
+$\tau(\epsilon)$ & lookahead time of the smoothed normal law \\
+$s_\epsilon(\phi_0)$, $m$ & weight of the velocity terms of the normal law; far-field margin \\
+$\mathcal{F}_\mu$ & friction cone \\
+$\ell, \ell_T$; $Q, Q_f, R$ & stage and terminal costs; their weight matrices \\
+$e(x; \bar x)$ & goal error, the $Q$-weighted squared distance from $x$ to $\bar x$ (\cref{eq:err}) \\
+$\lambda, \beta, z$ & multipliers of the dynamics, consistency, and inequality constraints \\
+$\kappa$, $\kappa_0$, $\kappa_{\min}$ & interior-point barrier parameter; its initial and minimum values \\
+$\bar v$ & velocity bound \\
+$W$, $K$, $t_j$ & window length (steps); number of windows; window boundaries \\
+$L$ & lookahead (number of extra windows planned but not committed) \\
+$\T(x, x_g, \alpha)$ & intermediate target at fraction $\alpha$ of the way from $x$ to $x_g$ \\
+$\etas$, $\etastop$, $\etac$ & success tolerance; stopping tolerance; consistency tolerance \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Dynamics and contact}
+
+Consider a multibody system with state $x = (q, v)$ and control $u$. As in \cite{li2027lifted}, the discrete-time dynamics are
+\begin{equation}
+\label{eq:dyn}
+v^+ = v^* + M_e^{-1} J(q)^\top \gamma, \qquad q^+ = q \oplus \delta t\, v^+, \qquad x^+ = \fint(x, u, \gamma),
+\end{equation}
+where $v^*$ is the free-motion velocity (the next velocity without contact), $M_e$ is the mass matrix augmented by the linearized stiffness and damping of the actuators, and $\oplus$ integrates both vector and quaternion coordinates. Note that $\fint$ is affine in $\gamma$: the impulse enters only through $J(q)^\top\gamma$.
+
+The impulse is determined by a contact law. At each step, the next velocity $v^+$ is the unique minimizer of a strongly convex problem whose optimality condition is \cref{eq:dyn} with $\gamma = \gamma(v_c)$, where $v_c = J(q) v^+$ is the contact velocity and $\gamma(\cdot)$ is the constitutive relation; the problem is convex whenever $-\partial\gamma/\partial v_c \succeq 0$ \cite{li2027lifted}. We denote the resulting map by $\gamma = \Phi_\epsilon(x, u)$, where $\epsilon \geq 0$ is the smoothing level, and its sensitivities are obtained by implicit differentiation of the optimality condition. For the normal impulse we use the Hunt--Crossley law. For a contact with current gap $\phi_0$ and next-step normal velocity $v_n$, the unsmoothed law is
+\begin{equation}
+\label{eq:hc_true}
+\gamma_n = \delta t\, k\, \relu{-\phi_0 - \delta t\, v_n}\, \relu{1 - d\, v_n},
+\end{equation}
+where $(\cdot)_+ = \max(\cdot, 0)$. In words, the impulse is proportional to the penetration predicted one step ahead, $-(\phi_0 + \delta t\, v_n)$, and is reduced when the bodies separate quickly. The tangential impulse is a regularized Coulomb law, $\gamma_t = -\mu\, \tilde\gamma_n\, v_t / \sqrt{\|v_t\|^2 + \sigma^2}$, where $\tilde\gamma_n$ is the normal impulse evaluated at the current velocity and $\sigma$ is a small fixed constant; we do not modify it.
+
+The law \cref{eq:hc_true} has zero gradient whenever the predicted gap is positive, so it gives an optimizer no information about contacts that are not yet active. LMS therefore plans with a smoothed law $\Phi_\epsilon$, $\epsilon > 0$, which replaces $\relu{\cdot}$ by a function with a decaying positive tail (\cref{sec:homotopy}). We define the unsmoothed one-step dynamics
+\begin{equation}
+\label{eq:ftrue}
+\ftrue(x, u) := \text{the next state when every constraint force of the contact solve at } \epsilon = 0 \text{ is applied},
+\end{equation}
+which includes joint-limit forces. This is the model we execute plans on. The planning dynamics $\fint$ apply only the contact impulses; the two coincide whenever no joint limit is active.
+
+\subsection{Problem statement}
+
+The task cost is $\sum_{t=0}^{T-1} \ell(x_t, u_t) + \ell_T(x_T)$ with $\ell(x, u) = \|x - x_g\|_Q^2 + \|u - u_{\mathrm{ref}}\|_R^2$ and $\ell_T(x) = \|x - x_g\|_{Q_f}^2$, where quaternion blocks use the distance $1 - \langle \mathbf{q}, \mathbf{q}_g\rangle^2$ instead of the squared difference. We measure the goal error of a state with respect to a target $\bar x$ as
+\begin{equation}
+\label{eq:err}
+e(x; \bar x) := \|x - \bar x\|_Q^2 \quad (\text{quaternion blocks as above}),
+\end{equation}
+which is the success metric of \cite{li2027lifted}. The problem we want to solve is the following.
+
+\begin{problem}[Contact planning under the unsmoothed dynamics]
+\label{prob:true}
+Given an initial state $\hat x_0$, a goal $x_g$, and a horizon $T$, find controls $u_{0:T-1}$ within the actuator limits such that the rollout $x_0 = \hat x_0$, $x_{t+1} = \ftrue(x_t, u_t)$ satisfies $e(x_T; x_g) \leq \etas$, with low task cost.
+\end{problem}
+
+We emphasize that success is decided by executing the controls under $\ftrue$, open-loop, from $\hat x_0$. A plan whose own terminal state reaches the goal, but whose controls do not, is a failure.
+
+\subsection{Lifted multiple shooting}
+
+LMS solves \cref{prob:true} through a sequence of smoothed problems of the form
+\begin{problem}[Lifted window problem]
+\label{prob:lms}
+\begin{subequations}
+\label{eq:lms}
+\begin{align}
+\min_{x_{0:H},\, u_{0:H-1},\, \gamma_{0:H-1}} \quad & \textstyle\sum_{t=0}^{H-1} \ell(x_t, u_t) + \ell_T^{\mathrm{w}}(x_H) \\
+\text{s.t.} \quad & x_0 = \hat x, \\
+& x_{t+1} = \fint(x_t, u_t, \gamma_t), \label{eq:lms_dyn}\\
+& \gamma_t = \Phi_\epsilon(x_t, u_t), \label{eq:lms_cons}\\
+& \gamma_t \in \mathcal{F}_\mu, \quad u_t \in \mathcal{U}, \quad |v_t| \leq \bar v, \qquad t = 0, \dots, H-1, \label{eq:lms_ineq}
+\end{align}
+\end{subequations}
+\end{problem}
+where $\hat x$ is the window's initial state, $H$ its length, and $\ell_T^{\mathrm{w}}$ its terminal cost (\cref{sec:wvcp}); with $H = T$, $\hat x = \hat x_0$, and $\ell_T^{\mathrm{w}} = \ell_T$ it is the original LMS transcription. In contrast to multiple shooting, the transition \cref{eq:lms_dyn} can be satisfied by any cone-feasible impulse, and the contact law enters only through the consistency constraint \cref{eq:lms_cons}. We call $\|\gamma_t - \Phi_\epsilon(x_t, u_t)\|_\infty$ the \emph{consistency residual}. The elementwise velocity bound $|v_t| \leq \bar v$ is our addition (\cref{sec:homotopy}).
+
+We solve \cref{prob:lms} with IP-PAS \cite{li2027lifted}, a primal-dual interior-point method that follows IPOPT's globalization (filter line search, inertia correction, feasibility restoration) and solves each Newton system with parallel associative scans in $O(\log H)$ depth. Its Lagrangian is
+\begin{multline}
+\label{eq:lag}
+\mathcal{L} = \textstyle\sum_t \ell(x_t,u_t) + \ell_T^{\mathrm w}(x_H) + \lambda_0^\top(\hat x - x_0) + \sum_t \lambda_{t+1}^\top\big(\fint(x_t,u_t,\gamma_t) - x_{t+1}\big) \\
++ \textstyle\sum_t \beta_t^\top\big(\gamma_t - \Phi_\epsilon(x_t,u_t)\big) - \sum_t z_t^\top g(x_t, u_t, \gamma_t),
+\end{multline}
+where $g \geq 0$ collects the inequalities \cref{eq:lms_ineq}, handled with a log barrier of weight $\kappa$ that the method drives from $\kappa_0$ toward $\kappa_{\min}$.
+
+%=====================================================================
+\section{How Lifting Discovers Contact, and How It Fails}
+\label{sec:analysis}
+%=====================================================================
+
+The design choices in \cref{sec:homotopy,sec:wvcp} follow from the mechanism we describe here, so we state it first. All observations in this section use the configuration of \cite{li2027lifted} (Gauss--Newton Hessian, a fixed smoothing level, 150 iterations) unless stated otherwise.
+
+\paragraph{Mechanism.} Consider a pusher far from an object, so that every contact has a large gap $\phi_0$ and the smoothed law gives an impulse $\Phi_\epsilon \approx 0$ with a small but nonzero derivative $\partial\Phi_\epsilon/\partial\phi_0$. Suppose the optimizer would like a positive impulse $\gamma_t > 0$ at this contact because it lowers the cost. In LMS this is allowed temporarily: $\gamma_t$ enters the dynamics \cref{eq:lms_dyn}, and only the consistency row \cref{eq:lms_cons} is violated. The Newton step on that row, $\delta\gamma_t - \nabla\Phi_\epsilon\, \delta x_t = -(\gamma_t - \Phi_\epsilon)$, asks for a state change with $\frac{\partial\Phi_\epsilon}{\partial\phi_0}\delta\phi_0 \approx \gamma_t - \Phi_\epsilon$, i.e.,
+\begin{equation}
+\label{eq:division}
+\delta\phi_0 \approx \frac{\gamma_t - \Phi_\epsilon}{\partial \Phi_\epsilon / \partial \phi_0},
+\end{equation}
+which is large and points toward contact precisely \emph{because} the derivative is small. In other words, the small far-field gradient is divided by, rather than multiplied by as it would be if the same information entered through a cost gradient. Which way the pusher should move along the object is carried by the dynamics: the derivative $\partial(J(q)^\top\gamma)/\partial q$ in the linearization of \cref{eq:lms_dyn} scales with the lifted impulse $\gamma$, not with the smoothing.
+
+On circle pushing (seed 0) the iterates show three phases consistent with this picture: a radial approach in iterations 1--12 (gap from 0.32\,m to 0.004\,m); a migration around the object in iterations 12--25 while carrying a large lifted impulse that the physical law does not support (1.38\,N$\cdot$s lifted versus 0.001\,N$\cdot$s physical); and contact with restoration of consistency by iterations 30--50 (goal error 0.0009). Two ablations isolate the ingredients. Replacing the decaying tail of the smoothed law by a smoothing of compact support (zero derivative beyond the smoothing width) leaves the iterate frozen at no contact for 200 iterations. Removing the derivative of $J(q)$ in $\fint$ lets the pusher approach (gap 0.003\,m) but it stays on the goal side of the object and pushes the wrong way indefinitely.
+
+\paragraph{Failure 1: forces at a distance.} The same division effect applies to any term of $\Phi_\epsilon$ that produces force without physical contact. In the smoothed law of \cite{li2027lifted}, the far-field impulse depends on the approach velocity as well as on the gap (\cref{eq:farfield_legacy} below), so a fast approach of the pusher, or a fast-rotating object surface, yields a substantial impulse at a large distance. On the square knob (40 instances), the solver reached the planned goal on 30 instances, but on 14 of those more than 5\% of the applied impulse acted across gaps larger than 1\,cm (in the extreme cases the pusher never came within 16\,cm of the knob and moved at $10^4$\,m/s or more), and only 8 plans were physically valid, i.e., reached the goal with consistency residual below 0.05, at most 5\% of impulse across gaps larger than 1\,cm, and at least one contact. We call such solutions \emph{ghosts}.
+
+\paragraph{Failure 2: the smoothed model is a different model.} A plan that is consistent with $\Phi_\epsilon$ is a plan for the smoothed model. In the implementation of \cite{li2027lifted}, any $\epsilon > 0$ also switched the gap prediction in \cref{eq:hc_true} from one step ($\delta t$) to two steps ($2\delta t$), so reducing $\epsilon$ toward zero did not approach the physical law. Plans that were consistent at the planning smoothing, replayed open-loop under $\ftrue$, reached the goal on 4/5 circle, 9/20 Allegro-ball, and 0/40 square-knob instances; replayed under the legacy law with $\epsilon \to 0$ (two-step prediction kept), they did even worse (1/5, 5/20, 1/40).
+
+\paragraph{Failure 3: the barrier picks the contact mode.} Early in the solve, the log barrier on the lifted impulses (e.g., $32$ pyramid-facet impulses per step over 100 steps on the two-finger task, i.e., 3200 barrier terms) can outweigh the task cost by two orders of magnitude. With $\kappa_0 = 0.1$, the cheapest way to keep these impulses positive and consistent on the two-finger task is to hover every link 0.3--1\,mm from the ball, whose combined far-field push clamps the ball in place; the solver never recovers. With $\kappa_0 = 10^{-3}$, both IP-PAS and IPOPT avoid the clamp. Conversely, on the square knob $\kappa_0 = 10^{-3}$ discovers contact on far fewer instances than $\kappa_0 = 0.1$ (\cref{tab:barrier}). Thus no single barrier initialization serves every task.
+
+\paragraph{Failure 4: open-loop amplification.} Along consistent knob plans, the sensitivity of the final knob angle to a perturbation of the knob's angular velocity under $\ftrue$ is $|\partial\theta_T/\partial\omega_t| = $ 20--40\,s during the first second (0.1--1\,s while in sustained contact), compared with 0.003--0.1\,s on the two-finger task. Force errors at the level of the solver's consistency tolerance can therefore grow into angle errors of radians over a 400-step horizon. Tighter consistency tolerances did not fix this (3/40 open-loop at a 10$\times$ tighter tolerance).
+
+These four observations motivate the method. Failures 1--3 concern what problem the solver is solving and are addressed by the continuation of \cref{sec:homotopy}. Failure 4 concerns how the solution is executed and is addressed by WVCP (\cref{sec:wvcp}).
+
+%=====================================================================
+\section{A Smoothing Continuation That Ends at the Physical Law}
+\label{sec:homotopy}
+%=====================================================================
+
+\subsection{The smoothed normal law}
+
+Let $\rho_a(y)$ be the smoothed rectifier with width $a \geq 0$,
+\begin{equation}
+\label{eq:rho}
+\rho_a(y) = \begin{cases} y, & y > a/2, \\ \dfrac{a^2}{4(a - y)}, & y \leq a/2, \end{cases}
+\end{equation}
+which is continuously differentiable, nondecreasing, positive for $a > 0$, decays like $a^2/(4|y|)$ as $y \to -\infty$, and equals $\relu{y}$ for $a = 0$. We define the smoothed normal law at smoothing level $\epsilon \geq 0$ as
+\begin{equation}
+\label{eq:hc_smooth}
+\gamma_n^\epsilon = \delta t\, k\, \rho_{a_\epsilon}\!\big(-\phi_0 - (\delta t + \tau(\epsilon))\, s_\epsilon(\phi_0)\, v_n\big)\, \relu{1 - d\, s_\epsilon(\phi_0)\, v_n},
+\end{equation}
+with width $a_\epsilon = \sqrt{4\epsilon\,(\delta t + \tau(\epsilon)) / (k\, \delta t)}$.\footnote{In the implementation the second factor uses a fixed quadratic smoothing of half-width $10^{-3}$\,m/s around its kink; it does not depend on $\epsilon$ and is also present in $\ftrue$.} Two terms differ from \cite{li2027lifted}: the lookahead $\tau$ and the velocity weight $s_\epsilon$.
+
+\paragraph{Lookahead.} We set
+\begin{equation}
+\label{eq:tau}
+\tau(\epsilon) = \delta t \cdot \min(1, \epsilon / \epsref),
+\end{equation}
+so the law at the planning level $\epsilon = \epsref$ is unchanged from \cite{li2027lifted} (a $2\delta t$ prediction), while the prediction shrinks continuously to the physical one-step prediction as $\epsilon \to 0$. The two-step prediction is useful while planning, because it starts the force slightly before contact; it is not part of the physics, so it must vanish with the smoothing.
+
+\paragraph{Velocity-free far field.} We weight the velocity terms by
+\begin{equation}
+\label{eq:s}
+s_\epsilon(\phi_0) = 1 - \min(1, \epsilon/\epsref)\,\big(1 - \sigma(\phi_0 / m)\big), \qquad \sigma(r) = 1 - 3c^2 + 2c^3, \; c = \mathrm{clip}(r, 0, 1),
+\end{equation}
+where $\sigma$ is a $C^1$ step that equals 1 in contact ($\phi_0 \leq 0$) and 0 beyond the margin $m$ ($\phi_0 \geq m$); we use $m = 1$\,cm. At the planning level and beyond the margin, $s = 0$, and \cref{eq:hc_smooth} reduces to
+\begin{equation}
+\label{eq:farfield}
+\gamma_n^{\epsref} = \frac{\epsref\,(\delta t + \tau)}{\phi_0 + a_{\epsref}}, \qquad \phi_0 \geq m,
+\end{equation}
+a function of the gap alone that decays like $1/\phi_0$. In contrast, the law of \cite{li2027lifted} ($s \equiv 1$) gives, for an approaching contact ($v_n < 0$) with predicted gap $\phi_0 + 2\delta t\, v_n$ still well above the width,
+\begin{equation}
+\label{eq:farfield_legacy}
+\gamma_n \approx \frac{2\epsref\, \delta t\, (1 - d\, v_n)}{\phi_0 + 2\delta t\, v_n + a_{\epsref}},
+\end{equation}
+which grows without bound as the approach speed approaches $\phi_0/(2\delta t)$. This is the source of the ghosts of \cref{sec:analysis}: the optimizer can buy force at a distance by raising speed. With \cref{eq:s}, the far field is a guide toward contact, as \cref{eq:division} requires, but it cannot be amplified. We additionally bound all velocities, $|v_t| \leq \bar v = 5$ (in m/s or rad/s), which keeps the iterates in the regime where a time-stepping contact law is meaningful; physically invalid solutions had speeds of $10^4$\,m/s.
+
+\begin{proposition}
+\label{prop:law}
+For every $\epsilon \geq 0$ and every gap $\phi_0$: (i) $\gamma_n^\epsilon$ is nonincreasing in $v_n$, so the contact solve that defines $\Phi_\epsilon$ remains convex; (ii) $\gamma_n^0$ equals the unsmoothed law \cref{eq:hc_true}; and (iii) $\gamma_n^\epsilon$ depends continuously on $\epsilon$.
+\end{proposition}
+\begin{proof}
+(i) The weight $s_\epsilon(\phi_0) \in [0, 1]$ does not depend on $v_n$, so the argument of $\rho_{a_\epsilon}$ and the argument of the second factor are both nonincreasing affine functions of $v_n$. Both factors are nonnegative and nondecreasing in their arguments, so each is nonincreasing in $v_n$, and so is their product. The tangential law is unchanged, so $-\partial\gamma/\partial v_c \succeq 0$ holds as in \cite{li2027lifted} and the contact problem is convex. (ii) At $\epsilon = 0$, \cref{eq:tau} gives $\tau = 0$, \cref{eq:s} gives $s = 1$, and $a_0 = 0$, so $\rho_0 = \relu{\cdot}$ and \cref{eq:hc_smooth} equals \cref{eq:hc_true}. (iii) $\tau$, $s_\epsilon$, and $a_\epsilon$ are continuous in $\epsilon$, and $\rho_a(y)$ is continuous in $a \geq 0$ for every fixed $y$.
+\end{proof}
+
+Thus, a single parameter $\epsilon$ controls every way in which the planning model differs from the physical one, and lowering it is a continuation toward the physical law rather than toward a different model.
+
+\subsection{Continuation and acceptance}
+
+We solve \cref{prob:lms} as a sequence of phases, each warm-started from the primal iterate of the previous one (\cref{tab:schedule}). All phase parameters, including $\epsilon$, are runtime inputs, so the phases share one compiled program.
+
+\begin{table}[t]
+\centering
+\caption{Continuation schedule of the inner solver. $\rho = \epsilon/\epsref$ with $\epsref$ equal to 1\% of the task's nominal smoothing. Iteration caps are halved inside WVCP and restored on escalation (\cref{sec:wvcp}).}
+\label{tab:schedule}
+\small
+\begin{tabular}{@{}llcccl@{}}
+\toprule
+Phase & Purpose & $\rho$ & Iteration cap & $\kappa_0 \to \kappa_{\min}$ & Accepting \\
+\midrule
+D & discover contact & 1 & 100 & $\{0.1, 10^{-3}\} \to 10^{-2}$ & no \\
+P & polish & 1 & 100 & $10^{-3} \to 10^{-4}$ & yes \\
+C$_1$, C$_2$, C$_3$ & walk to the physical law & $10^{-1}, 10^{-2}, 10^{-3}$ & 50 each & $10^{-4} \to 10^{-4}$ & yes \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\paragraph{Acceptance.} In each accepting phase we record the lowest-objective iterate whose constraint violation, consistency residual included, is at most $\etac = 0.01$ and whose dynamics defect is at most $10^{-4}$. The solve returns the iterate of the \emph{last} accepting phase that recorded one, i.e., the plan consistent at the lowest smoothing reached, and otherwise the final iterate of phase P. We return a recorded iterate rather than the final one because many solves end at the iteration cap or in a failed restoration while already holding a consistent, on-goal iterate. The dynamics-defect condition separately prevents accepting an interpolated initial guess, whose per-step defects are small but which is not a solution. Discovery (phase D) never records: a static trajectory is exactly feasible but is not a solution.
+
+\paragraph{Barrier restarts.} Each phase restarts the barrier at its own $\kappa_0$. Since phases warm-start only the primal variables, restarting at a large $\kappa_0$ pushes the iterate away from the active bounds of a near-converged contact configuration; on six square-knob instances where this happened, restarting the polishing phase at $\kappa_0 = 10^{-3}$ instead of $0.1$ produced physically valid plans on 5 instead of 2.
+
+\subsection{Curvature from the dynamics constraints only}
+
+IP-PAS needs the Hessian of the Lagrangian \cref{eq:lag}. Gauss--Newton, as in \cite{li2027lifted}, keeps only the cost Hessian. We instead keep the curvature of the dynamics rows and drop that of the consistency and inequality rows:
+\begin{equation}
+\label{eq:hess}
+\nabla^2 \mathcal{L} \approx \nabla^2 \ell + \textstyle\sum_t \nabla^2_{(x_t, u_t, \gamma_t)} \big(\lambda_{t+1}^\top \fint(x_t, u_t, \gamma_t)\big).
+\end{equation}
+We justify this choice as follows. The consistency rows contain $\Phi_\epsilon$, whose second derivatives require differentiating the implicitly defined contact solution twice; this is the expensive part of the exact Hessian, and skipping it makes the polishing phases 7--15$\times$ faster on the Allegro tasks. Empirically, this curvature also hurts: on circle pushing, using it alone prevents contact discovery entirely (0/5), and the full exact Hessian reaches the goal on 1/5; on Allegro, re-polishing a physically executable plan with the full Hessian pulled 3 of 5 plans off consistency, whereas dynamics-only curvature kept all 5. In contrast, the dynamics rows contain no contact solve: since $\fint$ is affine in $\gamma$, the curvature in \cref{eq:hess} consists of the configuration dependence of $M_e$, $J(q)^\top\gamma$, and the integrator, which carries the directional information that the mechanism of \cref{sec:analysis} relies on. Without it (Gauss--Newton), the solver fails to reach consistency on most Allegro instances (2/20 physically valid at the planning goal) and does not converge on the two-finger task. With \cref{eq:hess} and the continuation, Allegro-ball plans are valid on 20/20 instances.
+
+\subsection{Two barrier initializations, selected by the planning objective}
+
+Since no single $\kappa_0$ serves every task (Failure 3), discovery is run from two starts that differ only in phase D: $\kappa_0 = 0.1$ and $\kappa_0 = 10^{-3}$. Each start runs the entire schedule. When both are run, we keep the plan with the lower planning objective. We select by the objective rather than by consistency because a consistent plan that misses the goal (e.g., the two-finger clamp) would otherwise beat an on-goal plan from the other start; on the square knob, consistency-first selection reached 27/40 instances under feedback execution versus 35/40 for objective selection, with no gain elsewhere. Inside WVCP the second start runs only when the first one fails verification (\cref{sec:wvcp}).
+
+%=====================================================================
+\section{Windowed, Verified Contact Planning}
+\label{sec:wvcp}
+%=====================================================================
+
+Even with the continuation, a single long-horizon solve suffers from Failure 4, and on tasks that require long sequences of making and breaking contact the solve rarely finds the full sequence. WVCP addresses both with short solves whose execution is checked directly. It is task-agnostic: it uses only the task's cost weights, its goal, and the joint limits of the actuated joints.
+
+\paragraph{Windows and targets.} We split the horizon into $K = \lceil T/W \rceil$ windows of $W$ steps (1\,s; boundaries $t_j = \mathrm{round}(jT/K)$). Window $j$ starts at the state $x$ that $\ftrue$ actually reached at $t_j$. Its target is an intermediate point on the way from $x$ to the goal,
+\begin{equation}
+\label{eq:target}
+\T(x, x_g, \alpha)_i = \begin{cases}
+x_i + \alpha\,(x_{g,i} - x_i), & i \text{ a weighted coordinate } (Q_{ii} > 0 \text{ or } (Q_f)_{ii} > 0), \\
+\mathrm{slerp}(\mathbf q, \mathbf q_g, \alpha), & i \text{ in a weighted quaternion block}, \\
+x_{g,i}, & \text{otherwise (zero weight, so irrelevant)},
+\end{cases}
+\end{equation}
+with $\alpha$ chosen so that each remaining window makes an equal share of the remaining progress. Note that \cref{eq:target} interpolates only the coordinates the task cost cares about (e.g., the object pose); the robot's coordinates are left to the optimizer.
+
+\paragraph{Lookahead.} A window that looks only to its own boundary cannot make progress when the next useful contact lies more than a window away; for example, before a box can be pushed toward the pusher's side, the pusher must travel about 0.6\,m around it, and every one-window problem converges to leaving the box where it is. We therefore plan $L = 1$ window further than we commit: window $j$ solves \cref{prob:lms} to the boundary $e = \min(j + 1 + L, K)$, toward $\T(x, x_g, (e - j)/(K - j))$ (or $x_g$ if $e = K$), but commits only the first $t_{j+1} - t_j$ steps. This is the receding-horizon principle; the overlap between consecutive solves lets a window spend its committed second on a maneuver that pays off only in the next one.
+
+\paragraph{Terminal cost.} The window terminal cost is $\ell_T^{\mathrm w}(x) = \|x - \bar x\|^2_{Q_f}$ toward the window target $\bar x$, plus, for windows that do not end at the final goal, a soft margin $\sum_{i \in \mathcal A} \big((q_i - c_i)/h_i\big)^8$ over the actuated joints $\mathcal A$ with limits, where $c_i$ and $h_i$ are the center and half-width of the joint's range. The margin is nearly zero in the middle of the range and steep near a limit. Its purpose is to keep the robot able to continue: without it, intermediate windows can end with the fingers wound up at their joint limits, so that the last window cannot complete the motion.
+
+\paragraph{Commit by rollout.} The committed controls are rolled out under $\ftrue$ from $x$, and the next window starts at the resulting state. Thus, the plan is never stitched at a predicted state.
+
+\begin{proposition}
+\label{prop:stitch}
+Let $U = (u_0, \dots, u_{T-1})$ and $X = (x_0, \dots, x_T)$ be the controls and states returned by WVCP. Then $x_0 = \hat x_0$ and $x_{t+1} = \ftrue(x_t, u_t)$ for all $t$. In particular, the reported goal error $e(x_T; x_g)$ is the goal error of executing $U$ open-loop under the unsmoothed dynamics.
+\end{proposition}
+\begin{proof}
+Each committed segment is a rollout of $\ftrue$ from the final state of the previous segment, and the first segment starts at $\hat x_0$. Concatenating the segments gives a single rollout of $\ftrue$ from $\hat x_0$ under $U$.
+\end{proof}
+Because GPU arithmetic is not bitwise deterministic in our default configuration, we also re-roll $U$ from $\hat x_0$ at the end of every run and compare: the maximum state difference was exactly 0 on every run reported in \cref{sec:results}.
+
+\paragraph{Verify and escalate.} Every candidate plan is scored by rolling out its controls under $\ftrue$ and computing the goal error with respect to its target. This one check replaces consistency as the acceptance test, and it decides every escalation (\cref{alg:window}): whether to run the second start, whether to stop the continuation early, whether to split a window, whether to fall back from the lookahead plan to a one-window plan, and whether to spend a full iteration budget. Computation is therefore spent only where verification fails. We use two tolerances. A candidate \emph{hits} its target if its error is at most $\etas = 0.01$, the success tolerance. The solver \emph{stops early} only when the error is at most $\etastop = 10^{-3}$: stopping at $\etas$ lands every window just inside the tolerance, and the slightly worse start states cost seeds downstream (\cref{tab:speed}).
+
+\begin{figure}[t]
+\centering
+\fbox{\begin{minipage}{0.95\linewidth}
+\small
+\textbf{Algorithm 1: WVCP}\quad Input: $\hat x_0$, $x_g$, $T$, $W$, $L$. Output: controls $U$ and states $X$ with $X$ the $\ftrue$-rollout of $U$.
+\begin{enumerate}[nosep,leftmargin=2em,label=\arabic*:]
+\item $K \gets \lceil T/W\rceil$; $t_j \gets \mathrm{round}(jT/K)$; $x \gets \hat x_0$; $U \gets ()$
+\item \textbf{for} $j = 0, \dots, K-1$ \textbf{do}
+\item \quad $e \gets \min(j + 1 + L, K)$;\quad $\bar x \gets x_g$ if $e = K$, else $\T(x, x_g, (e-j)/(K-j))$
+\item \quad $(X^j, U^j) \gets \textsc{SolveVerified}(x, \bar x, t_e - t_j, \text{margin} = [e < K])$ \hfill (Algorithm 2)
+\item \quad \textbf{if} $e > j+1$ \textbf{and} $e(X^j_{\mathrm{end}}; \bar x) > \etas$ \textbf{then} \hfill (lookahead missed)
+\item \quad\quad $\bar x_1 \gets \T(x, x_g, 1/(K-j))$; $(X^1, U^1) \gets \textsc{SolveVerified}(x, \bar x_1, t_{j+1} - t_j)$
+\item \quad\quad \textbf{if} $e(X^1_{\mathrm{end}}; \bar x_1) < \tfrac12\, e(\ftrue\text{-rollout of } U^j_{0:t_{j+1}-t_j} \text{ from } x;\ \bar x_1)$ \textbf{then} commit $U^1$; \textbf{continue}
+\item \quad \textbf{if} $e = K$ \textbf{and} $e(X^j_{\mathrm{end}}; x_g) \leq \etastop$ \textbf{then} commit all of $U^j$; \textbf{break}
+\item \quad $U^j \gets$ first $t_{j+1} - t_j$ controls of $U^j$; roll out under $\ftrue$ from $x$
+\item \quad \textbf{if} the rollout is not finite \textbf{then} replace it by a one-window solve, else by zero controls
+\item \quad append $U^j$ to $U$; $x \gets$ final state of the rollout
+\item \textbf{return} $U$ and its $\ftrue$-rollout from $\hat x_0$
+\end{enumerate}
+\vspace{4pt}
+\textbf{Algorithm 2: \textsc{SolveVerified}$(x, \bar x, H, \text{margin})$}
+\begin{enumerate}[nosep,leftmargin=2em,label=\arabic*:]
+\item candidates: (a) the previous window's uncommitted lookahead, padded by holding its last state (start $\kappa_0 = 10^{-3}$), if available; (b) state held at $x$, zero controls and impulses, $\kappa_0 = 0.1$; (c) as (b) with $\kappa_0 = 10^{-3}$
+\item \textbf{for} iteration caps in (halved, full) \textbf{do} \hfill (full caps only if every candidate missed)
+\item \quad \textbf{for} each candidate \textbf{do}
+\item \quad\quad run the schedule of \cref{tab:schedule}, with two early stops: every 10 iterations, if the plan's own final state is within $\etastop$ of $\bar x$, roll out its controls under $\ftrue$ and stop if that rollout is within $\etastop$ too; after each accepting phase, stop if the accepted plan passes the same rollout check
+\item \quad\quad score the returned plan by $e(\ftrue\text{-rollout final state}; \bar x)$ (non-finite $\Rightarrow +\infty$)
+\item \quad\quad \textbf{if} score $\leq \etas$ \textbf{then return} this plan
+\item \textbf{if} the window has no lookahead \textbf{then} split it: solve the first half toward $\T(x, \bar x, \tfrac12)$ and the second half from its rollout toward $\bar x$; keep the split if it ends closer
+\item \textbf{return} the best-scoring plan
+\end{enumerate}
+\end{minipage}}
+\caption{Windowed, verified contact planning. All goal errors are measured with \cref{eq:err}; $\etas = 0.01$, $\etastop = 10^{-3}$.}
+\label{alg:window}
+\end{figure}
+
+We note two details of Algorithm 1. First, the fallback (lines 5--7) commits the one-window plan only when it ends at less than half the error of the lookahead plan's committed part, both measured against the one-window target; an earlier rule that committed it whenever it hit its target discarded good lookahead plans and lost seeds. Second, a non-finite rollout is never committed (line 10).
+
+\paragraph{Implementation.} IP-PAS and the contact solve are implemented in JAX on a single GPU (NVIDIA RTX 5070 Ti). The compiled solve is cached on disk, keyed by a fingerprint of the code, model, and settings, so a window length is traced once per process. Per iteration, the solve is dominated by many small linear-algebra kernels on matrices of size $n_v \leq 22$; we use fused, unrolled Cholesky factorizations and products for matrices up to $16\times 16$ in the contact solve and the integrator, which reduced total planning time by 18\% with unchanged results. The in-loop rollout check costs 32--39\,ms and is evaluated at most every 10 iterations, and only once the plan's own terminal error is below $\etastop$.
+
+%=====================================================================
+\section{Results}
+\label{sec:results}
+%=====================================================================
+
+\subsection{Experimental setup}
+
+\Cref{tab:tasks} lists the tasks. All are solved from an uninformative initial guess (every state held at $\hat x_0$, zero controls, zero impulses), without contact-guiding costs. \textbf{Success} is $e(x_T; x_g) \leq \etas = 0.01$ for the state reached by executing the returned controls open-loop under $\ftrue$ from $\hat x_0$, the threshold of \cite{li2027lifted} applied to execution rather than to the plan. In \cref{tab:planned} we additionally report success on the planned terminal state and physical validity of the plan, to compare with the metric of \cite{li2027lifted}.
+
+\begin{table}[t]
+\centering
+\caption{Tasks. $n_q$/$n_u$: configuration and control dimensions; $T$: horizon; $\delta t$: timestep. Instances are random seeds. $^\ast$The task does not depend on the seed: the instances are repeated runs of one problem and differ only through run-to-run (GPU rounding) variation. $^\dagger$Not used while designing any component. $^\ddagger$Used while designing the lookahead (PushBox2d) or the fallback rule (AllegroPen), so not held out for those components.}
+\label{tab:tasks}
+\footnotesize
+\begin{tabular}{@{}llccccl@{}}
+\toprule
+Task & Description & $n_q$/$n_u$ & $T$ & $\delta t$ & Instances & Randomized \\
+\midrule
+Circle-hard & push a ball to a goal & 4/2 & 100 & 0.02 & 20 & ball on 0.15--0.45\,m annulus \\
+Multi-sphere$^\dagger$ & push a ball past a second ball & 6/2 & 100 & 0.02 & 6$^\ast$ & none \\
+Box$^\ddagger$ & push a box to a pose & 5/2 & 80 & 0.05 & 6 & box pose \\
+Square knob & rotate a square knob 1 rev. & 3/2 & 400 & 0.02 & 40 & $2\pi \pm \pi/4$ \\
+Circular knob$^\dagger$ & rotate a round knob 1 rev. & 3/2 & 400 & 0.02 & 6 & $2\pi \pm \pi/4$ \\
+Finger--knob & two-link finger turns a knob & 3/2 & 400 & 0.02 & 1 & none \\
+Fingers & two fingers rotate a ball & 7/4 & 100 & 0.02 & 24 & $\pm$(20--60)$^\circ$ \\
+Fingers-hard & same, regrasping needed & 7/4 & 200 & 0.02 & 24 & $\pm$(60--120)$^\circ$ \\
+Allegro-ball-hard & Allegro hand rotates a ball & 23/16 & 30 & 0.05 & 20 & $\pm$(30--90)$^\circ$, $\pm$1.5\,cm \\
+Allegro-cube$^\dagger$ & Allegro hand turns a cube 90$^\circ$ & 23/16 & 10 & 0.05 & 6$^\ast$ & none \\
+Allegro-pen$^\ddagger$ & lift and stand a pen & 23/16 & 200 & 0.02 & 1 & none \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+We compare four planners, all using LMS and IP-PAS:
+\begin{itemize}[nosep,leftmargin=*]
+\item \textbf{One-shot}: a single solve over the full horizon with the continuation of \cref{sec:homotopy} and three starts ($\kappa_0 = 0.1$, $\kappa_0 = 10^{-3}$, and $\kappa_0 = 0.1$ at 10$\times$ smoothing); we also report a five-start variant that adds two perturbed copies of the $\kappa_0 = 10^{-3}$ start.
+\item \textbf{WVCP, no lookahead} ($L = 0$).
+\item \textbf{WVCP} ($L = 1$, with lazy starts and early stopping; with the fallback rule on finger--knob and Allegro-pen, and on the other tasks where both were run they agree within one instance).
+\item \textbf{WVCP, final}: WVCP with the stopping tolerance $\etastop = 10^{-3}$, warm starts from the previous window, the in-loop rollout check, halved iteration caps with full-cap escalation, and the GPU kernels above. This is the configuration whose run time we report.
+\end{itemize}
+The final configuration was evaluated on the four tasks that were the hardest or slowest for WVCP (square knob, box, fingers-hard, finger--knob), twice each. Results in the default configuration are not bitwise reproducible (GPU reductions are nondeterministic), and on fingers-hard identical runs differed by up to 3 of 24 instances; we therefore report both runs. Rollouts in the one-shot and no-lookahead rows applied only contact forces; re-rolling the WVCP plans under the full law \cref{eq:ftrue} changed one outcome (one fingers-hard instance whose finger passed through a joint limit), which we count as a failure.
+
+\subsection{Planned success overstates executed success}
+
+\begin{table}[t]
+\centering
+\caption{Planned versus executed success. ``Planned'': plan's own terminal error $\leq 0.01$. ``Valid'': planned, consistency residual $< 0.05$, $< 5\%$ of impulse across gaps $> 1$\,cm, and at least one contact. ``Executed'': controls reach the goal open-loop under $\ftrue$.}
+\label{tab:planned}
+\small
+\begin{tabular}{@{}llcccc@{}}
+\toprule
+Task & Planner & Planned & Ghosts & Valid & Executed \\
+\midrule
+\multirow{4}{*}{Square knob (40)} & LMS, configuration of \cite{li2027lifted} & 30 & 14 & 8 & -- \\
+ & \quad + velocity-free far field & 38 & 1 & 10 & -- \\
+ & One-shot (continuation, 3 starts) & 38 & 0 & 9 & 6 \\
+ & WVCP & -- & -- & -- & \textbf{40} \\
+\midrule
+\multirow{3}{*}{Box (6)} & LMS, configuration of \cite{li2027lifted} & 6 & -- & 0 & 0 \\
+ & One-shot (continuation, 3 starts) & 6 & -- & -- & 1 \\
+ & WVCP & -- & -- & -- & \textbf{5} \\
+\midrule
+\multirow{2}{*}{Circular knob (6)} & One-shot (continuation, 3 starts) & 2 & -- & -- & 0 \\
+ & WVCP & -- & -- & -- & \textbf{6} \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:planned} shows that the planned-goal metric substantially overstates what the plans achieve. With the configuration of \cite{li2027lifted}, 30 of 40 square-knob plans reach the planned goal, but 14 of those are ghosts and only 8 are physically valid; on box pushing all 6 plans reach the planned goal and none of their controls do (their consistency residuals are 0.1--1.8, and they push with the velocity-amplified far field). The velocity-free far field removes the ghosts (14 $\to$ 1), but most knob plans remain inconsistent, and even with the full continuation only 6 of 38 planned successes survive open-loop execution, which is Failure 4. Executing the same one-shot knob plans with a time-varying LQR tracking controller instead of open-loop reaches the goal on 34--35 of 40, so these plans are close to executable but not executable as planned.
+
+\subsection{Main results}
+
+\begin{table}[t]
+\centering
+\caption{Executed success (open-loop under $\ftrue$) by planner. One-shot: three starts / five starts. WVCP final: two runs, evaluated on square-knob instances 0--9. ``--'': not run. Numbers in parentheses are the final goal error of single-problem tasks.}
+\label{tab:main}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Task (instances) & One-shot & WVCP, $L = 0$ & WVCP & WVCP, final & Median time (final) \\
+\midrule
+Circle-hard (20; WVCP 10) & 20 / 20 & -- & 10/10 & -- & -- \\
+Multi-sphere$^{\dagger\ast}$ (6) & 6 & 6 & 6 & -- & -- \\
+Box$^\ddagger$ (6) & 1 & 0 & 5 & 5, 5 & 26\,s \\
+Square knob (40; final 10) & 6 / 7 & 40 & 40 & 10/10, 10/10 & 7\,s \\
+Circular knob$^\dagger$ (6) & 0 & 6 & 6 & -- & -- \\
+Finger--knob (1) & 0 & 1 & 1$^\S$ & 1, 1 & 79\,s \\
+Fingers (24; WVCP 10) & 22 / 24 & -- & 9/10 & -- & -- \\
+Fingers-hard (24) & 8 / 15 & 12 & 18 & 22, 22 & 17\,s \\
+Allegro-ball-hard (20; WVCP 10) & 20 / 20 & -- & 10/10 & -- & -- \\
+Allegro-cube$^{\dagger\ast}$ (6) & 1 & 3 & 3 & -- & -- \\
+Allegro-pen$^\ddagger$ (1) & 0 (0.60) & 1 (0.002) & 0 (0.019) & -- & -- \\
+\bottomrule
+\end{tabular}
+
+\vspace{2pt}
+\raggedright\footnotesize $^\ast$Single problem; the instances are repeated runs. $^\S$With the fallback rule; without it, one lookahead plan diverged under the rollout that dropped joint-limit forces, which motivated the full law \cref{eq:ftrue}. Fingers: the miss is at 0.0101. Final-configuration times are with warm compilation caches, one job on the GPU; the fingers-hard mean is 27\,s.
+\end{table}
+
+\Cref{tab:main} summarizes executed success. There are three main takeaways.
+
+First, \textbf{re-planning from the state the true dynamics reaches removes open-loop fragility}. On the square knob, a single solve reaches the goal open-loop on 6--7 of 40 instances; any windowed planner reaches it on 40 of 40, with no feedback controller, and the final configuration needs a median of 7\,s per instance. The circular knob shows the same effect (0/6 $\to$ 6/6). The windows do not make the individual problems easier; they shorten the interval over which the force errors of a plan can be amplified before the next plan corrects them.
+
+Second, \textbf{lookahead is necessary when a maneuver spans more than one window}. Without lookahead, every box-pushing window converges to leaving the box in place (0/6), because the pusher's approach around the box takes about 1.2\,s and no one-second problem rewards starting it; with one window of lookahead, 5/6 succeed. On fingers-hard, lookahead raises success from 12 to 18 of 24 by preventing error from accumulating into the last window, whose target then lies out of reach. The cost of lookahead is that each solve must reach a target twice as far away; on Allegro-pen, where per-window progress is the bottleneck, the no-lookahead planner succeeds and the lookahead planner misses (0.019 with the fallback rule, 0.22 without).
+
+Third, \textbf{on tasks that a single solve already handles, windowing costs nothing in success}: circle pushing, multi-sphere pushing, and Allegro-ball rotation are solved on every instance by every planner we ran on them. Fingers (20--60$^\circ$) is the exception in the other direction: one-shot solves 22--24/24, WVCP 9/10, with the single miss at 0.0101 against a threshold of 0.01.
+
+The hardest task is fingers-hard, which requires rotating the ball by up to 120$^\circ$ with fingers whose joint ranges permit about 50--70$^\circ$ per grasp, so the plan must release and regrasp. Successful plans rub one fingertip at the friction limit while the other holds, with short releases to reposition. The final configuration solves 22/24 in both runs (an earlier configuration: 23 and 21). The remaining failures are concentrated on the largest goals (112--117$^\circ$): with a 250-step horizon instead of 200, three of the four largest-goal instances that WVCP failed succeed (errors 0.0012, 0.0091, 0.0095), so these failures are mainly a time budget at these actuator speed limits rather than a failure of search. Neither more iterations nor more starts in the one-shot planner closed this gap: doubling the iteration caps solved 2 of 14 one-shot failures, about as many as a fresh random restart, and nine starts solved 18/24.
+
+\subsection{What each component contributes}
+
+\begin{table}[t]
+\centering
+\caption{Ablations of the inner solver (one-shot, single long solve).}
+\label{tab:ablate}
+\footnotesize
+\begin{tabular}{@{}llll@{}}
+\toprule
+Component & Comparison & Task & Result \\
+\midrule
+Far field & legacy $\to$ velocity-free & Square knob (40) & ghosts 14 $\to$ 1; physical speeds ($\leq 5$) 20 $\to$ 39 \\
+ & & Circle (5) & valid 5 $\to$ 5 (discovery unaffected) \\
+\midrule
+Endpoint & plan at $\epsref$ (legacy law) $\to$ & Circle (5) & executed 4 $\to$ 5 \\
+ & continuation with \cref{eq:tau,eq:s} & Allegro-ball (20) & executed 9 $\to$ 20 \\
+ & & Square knob (40) & executed 0 $\to$ 5 \\
+\midrule
+Curvature & Gauss--Newton & Circle (5) & valid 5 \\
+ & full exact Hessian & Circle (5) & planned 1, valid 1 \\
+ & consistency rows only & Circle (5) & planned 0 \\
+ & Gauss--Newton & Allegro-ball (20) & planned 7, valid 2 \\
+ & dynamics rows + continuation & Allegro-ball (20) & valid 20, executed 20 \\
+ & re-polish: full vs dynamics rows & Allegro-ball (5) & valid 2 vs 5 \\
+\midrule
+Selection & objective vs consistency-first & Square knob (40) & 35 vs 27 (with tracking) \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\begin{table}[t]
+\centering
+\caption{Barrier initialization of the discovery phase (one-shot, five-start run evaluated per start). Entries: planned / executed. No single $\kappa_0$ serves every task; selecting between the two by the planning objective is never worse than either.}
+\label{tab:barrier}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Start & Square knob (40) & Fingers (24) & Fingers-hard (24) & Circle-hard (20) & Allegro-ball-hard (20) \\
+\midrule
+$\kappa_0 = 0.1$ & 28 / 6 & 7 / 7 & 0 / 0 & 19 / 19 & 20 / 20 \\
+$\kappa_0 = 10^{-3}$ & 18 / 7 & 22 / 22 & 14 / 12 & 20 / 20 & 19 / 19 \\
+Both, by objective & 30 / 8 & 22 / 22 & 14 / 12 & 20 / 20 & 20 / 20 \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:ablate,tab:barrier} isolate the inner-solver components. The velocity-free far field removes the ghosts without impairing contact discovery on circle pushing, which is what \cref{eq:division} predicts: discovery needs a gap-dependent far field, not a velocity-dependent one. The continuation endpoint matters most where the plan relies on sustained contact: Allegro-ball plans that were consistent at the end of the legacy continuation execute on 9/20 instances, and on 20/20 when the lookahead vanishes with the smoothing. The curvature results support \cref{eq:hess} from both sides: dropping the dynamics curvature (Gauss--Newton) fails on the Allegro hand, and adding the consistency curvature prevents discovery on circle pushing. The barrier initialization (\cref{tab:barrier}) is decisive on the two-finger tasks, where $\kappa_0 = 0.1$ solves 7/24 and 0/24 instances versus 22/24 and 12/24 for $\kappa_0 = 10^{-3}$, while on the square knob $\kappa_0 = 0.1$ finds plans to the goal far more often (28 versus 18).
+
+\subsection{Computation}
+
+\begin{table}[t]
+\centering
+\caption{Success and total time of the WVCP variants on the evaluation set (square knob 10, box 6, fingers-hard 24, finger--knob 1), each run alone on the GPU. Two numbers: two runs.}
+\label{tab:speed}
+\footnotesize
+\begin{tabular}{@{}lccccc@{}}
+\toprule
+Variant & Square knob & Box & Fingers-hard & Finger--knob & Total time \\
+\midrule
+in-loop stop at $\etastop = \etas = 0.01$ & 10 & 5 & 18 & 1 & 1800\,s \\
+$\etastop = 10^{-3}$ & 10 & 6 & 20 & 1 & 3094\,s \\
+\quad + warm start (deterministic) & 10 & 6 & 21 & 1 & 2178\,s \\
+\quad nondeterministic GPU ops & 10, 10 & 6, 6 & 21, 18 & 1, 1 & 1540--2019\,s \\
+\quad + halved caps, full-cap escalation & 10, 10 & 5, 5 & 23, 21 & 1, 1 & 1224--1246\,s \\
+\quad + fused small linear algebra (final) & 10, 10 & 5, 5 & 22, 22 & 1, 1 & 1007\,s \\
+\bottomrule
+\end{tabular}
+\end{table}
+
+\Cref{tab:speed} reports the evolution of the final configuration. Before these changes, the per-instance time was dominated by fixed overhead rather than iterations (e.g., square-knob instance 1 took 110\,s, of which about 30\,s were iterations); the final configuration solves it in 4\,s. Three observations are worth noting. First, stopping at the success tolerance itself lowered fingers-hard success (18 versus 20--21 at $\etastop = 10^{-3}$), because windows that end just inside the tolerance hand worse states to their successors. Second, halving the iteration caps and restoring them only for windows whose candidates all miss cut fingers-hard time by 30\% and square-knob time by 29\% without loss there, but lost one box instance whose third window ends at 0.0124 even after escalation. Third, changes that alter planning precision lose seeds: planning with single-precision dynamics, or with a contact-solver tolerance of $10^{-3}$, dropped fingers-hard to 13--14/24 because plans no longer matched $\ftrue$ closely enough. In the final configuration a fingers-hard iteration takes about 18\,ms, of which about 15.5\,ms is GPU work, and the cost per iteration depends only weakly on the window length because the Newton systems are solved with parallel scans.
+
+\subsection{Limitations}
+
+We note the limitations of these results. The instance counts are small for the held-out and single-instance tasks (6 and 1), and most rows are single runs; on fingers-hard, identical runs differ by up to 3 instances, so differences of 1--3 instances between configurations are within noise. Comparisons across rows of \cref{tab:main} use different instance counts for some tasks (10 versus 20 or 24) and, for the one-shot and no-lookahead rows, a rollout without joint-limit forces. Run times before the final configuration were measured with several jobs sharing the GPU and are not comparable to the final times; we report only the latter. Allegro-cube is solved on 3/6 runs by every windowed planner; since the task is a single problem, this is a 50\% chance per run, and with a 10-step horizon it is a single window, so WVCP adds verification but not decomposition. Multi-sphere is likewise a single problem. Allegro-pen is solved without lookahead but not with it. Finally, we have not yet compared against IPOPT- or MPCC-based planners under the executed-success metric.
+
+\subsection{Conclusions supported by the results}
+
+We summarize the conclusions that the evidence supports, in decreasing order of strength.
+\begin{enumerate}[leftmargin=*]
+\item \emph{The planned-goal metric overstates success for LMS, and the gap is large.} On the square knob, 30 planned successes contain 8 physically valid plans; on box pushing, 6 planned successes contain 0 executable plans. This holds on 40 and 6 instances with a mechanism (\cref{eq:farfield_legacy}) that explains it. Any comparison of contact planners should report executed success.
+\item \emph{Re-planning from the true state with true-law commitment makes long-horizon pushing executable open-loop.} Square knob 6--7/40 $\to$ 40/40 and circular knob 0/6 $\to$ 6/6 (both randomized), with the returned controls reproducing the returned trajectory exactly. The effect is far larger than run-to-run variation and was replicated by three WVCP variants.
+\item \emph{Lookahead is required for maneuvers longer than a window.} Box 0/6 $\to$ 5/6 and fingers-hard 12/24 $\to$ 18/24; the mechanism (the approach around the box takes longer than a window) is observable in the per-window logs. The box evidence rests on 6 instances.
+\item \emph{The far field must be velocity-free and the continuation must end at the physical law.} Ghosts 14 $\to$ 1 on the square knob; executed Allegro-ball plans 9/20 $\to$ 20/20.
+\item \emph{WVCP solves large-angle regrasping (fingers-hard 21--23/24 over four runs of its two fastest configurations) where single solves do not (8--15/24),} and its remaining failures are explained by the horizon rather than by the planner. This is the main dexterity result; it is supported by repeated runs but is subject to the largest run-to-run variation.
+\item \emph{Curvature from the dynamics constraints only, and two barrier initializations, are the right inner-solver defaults.} These conclusions are consistent across tasks but rest on small ablations (5 circle instances; 5--20 Allegro instances).
+\end{enumerate}
+
+\begin{thebibliography}{9}
+\bibitem{li2027lifted} W.-C. Li and G. Chou, ``Lifted multiple shooting for parallel-in-time contact-rich trajectory optimization,'' submitted to ICRA 2027.
+\end{thebibliography}
+
+\end{document}

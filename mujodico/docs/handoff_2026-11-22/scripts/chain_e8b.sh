@@ -1,7 +1,7 @@
 #!/bin/bash
 # E8 / F8: the lifted engine with the IP's globalization (filter) and with the fraction-to-boundary step (F8.1 + F8.2),
 # on the inputs of chain_e8.sh; starts after chain_e8 prints E8DONE.
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
 R=$H/results/ladder; PV=$H/results/vcycle/plans; V=$(cat $H/results/vcycle/V15flags.txt)
 export SCRIPT=lfddp_l_e8b.py
 L=$H/scripts/lplf.sh

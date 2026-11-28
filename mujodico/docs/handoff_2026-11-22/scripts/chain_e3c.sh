@@ -1,6 +1,6 @@
 #!/bin/bash
 # E3 rerun of the gain-ratio arm (the first E3 'lm2' arm ran --lm 1: first-occurrence flag parsing)
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
 V=$(cat $H/results/vcycle/V14flags.txt)
 export GRB_TL=300
 while pgrep -f "chain_none_xyz[.]sh" >/dev/null; do sleep 10; done

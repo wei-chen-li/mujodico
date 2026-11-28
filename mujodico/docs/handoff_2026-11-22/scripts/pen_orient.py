@@ -1,7 +1,7 @@
 """Pen plans under the true law: final position error, orientation error (deg) to the goal quaternion, at start and end.
 usage: pen_orient.py <plan.npz> [...]"""
 import sys, numpy as np
-H_ = '/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs'
+H_ = '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs'
 sys.path.insert(0, H_ + '/handoff_2026-11-22/scripts'); sys.path.insert(0, H_ + '/handoff_2026-11-14/followup/scripts')
 from mujodico.examples.benchmark_ippas import make_task
 from mujodico.examples.methods import IppasLiftedMultipleShooting

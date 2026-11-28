@@ -1,6 +1,6 @@
 #!/bin/bash
 # new seeds: exact vs Gauss-Newton (all IP) vs Gauss-Newton in cycles only
-H=/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
+H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22
 R=$H/results/vcycle; V=$(cat $R/V13flags.txt)
 for T in PushT2dHard:6:18 PushT2dHardLong:6:12; do
   t=${T%%:*}; r=${T#*:}

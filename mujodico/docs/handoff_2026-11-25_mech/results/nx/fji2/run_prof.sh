@@ -1,0 +1,2 @@
+cd /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev; export JAX_PLATFORMS=cpu OPENBLAS_NUM_THREADS=1 OMP_NUM_THREADS=1; source pace_env.sh >/dev/null 2>&1
+for s in 1 5 14 16 17 29 31 35 38 39; do .venv/bin/python mujodico/docs/handoff_2026-11-25_mech/scripts/cx/an_prof.py FJI2 cx $s 8 > mujodico/docs/handoff_2026-11-25_mech/results/nx/fji2/prof_$s.txt 2>&1 & done; wait

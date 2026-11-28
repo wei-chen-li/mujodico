@@ -11,9 +11,9 @@ usage: pv_lpec.py <Task> <seed> <outdir> [--from plan.npz] [--rounds 4] [--delta
 import sys, os, json, time, shutil, subprocess
 import numpy as np
 
-H = '/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts'
-PY = '/home/gchou/PycharmProjects/mujodico-main-dev/.venv/bin/python'
-ROOT = '/home/gchou/PycharmProjects/mujodico-main-dev'
+H = '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts'
+PY = '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/bin/python'
+ROOT = '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev'
 V = open(os.environ.get('VFLAGS', f'{H}/../results/vcycle/V13flags.txt')).read().split()   # PLF-V flags (tonight's runs: V11flags.txt)
 
 name, seed, out = sys.argv[1], int(sys.argv[2]), os.path.abspath(sys.argv[3])
