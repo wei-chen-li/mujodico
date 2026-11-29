@@ -1,0 +1,11 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeStackSymHHeavy100'}
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+fcap_patch: 4 robot-object contacts capped at 0.5 N (planning model marker 2)
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+BLUR_SCHED: 1:80:30 early model margin 0.010000002000000001
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 55.3633, 55.3633] acq [0.278, 0.278, 1.119, 0.098, 0.098, 0.024, 5.536, 5.536]
+STOPFIRST {"task": "GripperCubeStackSymH", "label": "CS_KH80S", "seed": 1, "r_inc": 5.278879457035512, "ip_its": 110, "handoff": "cap", "hf": "planbest", "stream": {"sig": 1.0, "r_start": 6.154000217064542, "stream": [[5, 6.15973, 6.15404], [10, 6.15072, 6.15682], [15, 6.15719, 6.16889], [20, 6.15774, 6.17315], [25, 6.15735, 6.16616], [30, 6.15753, 6.17374], [35, 6.15682, 6.15775], [40, 6.15583, 6.16038], [45, 6.15539, 6.1552], [50, 6.15491, 6.15469], [55, 6.15405, 6.15417], [60, 6.15338, 6.15637], [65, 6.15302, 6.15928], [70, 6.15245, 6.16111], [75, 6.15169, 6.1568], [80, 6.15106, 6.15649], [85, 5.53993, 5.27888], [90, 5.49719, 5.28776], [95, 5.3987, 5.39537], [100, 5.40439, 5.52326], [105, 5.39609, 5.53613], [110, 5.39783, 5.53936]], "hand": "cap", "status": 0, "paused": true, "plan_best": [110, 5.39783], "responded": false, "restarts": [["stage2", 80, 0, null, false], ["stage2sim", 80]]}}

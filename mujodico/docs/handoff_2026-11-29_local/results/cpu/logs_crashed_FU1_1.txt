@@ -1,0 +1,34 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeStackHeavy100'}
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/plfv_dump.py", line 120, in <module>
+    runpy.run_path(os.path.abspath(LF), run_name='__main__')
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rs.py", line 404, in <module>
+    lms_hi = IppasLiftedMultipleShooting(task, smoothing_schedule=[PHip], max_iter=(max(10, max(warm_ip, ip_cap_first) + 10) if v_guard < 3 else max(total_budget, ip_cap_first + 10)),
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/examples/methods/ippas_lifted_multiple_shooting.py", line 295, in __init__
+    self.transcription = methods.LiftedMultipleShootingTranscription(
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-27_diag/scripts/hold_patch.py", line 21, in __init__
+    init0(self, task, *a, **k)
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/examples/methods/transcription_lifted_multiple_shooting.py", line 18, in __init__
+    trajopt.lifted_shooting_transcription(
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-28_fixes/scripts/fcap_patch.py", line 30, in lifted_shooting_transcription
+    out = cur(mjmodel, *a, **k)
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-23_bench/scripts/../../handoff_2026-11-24_pace/scripts/support_patch.py", line 66, in lifted_shooting_transcription
+    mjmodel = planning_model(mjmodel, cfg)
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-23_bench/scripts/../../handoff_2026-11-24_pace/scripts/support_patch.py", line 35, in planning_model
+    _check_same(mjmodel, pm)
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-23_bench/scripts/../../handoff_2026-11-24_pace/scripts/support_patch.py", line 20, in _check_same
+    assert (a.nq, a.nv, a.nu, a.nbody, a.njnt) == (b.nq, b.nv, b.nu, b.nbody, b.njnt), 'planning model has different dims'
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+AssertionError: planning model has different dims

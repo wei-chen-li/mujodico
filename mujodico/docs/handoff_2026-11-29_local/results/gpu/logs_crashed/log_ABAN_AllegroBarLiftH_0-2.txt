@@ -1,0 +1,75 @@
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'AllegroBarLiftHAniso1000'}
+far_field_margin override: 0.05
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+BLUR_SCHED: 1:160:100 early model margin 0.050000002
+TRACE (2, 1.0, 1, 338.32509, 0.64042, 0.63837, 0.03, 3000.0)
+TRACE (4, 1.0, 1, 304.99549, 0.69533, 0.63837, 1.0, 750.0)
+TRACE (6, 1.0, 1, 297.9242, 0.65251, 0.63837, 1.0, 1875.0)
+TRACE (8, 1.0, 1, 295.27568, 0.82642, 0.63837, 0.1, 18750.0)
+TRACE (10, 1.0, 1, 293.00464, 0.73853, 0.63837, 1.0, 1171.875)
+TRACE (12, 1.0, 1, 291.52215, 0.71143, 0.63837, 1.0, 878.90625)
+TRACE (14, 1.0, 1, 290.80051, 0.72882, 0.63837, 0.5, 2636.71875)
+TRACE (16, 1.0, 1, 289.50245, 0.79874, 0.63837, 1.0, 659.1796875)
+TRACE (18, 1.0, 1, 289.23438, 0.68195, 0.63837, 0.1, 1647.94921875)
+TRACE (20, 1.0, 1, 288.60192, 0.67923, 0.63837, 1.0, 411.9873046875)
+TRACE (28, 1.0, 1, 302.7925, 0.63641, 0.63641, 0.03, 9000.0)
+TRACE (30, 1.0, 1, 299.47545, 0.61818, 0.61818, 0.5, 9000.0)
+TRACE (32, 1.0, 1, 296.94822, 0.66329, 0.61818, 1.0, 2250.0)
+TRACE (34, 1.0, 1, 295.7963, 0.71037, 0.61818, 1.0, 562.5)
+TRACE (36, 1.0, 1, 295.18474, 0.71781, 0.61818, 0.25, 1687.5)
+TRACE (38, 1.0, 1, 295.10265, 0.71362, 0.61818, 0.25, 5062.5)
+TRACE (45, 0.1, 1, 297.51137, 0.6134, 0.6134, 0.1, 10.0)
+TRACE (47, 0.1, 1, 297.43963, 0.61325, 0.61325, 0.1, 1000.0)
+TRACE (49, 0.1, 1, 297.14372, 0.61473, 0.61325, 0.1, 2500.0)
+TRACE (51, 0.1, 1, 297.08839, 0.61594, 0.61325, 1.0, 1875.0)
+TRACE (53, 0.1, 1, 297.03569, 0.61771, 0.61325, 0.25, 1406.25)
+TRACE (55, 0.1, 1, 297.00223, 0.61841, 0.61325, 0.1, 3515.625)
+TRACE (61, 0.01, 1, 298.10875, 0.61318, 0.61318, 0.03, 9000.0)
+TRACE (63, 0.01, 1, 298.01897, 0.61318, 0.61318, 1.0, 250000.0)
+TRACE (65, 0.01, 1, 297.9002, 0.6132, 0.61318, 1.0, 15625.0)
+TRACE (67, 0.01, 1, 297.82371, 0.61324, 0.61318, 1.0, 39062.5)
+TRACE (69, 0.01, 1, 297.72147, 0.61326, 0.61318, 1.0, 2441.40625)
+TRACE (71, 0.01, 1, 297.64799, 0.61332, 0.61318, 1.0, 1831.0546875)
+E1129 02:49:07.617399  673250 slow_operation_alarm.cc:73] Constant folding an instruction is taking > 1s:
+
+  %and.2083 = pred[1,7]{1,0} and(%constant.20292, %constant.20293), metadata={op_name="jit(linearize)/vmap(fwd_position)/jit(_take)/jit(remainder)/and" stack_frame_id=959}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+E1129 02:49:07.719160  673024 slow_operation_alarm.cc:140] The operation took 1.101939978s
+Constant folding an instruction is taking > 1s:
+
+  %and.2083 = pred[1,7]{1,0} and(%constant.20292, %constant.20293), metadata={op_name="jit(linearize)/vmap(fwd_position)/jit(_take)/jit(remainder)/and" stack_frame_id=959}
+
+This isn't necessarily a bug; constant-folding is inherently a trade-off between compilation time and speed at runtime. XLA has some guards that attempt to keep constant folding from taking too long, but fundamentally you'll always be able to come up with an input program that takes a long time.
+
+If you'd like to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/plfv_dump.py", line 120, in <module>
+    runpy.run_path(os.path.abspath(LF), run_name='__main__')
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rs.py", line 1506, in <module>
+    stp = lp_step(np.asarray(best['u']), D_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rs.py", line 1486, in lp_step
+    br = _grb_step(u_, D_, branch_only=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts/lpec_step.py", line 192, in step
+    x0, msg0 = _grb(m['c'], m['A'], m['lo'], m['hi'], lb, ub, integ)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts/lpec_step.py", line 26, in _grb
+    m = gp.Model(env=_env()); m.setParam('TimeLimit', time_limit or int(os.environ.get('GRB_TL', 300)))
+                     ^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts/lpec_step.py", line 58, in _env
+    _ENV = gp.Env(empty=True); _ENV.setParam('OutputFlag', 0); _ENV.start()
+                                                               ^^^^^^^^^^^^
+  File "src/gurobipy/env.pxi", line 533, in gurobipy._core.Env.start
+gurobipy._exception.GurobiError: Unable to open Gurobi license file '/usr/local/pace-apps/manual/packages/gurobi/13.0.3/license/gurobi.lic'

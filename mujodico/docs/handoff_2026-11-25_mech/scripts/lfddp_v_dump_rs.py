@@ -118,6 +118,26 @@ class LFDDP:
         G[i, ct.cf_index:ct.cf_index + 2 * (ct.dim - 1)] = 1.0
       else:
         G[i, ct.cf_index] = 1.0
+    if os.environ.get('BAR_ROBOT') in ('1', '2'):   # '2': only robot - FREE-body (movable object) pairs (no robot - table)   # 2026-11-29 local: contact barrier only on contacts with an ACTUATED body
+      # (robot-object discovery); passive object-object / object-environment pairs get no attraction (it pulled cube A
+      # into B's side during transport).  Robot body = a body with an actuated joint, or a descendant of one.
+      import mujoco as _mj
+      _d = trx.mjx.make_data(mm, impl=mm.impl); _d = jax.jit(trx.mjx.fwd_position)(mm, _d)
+      _geom = np.asarray(_d._impl.contact.geom)
+      _act_j = {int(m.actuator_trnid[a_, 0]) for a_ in range(m.nu) if int(m.actuator_trntype[a_]) == 0}
+      _rb = set()
+      for b_ in range(m.nbody):
+        c_ = b_
+        while c_ > 0:
+          if any(int(m.jnt_bodyid[j_]) == c_ for j_ in _act_j):
+            _rb.add(b_); break
+          c_ = int(m.body_parentid[c_])
+      _keep = np.array([any(int(m.geom_bodyid[g_]) in _rb for g_ in _geom[i_]) for i_ in range(len(contacts))])
+      if os.environ.get('BAR_ROBOT') == '2':
+        _fb = {int(m.jnt_bodyid[j_]) for j_ in range(m.njnt) if int(m.jnt_type[j_]) == 0}
+        _keep &= np.array([any(int(m.geom_bodyid[g_]) in _fb for g_ in _geom[i_]) for i_ in range(len(contacts))])
+      G = G * _keep[:, None]
+      print(f'BAR_ROBOT: barrier on {int(_keep.sum())} of {len(contacts)} contacts (robot bodies {sorted(_rb)})', flush=True)
     self.G = G = jp.asarray(G)
     self.ncontact = G.shape[0]
     NFLOOR = 1e-30
@@ -1418,7 +1438,13 @@ if __name__ == '__main__':
               it += its_c; Sip = None
               events.append(('local-idle', n_idle))
             else:
-              Xr, Ur, Cr = cycle_start(u_inc, sig_c, v_restart or restart)
+              # 2026-11-29 local CYC_FROM=work: start the excursion from the current LFDDP working plan U instead of the true
+              # incumbent (the incumbent only moves on true-metric progress, so partial contact progress is discarded and a
+              # do-nothing incumbent makes every cycle re-explore from scratch); CYC_FROM=stale: only while r_inc >= r_start
+              _cf = os.environ.get('CYC_FROM', '')
+              _use_w = _cf == 'work' or (_cf == "stale" and r_inc >= 0.999 * r0)
+              Xr, Ur, Cr = cycle_start(U if _use_w else u_inc, sig_c, v_restart or restart)
+              if _cf: events.append(('cyc-from', 'work' if _use_w else 'inc'))
               Sip, hand, its_c = explore(Ur, Xr, Cr, sig_c, 0, v_cap if v_cap > 0 else warm_ip,
                                          v_stall if v_stall > 0 else None, r_cyc if v_guard else None, v_guard >= 2, ip_ro == 'lqr',
                                          min(total_budget - 10, total_budget + bx + v_budget * n_v - (ip_its - ip_free) - it) if v_guard >= 3 else None,

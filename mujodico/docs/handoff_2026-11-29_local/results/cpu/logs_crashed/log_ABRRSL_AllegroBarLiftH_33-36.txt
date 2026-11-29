@@ -1,0 +1,25 @@
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'AllegroBarLiftHHeavy100'}
+far_field_margin override: 0.05
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+BLUR_SCHED: 1:160:100 early model margin 0.050000002
+support patch: middle-stage model AllegroBarLiftHHeavy10
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+RAMP: middle model AllegroBarLiftHHeavy10 for 100 its, margin 0.050000003
+TRACE (2, 1.0, 1, 258.11419, 0.63386, 0.61933, 0.1, 300.0)
+TRACE (4, 1.0, 1, 247.68072, 0.62715, 0.61933, 0.5, 9000.0)
+TRACE (6, 1.0, 1, 245.24065, 0.6089, 0.6089, 0.1, 270000.0)
+TRACE (8, 1.0, 1, 243.77068, 0.63824, 0.6089, 0.5, 270000.0)
+TRACE (10, 1.0, 1, 242.49058, 0.59877, 0.59877, 0.5, 67500.0)
+TRACE (12, 1.0, 1, 241.58299, 0.60915, 0.59877, 0.5, 202500.0)
+TRACE (14, 1.0, 1, 241.01588, 0.61241, 0.59877, 0.5, 202500.0)
+TRACE (16, 1.0, 1, 240.52513, 0.62446, 0.59877, 0.5, 202500.0)
+TRACE (18, 1.0, 1, 239.82534, 0.62203, 0.59877, 0.25, 607500.0)
+TRACE (20, 1.0, 1, 239.24571, 0.64403, 0.59877, 0.5, 151875.0)
+TRACE (22, 1.0, 1, 237.71217, 0.63967, 0.59877, 0.25, 113906.25)
+TRACE (24, 1.0, 1, 236.06089, 0.63888, 0.59877, 0.25, 85429.6875)

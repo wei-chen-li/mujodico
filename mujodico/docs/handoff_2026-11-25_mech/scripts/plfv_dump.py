@@ -82,6 +82,8 @@ sys.path.insert(0, os.path.join(MECH, '..', '..', 'handoff_2026-11-28_fixes', 's
 import fix_tasks  # noqa: 2026-11-28 fixes session variants
 sys.path.insert(0, os.path.join(MECH, '..', '..', 'handoff_2026-11-28_r3', 'scripts'))
 import r3_tasks  # noqa: 2026-11-28 round-3 variants (sticky planning models)
+sys.path.insert(0, os.path.join(MECH, '..', '..', 'handoff_2026-11-29_local', 'scripts'))
+import loc_tasks  # noqa: 2026-11-29 local session variants (anisotropic planning objects)
 if float(os.environ.get('FCAP', '0') or 0) > 0:   # 2026-11-28: force-capped robot-object contacts in (staged) planning models
   os.environ['IPPAS_EXPORT'] = ''
   import fcap_patch
@@ -95,6 +97,10 @@ if float(os.environ.get('SLACK_W', '0') or 0) > 0:   # 2026-11-28 r3: servo-slac
   sys.path.insert(0, os.path.join(MECH, '..', '..', 'handoff_2026-11-28_r3', 'scripts'))
   import slack_patch
   slack_patch.apply()
+if os.environ.get('FEFF', '0') not in ('', '0'):   # 2026-11-29 local: servo-force effort instead of posture effort
+  os.environ['IPPAS_EXPORT'] = ''
+  import feff_patch
+  feff_patch.apply()
 if os.environ.get('IP_OPTS'):   # 2026-11-27 (HANDOFF_collapse_and_restoration.md): IpPasOptions overrides of the PLANNING IPs only, e.g.
   # IP_OPTS=theta_max_fact=1.0 (filter envelope: reject trial points whose L1 constraint violation exceeds 1.0 * max(1, theta_0))
   os.environ['IPPAS_EXPORT'] = ''

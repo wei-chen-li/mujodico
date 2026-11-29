@@ -1,0 +1,9 @@
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'AllegroBarLiftHAniso1000'}
+far_field_margin override: 0.05
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+BLUR_SCHED: 1:160:100 early model margin 0.050000002
