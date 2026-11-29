@@ -83,3 +83,139 @@ and applies slack_patch when SLACK_W > 0.
   (CS_KSS5 s1-5, CS_CSS5 s1-3, CS_KSS2 s0-1, RESDIR results/cpu); they start as the running KHSHR lines finish (slices end ~18:41).
 - 16:55 GPU queue staged (10 lines: ABSRE, ABSRS, ABSRSE, ABRRS, ABRRSE x s0-4 / s5-9); submit scripts/gpu_worker.sbatch once
   Slurm launches again; CPU full-run queue (KSS5 / KSS2 / CSS5) staged in results/cpu/queue.txt for scripts/cpu_worker.sbatch.
+- 20:05 CS_KSS5 census s0-7 (local; census_ro + an_geo_r3, scratchpad ipx.py for the planned iterates): hand-off true-law class
+  NONE 8/8 (cube untouched: push 0, lift 0, metric = start); an_geo straddle EVER 4/8 (light-cube census 1/10), AT END 0/8; all
+  explorations hit the 420-iteration cap at sigma 1 with the jaws 20-140 mm off A.  Planned cost p stays within 1-2 % of the start
+  for the whole exploration (s1 6.17 -> 6.12; brief excursions at it 275 / 395 with A displaced 12-20 mm are abandoned).  Same
+  picture as the round-2 HEAVY x100 census (CH_GripperCubeStack s1: p 6.56 -> 6.53, flat), while the light model pushes
+  (CL s1: p 6.81 -> 0.88 by it 90).  => The sticky support removes the push basin exactly as the immovable cube did, and leaves a
+  flat landscape: no descent direction toward a grasp+carry from a no-contact start.  Sticky is not a new lever beyond heavy;
+  the stack discovery barrier is that, once the push is removed, the far-field attraction alone does not produce a descent
+  toward a grasp within the exploration budget (the straddles appear late, it 230-355, and are not kept).  Full KSS5 / CSS5 runs
+  still queued (cycles may still convert).
+- 20:05 OPS: r3 workers (4 x r3_c, 2 x r3_g) were submitted at 19:55 from another session; 7408036 shows RUNNING since 20:01 but has
+  not touched the queue (no lock / started file, empty log): launches still hang.  The cpu2 census lines were moved into
+  results/cpu/queue.txt (CS_KSS5 lines dropped, answered locally).
+
+## Round 3b (20:00-, new session)
+- 20:00 OPS: Slurm is NOT back.  sbatch accepts and schedules (r3_g workers got an H200 node), but no job started since ~16:00
+  executes anything (0-byte logs, nothing popped from the queue, `srun --overlap` into the job hangs); other sessions' new jobs
+  (robo_wa 20:00) are stuck the same way.  All r3 jobs cancelled.  scripts/watch_slurm.sh (setsid, log results/probe/watch.log):
+  a 1-CPU probe every 10 min; when one PRINTS, it submits 4 cpu_worker + 2 gpu_worker and exits.
+- CS_KSS5 local census (sticky mu 5 stack, s0-8, finished/died at s9): census_ro hand-off class NONE 9/9 (no push, no grasp,
+  cube dz 0.6 mm); an_geo straddle EVER 4/9 (light M03 1/10), at end 0.  The sticky model removes the push basin, and nothing
+  replaces it.
+- WHY the straddles vanish (s5 profile + scripts/analysis/defect.py, pbdef.py): the iterate is dynamically consistent
+  at the stage switch (|iter - rollout| 0.2 mm at it 320, jaws 5-7 mm off the faces), but stage 2 restarts from the PLAN-BEST
+  read-out iterate, and the pool contains the restoration-mode iterate that triggered --ip-reproject: at s5 it 40 the IP STATE
+  carries cube A 176 mm to the goal (p 0.615 vs 5.35) while the rollout of its controls moves A 0.1 mm.  Stage 2 starts from
+  that garbage (stage2 source == a reproj iteration in 6/8 seeds: s2 20, s3 40, s4 55, s5 40, s7 15, s1 30).
+  Scope: in ALL stored runs this happened 1/166 full runs (CPJMRH) and 0/60 other censuses -> specific to the sticky model
+  (stiff table friction -> restoration steps), not behind the earlier stack / lift numbers.
+- FIX (opt-in, shared code): lfddp_v_dump_rs.py PB_CLEAN=1 keeps Sip.mode == 1 iterates out of the plan-best pool (backup
+  results/lfddp_v_dump_rs_pre_pbclean.py.bak).  Default behaviour unchanged.  All sticky lines in results/cpu/queue.txt now
+  carry PB_CLEAN=1; new census CS_KSS5P (sticky 5 + PB_CLEAN, s0-9) runs on the local node, one slot
+  (results/local/queue.txt, rows/logs -> results/cpu).
+- 20:15 partition probes (trivial job, 1 CPU): ice-bw-gpu EXECUTES (RTX PRO 6000 Blackwell, node atl1-1-03-020-34-0; jax 0.11.2
+  sees it, jit OK); ice-gpu, pace-cpu, pace-gpu (needs `-q pace-grade`; default QOS rejected) RUN but print nothing (hung);
+  ice-cpu / coe-gpu / ice-bw-cpu pending.  3 of 4 bw nodes are stuck in 'comp'; the working one had 2 free CPUs.
+  scripts/gpu_worker_bw.sbatch (ice-bw-gpu, 1 GPU, -c 2, 48G, 8 h) = job 7408155, pulling results/gpu/queue.txt (2 slots):
+  ABSRE s0-4 + ABSRS s0-4 started 20:18.
+- 20:25 (original r3 session) the 20:05 "sticky = heavy, flat landscape, not a new lever" reading is QUALIFIED by the round-3b
+  stage-2 restart diagnosis above (plan-best pool picks the restoration-mode iterate); judge the sticky model on CS_KSS5P
+  (PB_CLEAN=1), not on CS_KSS5.  The original session stops launching work here; round 3b owns queues / workers / watcher.
+- 20:32 cube CPU queue also on ice-bw-gpu (user request): scripts/cpu_worker_bw.sbatch (the partition REQUIRES --gres=gpu:1;
+  -c 6, 40G, 2 slots; the lines keep JAX_PLATFORMS=cpu) x2 = jobs 7408229, 7408230.  Pending: the one live bw node is 96/96
+  allocated and ~14 jobs from other sessions are queued ahead.  Queue order: CS_CSS5 s1-3, CS_KSS2 s0-1 censuses, then full
+  KSS5 / CSS5 / KSS2 (all PB_CLEAN=1).  CS_KSS5P census stays on the local node.
+- 20:42 CS_KSS5P s5 (PB_CLEAN): stage 2 now starts from it 320 (the near-straddle) as intended, BUT the stage-2 IP dies on its
+  first iteration with status 6 = STEP_ERROR (search direction fails even at max regularisation -> likely non-finite KKT
+  pieces at that start); the reproj fallback then has no source (_good/_last0 reset at the switch) and restarts from ZERO
+  controls -> NONE again.  Same in ALL stored runs: step_error right after stage 2 = 5/927, namely KHCK 4/4 (the fixes-round
+  "stage 2 from the iterate" arm, reported 0/9) + this one.  So "iterate start barely helps" was never actually tested: every
+  KHCK stage 2 died at once and restarted from zero controls.
+- FIX attempt (opt-in, shared code, same backup): lfddp_v_dump_rs.py STAGE2_FIX=1: if the stage-2 start returns status 6, print
+  a diag line (finite x / w, |u|, |c| ranges) and retry starts in order zeroC (rollout states, contact vars 0) -> src (raw
+  stage-1 iterate) -> zeroU (zero-control rollout = old behaviour), keeping the first that is not status 6 (rst_log 's2fix').
+  (A first variant that made reproj fall back to the stage start was reverted: reproj = same rollout -> same failure.)
+  Local census now CS_KSS5F (PB_CLEAN + STAGE2_FIX, s5 first); every cube line in results/cpu/queue.txt carries both flags.
+- 21:05 CS_KSS5F s5: STAGE2_FIX diag at the switch: x / w FINITE, |u| <= 1.37, contact vars all > 0 (min 7.5e-5, max 0.106);
+  the status-6 failure comes from starting the IP at the rollout's (tiny, positive) contact variables; 'zeroC' (same rollout
+  states, contact vars 0) runs normally (status 0) -> stage 2 continues from the near-straddle.
+- 21:08 CS_KSS5F s5 result: NONE (metric 5.348).  Stage 2 ran 25 its from the it-320 pose, but that pose is NOT a straddle:
+  pads on ADJACENT faces F+x / F-y (opp 0.00), jaw axis psi -13..-21 deg off the cube, wrist yaw change 3.8 deg max -> the
+  jaws pinch a vertical edge (no lift possible).  At it 345 a reproj restart hit the same STEP_ERROR (rollout contact vars)
+  and fell back to nothing -> extended STAGE2_FIX to reproj starts (retry with contact vars 0, rst_log 'rpfix').
+  Local census continues s2, 3, 7, 1, 0, 6, 8, 9, 4 with the extended fix.
+  Reading so far: the two solver bugs explain why stage 2 never continued from late iterates; the remaining stack blocker
+  in the sticky model is the approach geometry (edge pinch at |psi0| ~ 20 deg; wrist yaw not used), the same sector effect
+  as the cube jaw collapse (collapse-restoration notes, 2026-11-27).
+- 21:35 CS_KSS5F s2: NONE, no straddle ever (stage 2 from it 85, no step error).  Sticky census with all fixes: 0/2 so far
+  (plus 9/9 NONE before them) -> the sticky model removes the push but creates no path to a grasp (lift = 5% of the stack metric).
+  Queued instead the heavy early-stage arm whose straddles WERE real (fixes round: stack straddle 4/4) but whose iterate-start
+  stage 2 always died (KHCK, step error 4/4 -> zero controls): CS_KHCKF census s0-9 (local queue, front) and KHCKF full s0-9
+  (results/cpu/queue.txt, front) = KHCK line + PB_CLEAN=1 STAGE2_FIX=1.  Remaining sticky census seeds stay behind them.
+- 21:59 CS_KHCKF s0 (heavy x100 + FCAP 0.5 + iterate start + fixes): NONE.  (1) the stage-2 SOURCE is plan-best = it 40,
+  while the straddle appears at it 85 -- against an immovable cube a straddle never lowers p, so plan-best cannot select it;
+  (2) the raw heavy-model iterate (contact vars up to 8.4 = pressing the immovable cube) fails as a true-model start even with
+  zeroed contact vars (zeroC 6, src 6); only zeroU (old behaviour) runs.  -> new opt-in STAGE2_SRC=last (lfddp_v_dump_rs.py:
+  stage 2 from the LAST stage-1 iterate instead of plan-best).  KHCKF lines replaced by KHCLF = KHC (FCAP 0.5, STAGE2_SIM
+  rollout start) + STAGE2_SRC=last + PB_CLEAN + STAGE2_FIX: census CS_KHCLF s0-9 local (front), full KHCLF s0-9 bw queue.
+- 22:00 Allegro on ice-bw-gpu (after ~75 min of cold XLA compiles on 2 CPUs; ~5 min / seed afterwards): ABSRE s0 SOLVED at T
+  (0.0091; ABSR s0 0.607) but persist_generic: held 1.97, persist 85 -> TRANSIENT like every ABSR solve.  ABSRS s0, s1 miss
+  (0.569, 0.613; ABSR 0.607, 0.613).
+- 22:30 OPS: all 4 ice-bw-gpu nodes now in COMPLETING (the live one MIXED+COMPLETING, 22 idle CPUs): Slurm places no new job
+  there -> r3_cbw x2 stay pending.  The running r3_gbw (7408155) is healthy.  ice-cpu probes still never execute.
+- 22:30 CS_KHCLF (heavy x100 + FCAP 0.5 + rollout start from the LAST stage-1 iterate + fixes) s0-2: s1 CARRY (held 80 steps,
+  8 airborne, A moved 142 mm toward B, metric 2.655 from ~6; first grasp-carry hand-off on any full-stack census -- previous
+  censuses PUSH / NONE only); s0, s2 NONE (straddle at it 85 / 45 but gone by it 320, then a reproj at 325 with NO source ->
+  zero controls).  Re-applied (under STAGE2_FIX) the reproj fallback = stage-2 start (now safe: reproj also retries zeroC).
+- Allegro (bw GPU) s0-4: ABSRE 1/5 at T, ABSRS 2/5 at T (s3, s4), ABSRSE s0 miss -- ALL transient (held 1.97-3.37).
+  Baseline ABSR s0-4 1/5 (transient).  Neither the slack deadband nor the thumb floor produces a held pinch so far.
+- 23:15 queued (user OK) two census arms, local queue, seed-interleaved, after KHCLF s9 and before the leftover sticky seeds:
+  CS_KHRLF  = mass ramp x100 -> x10 (RAMP_N 100) -> true (the fixes-round KHR line) + STAGE2_SRC=last + PB_CLEAN + STAGE2_FIX
+              (does a gradual mass ramp keep the heavy-stage straddles through the switch?  KHCLF: straddle ever 7/7, at end 1/7)
+  CS_KHCLFY = KHCLF + exploration-only wrist-yaw effort floor: --effort-amin 0.3 --effort-amax 0.1 --effort-act 5,6,7
+              (yaw acq 0.024 -> rho 0.08; jaws as before; other actuators untouched).  Wrist-yaw change was <= 4-10 deg in every
+              census so far; misaligned seeds end in edge pinches.
+- KHCLF census s0-6: CARRY 2 (s1, s5), PUSH 1 (s4), NONE 4; straddle ever 7/7, at end 1/7.
+- 23:25 OPS: scratch FILE quota full (997,820 / 1,000,000) -> new files failed; removed mujodico-dev/cache/mujodico_ippas
+  (~11k files, stale since 11-24; pace_env uses node-local /tmp) with the user's OK; the user freed files elsewhere -> 947,753.
+- 23:33 the user's idle interactive allocation 7402182 (ice-bw-cpu, atl1-1-03-020-34-0, 16 cores / 32 GB, ends 03:40) now runs
+  two pull workers via `srun --jobid=7402182 --overlap`: 3 slots on results/local/queue.txt (censuses; the interactive-node
+  worker keeps 1 more slot) and 2 slots on results/cpu/queue.txt (full KHCLF first).  Logs results/local/worker_7402182_*.out.
+  Sticky census leftovers parked in results/local/parked_sticky.txt (11 GB each, dead arm).  Lines cut at 03:40 must be re-queued.
+- 00:10 7402182 OOM: heavy-cube censuses use ~7 GB (not 2.5), full runs similar; 5 solvers > 32 GB -> 31 oom_kills: all 5 full
+  KHCLF lines and 10 census lines died.  Both steps cancelled; killed lines re-queued (partial census logs deleted); sticky
+  CPU-queue lines parked in results/cpu/parked_sticky.txt.  Relaunched: 2 census slots + 1 full slot (~21-24 GB).
+- 00:15 census so far (COMPLETED runs only; killed runs left partial CS_*.pkl dumps that census_ro / an_geo still read --
+  ignore rows with small 'it' until the re-queued runs overwrite them):
+  KHCLF s0-9: CARRY 2 (s1, s5), FLICK 1, PUSH 3 (s4, s7, s9), NONE 4.
+  KHRLF (mass ramp + last-iterate hand-off) s0, 1, 4, 6: PUSH 3 (s0 275 mm, s4 102 mm, s6 155 mm), NONE 1 -- the x10 middle
+  stage turns the straddle into a push (preliminary, n = 4).  KHCLFY: only s3 complete (not a carry).
+- 00:25 completed census: KHRLF s0, 1, 4, 6 = PUSH 3 / NONE 1; KHCLFY s0, 1, 2, 3, 7 = PUSH 3 (s1 was CARRY in KHCLF), NONE 1,
+  FLICK 1 -> neither the mass ramp nor the yaw floor helps so far; both open more ways to slide the cube than to lift it.
+  Allegro ABRRS s0-4 0/5, ABRRSE s0-2 0/3 (the robot-rest hold term loses the transient solves, finds no held one).
+- 01:45 Allegro ABRRS (ramp + robot-rest hold + HELD_SEL=5 + slack deadband) s0-8: s5, s8 SOLVED AND HELD (persist_generic: held
+  0.0000, persist <= 0.0005) -- the first held Allegro solves this round (ABRR baseline s0-9: 1/10 held).  ABRRSE (+ thumb floor)
+  s0-6: s6 borderline (row true_goal 0.012 = miss; persist_generic held 0.0009 / persist 0.0046 -- the two use different hold
+  windows).  ABSR* arms (no hold term): every solve transient.  n is small; ABRRS s9 / ABRRSE s7-9 still to come.
+- 01:45 full KHCLF (all fixes) s0 miss 1.047, s1 miss 0.283 (s1 = the census CARRY seed; best stack full-run metric this round);
+  s2-9 queued on 7402182 (1 slot; allocation ends 03:40, remaining lines must be re-queued elsewhere).
+
+## Where things stand (01:45, 2026-11-29)
+Solver changes this round, all opt-in env flags in handoff_2026-11-25_mech/scripts/lfddp_v_dump_rs.py (defaults unchanged):
+  PB_CLEAN=1     restoration-mode iterates stay out of the plan-best pool (stage-2 source)
+  STAGE2_FIX=1   on STEP_ERROR at the stage-2 start retry with contact vars 0 (then raw iterate, then zero-control rollout);
+                 same retry for reproj starts; a reproj right after a stage switch restarts from the stage start, not zero controls
+  STAGE2_SRC=last  stage 2 (and each ramp stage) starts from the LAST iterate of the previous stage instead of plan-best
+Stack census (first exploration + switch), full-stack GripperCubeStack:
+  light (old)          straddle 1/10, hand-off PUSH / NONE
+  sticky table mu 5    NONE 11/11 (edge pinches, no lift signal)        -> dead, lines parked
+  KHCLF heavy x100 + FCAP 0.5 + last-iterate rollout start + fixes:  CARRY 2/10 (s1, s5), PUSH 3, NONE 4, FLICK 1
+  KHRLF mass ramp variant: mostly PUSH (x10 stage makes sliding feasible);  KHCLFY yaw floor: no carries (more pushes)
+Allegro: only the arms WITH the hold objective (ABRR*) produce held solves (ABRRS 2/9); exploration fixes (slack, thumb floor)
+  alone change nothing about conversion.
+Next (proposed): (1) full KHCLF s2-9 and its unseen seeds; (2) why 8/10 KHCLF straddles do not survive the switch
+  (an_geo --prof on the census pkls: when is the straddle lost, under which model); (3) ABRRS on more seeds (s10-19) to see
+  whether 2/9 held is real; (4) adopt PB_CLEAN / STAGE2_FIX as defaults only after the lift gate (FPJMR) passes with them.

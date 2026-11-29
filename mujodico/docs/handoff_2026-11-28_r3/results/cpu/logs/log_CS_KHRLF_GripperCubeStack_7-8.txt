@@ -1,0 +1,8 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeStackHeavy100'}
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+BLUR_SCHED: 1:320:100 early model margin 0.010000002000000001
+support patch: middle-stage model GripperCubeStackHeavy10
+RAMP: middle model GripperCubeStackHeavy10 for 100 its, margin 0.010000003
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 55.3633, 55.3633] acq [0.278, 0.278, 1.119, 0.098, 0.098, 0.024, 5.536, 5.536]
+STOPFIRST {"task": "GripperCubeStack", "label": "CS_KHRLF", "seed": 7, "r_inc": 4.922935450182565, "ip_its": 60, "handoff": "stall", "hf": "incumbent", "stream": {"sig": 1.0, "r_start": 7.067025545609621, "stream": [[5, 7.07308, 7.06707], [10, 7.07264, 7.07116], [15, 7.07262, 6.99406], [20, 7.07254, 7.33408], [25, 7.06857, 7.6524], [30, 7.05117, 7.10544], [35, 7.07248, 5.04337], [40, 7.07244, 4.92294], [45, 7.07221, 5.33826], [50, 7.07167, 8.0362], [55, 7.07168, 8.27549], [60, 7.07154, 9.33144]], "hand": "stall", "status": 0, "paused": true, "plan_best": [60, 7.07154], "responded": true, "restarts": []}}

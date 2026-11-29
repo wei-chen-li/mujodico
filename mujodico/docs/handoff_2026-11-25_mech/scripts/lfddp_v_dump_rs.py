@@ -876,7 +876,10 @@ if __name__ == '__main__':
               mis = True
             P_rec, R_rec = min(P_rec, p), min(R_rec, r)
           stream.append((it_ip, round(p, 5), round(r, 5)))
-          if guard_first and (handoff_from in ('autobest', 'autobestsim') or (_bs is not None and len(_bs) > 2) or (reexplore and reexplore_mode == 'c')) and np.isfinite(p):
+          # 2026-11-28 r3 PB_CLEAN=1: keep restoration-mode iterates (the ones that trigger --ip-reproject; their state iterate can
+          # carry the object to the goal through dynamics defects, p 0.6 vs 5.3 with a 0.1 mm rollout) out of the plan-best pool
+          _pb_bad = os.environ.get('PB_CLEAN') == '1' and int(Sip.mode) == 1
+          if guard_first and (handoff_from in ('autobest', 'autobestsim') or (_bs is not None and len(_bs) > 2) or (reexplore and reexplore_mode == 'c')) and np.isfinite(p) and not _pb_bad:
             _pb.append((it_ip, p, np.asarray(Sip.cur.x), np.asarray(Sip.cur.w)))
           _dump('ip', it=it_ip, sig=sig_, p=p, r=r, X=Sip.cur.x, W=Sip.cur.w, Uro=Wg, status=Sip.status,
                 **(dict(tr=Sip.trace[:int(Sip.trace_n)]) if os.environ.get('IP_TRACE') == '1' else {}))
@@ -915,6 +918,9 @@ if __name__ == '__main__':
                 rst_log.append(('reproj', it_ip, int(Sip.status), int(Sip.mode), None if src_ is None else src_[0], _good is not None))
                 n_rp += 1; it_off = it_ip; _good = None; _last0 = None
                 Sip = HSx.start(prm, toG(X_rp), toG(jp.concatenate([U_rp, C_rp], 1)), 5, max_iter=max(cap, hard_cap or 0) - it_ip)
+                if os.environ.get('STAGE2_FIX') == '1' and int(Sip.status) == 6:   # r3: same STEP_ERROR at a contact-rich start -> contact vars 0
+                  Sip = HSx.start(prm, toG(X_rp), toG(jp.concatenate([U_rp, jp.zeros_like(C_rp)], 1)), 5, max_iter=max(cap, hard_cap or 0) - it_ip)
+                  rst_log.append(('rpfix', it_ip, int(Sip.status)))
                 continue
           if not (mis or stalled or capped) and not HS.paused(Sip) and n_rst < restart_n and not responded and it_ip < cap - 5:
             # A-5: the IP stopped on its own before the cap without a response: restart from its iterate (fresh filter, barrier)
@@ -933,9 +939,10 @@ if __name__ == '__main__':
             # stops on its own, restart the IP on the run's model from the PLAN-BEST read-out iterate (the last iterate if none is
             # stored) and give it N2 more iterations.
             _q = None
-            if _pb:
+            if _pb and os.environ.get('STAGE2_SRC') != 'last':   # r3 STAGE2_SRC=last: stage 2 from the LAST stage-1 iterate (an
+              # immovable-object stage-1 model makes plan-best meaningless: a straddle does not lower p there)
               pm_ = min(q_[1] for q_ in _pb); _q = [q_ for q_ in _pb if q_[1] <= 1.005 * pm_][-1]
-            x_s, w_s = (toG(jp.asarray(_q[2])), toG(jp.asarray(_q[3]))) if _q is not None else (toG(Sip.cur.x), toG(Sip.cur.w))
+            x_s, w_s =(toG(jp.asarray(_q[2])), toG(jp.asarray(_q[3]))) if _q is not None else (toG(Sip.cur.x), toG(Sip.cur.w))
             rst_log.append(('stage2', it_ip, int(Sip.status), None if _q is None else _q[0], bool(_presp)))
             if os.environ.get('STAGE2_SIM') == '1':   # 2026-11-27: stage 2 starts from the ROLLOUT of the source iterate's controls under
               # the stage-2 model (a consistent trajectory of that model); needed when the stage-1 model differs in more than the
@@ -966,7 +973,7 @@ if __name__ == '__main__':
                 trx.params = p_base
               prm['hom'] = jp.asarray([sig_, 1.0, 0.0, sig_, S.base])
               _rn = _rn_i
-              it_off = it_ip; cap = it_ip + _rn; _pb = []; _good = None; _last0 = None
+              it_off = it_ip; cap = it_ip + _rn; _pb = []; _good = None; _last0 = ((it_ip, np.asarray(x_s), np.asarray(w_s)) if os.environ.get('STAGE2_FIX') == '1' else None)  # r3: a reproj right after the switch restarts from the stage start, not zero controls
               Sip = HSx.start(prm, x_s, w_s, 5, max_iter=_rn)
               continue
             HSx, lmx, trx = HS, lms, trans
@@ -975,8 +982,26 @@ if __name__ == '__main__':
               prm = lms._params(dict(PHip, smoothing=sig_, **({} if hess_ is None else dict(hess=[hess_, 0, 0]))))
               trans.params = p_base
             prm['hom'] = jp.asarray([sig_, 1.0, 0.0, sig_, S.base])
-            it_off = it_ip; cap = it_ip + int(_bs[2]); _pb = []; _good = None; _last0 = None
+            it_off = it_ip; cap = it_ip + int(_bs[2]); _pb = []; _good = None; _last0 = ((it_ip, np.asarray(x_s), np.asarray(w_s)) if os.environ.get('STAGE2_FIX') == '1' else None)  # r3: a reproj right after the switch restarts from the stage start, not zero controls
             Sip = HS.start(prm, x_s, w_s, 5, max_iter=int(_bs[2]))
+            if os.environ.get('STAGE2_FIX') == '1' and int(Sip.status) == 6:
+              # 2026-11-28 r3: the stage-2 IP dies with STEP_ERROR on its first iteration when it starts from a contact-rich
+              # iterate (KHCK 4/4, CS_KSS5P s5); the reproj fallback then restarts from ZERO controls.  Diagnose + try other starts.
+              _xs, _ws = np.asarray(x_s), np.asarray(w_s)
+              print('STAGE2_FIX diag', json.dumps(dict(it=it_ip, x_finite=bool(np.isfinite(_xs).all()), w_finite=bool(np.isfinite(_ws).all()),
+                    u_absmax=float(np.abs(_ws[:, :nu]).max()), c_absmax=float(np.abs(_ws[:, nu:]).max()), c_min=float(_ws[:, nu:].min()),
+                    st_it=int(Sip.it), mode=int(Sip.mode))), flush=True)
+              _alts = [('zeroC', x_s, toG(jp.concatenate([jp.asarray(_ws[:, :nu]), jp.zeros_like(jp.asarray(_ws[:, nu:]))], 1)))]
+              if _q is not None:
+                _alts.append(('src', toG(jp.asarray(_q[2])), toG(jp.asarray(_q[3]))))
+              _U0 = toB(jp.zeros((N, nu))); _X0, _C0 = _rp_fns(trans)[0](x0B, _U0, toB(jp.asarray(S.base * sig_)))
+              _alts.append(('zeroU', toG(_X0), toG(jp.concatenate([_U0, _C0], 1))))
+              for _nm, _xa, _wa in _alts:
+                _S2 = HS.start(prm, _xa, _wa, 5, max_iter=int(_bs[2]))
+                rst_log.append(('s2fix', _nm, int(_S2.status), int(_S2.it)))
+                print('STAGE2_FIX try', _nm, 'status', int(_S2.status), 'it', int(_S2.it), flush=True)
+                if int(_S2.status) != 6:
+                  Sip = _S2; break
             continue
           if mis or stalled or capped or not HS.paused(Sip):
             hand = 'mistrust' if mis else ('stall' if stalled else 'cap'); break
