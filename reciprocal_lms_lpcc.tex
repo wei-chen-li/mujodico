@@ -1,0 +1,177 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,graphicx}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\title{Original LMS baseline and a reciprocal-smoothed contact MPCC}
+\author{}
+\date{November 21, 2026}
+\begin{document}
+\maketitle
+
+\section{Baseline: solve IpoptLiftedMultipleShooting first}
+The original PushBox2d model and existing LMS method reproduce the reported
+near-contact behavior. With seed 0 and the standard 500-iteration limit, the
+pusher stays within 0.035--0.426 mm of the box throughout the final second,
+while its normal force is 0.542--0.890 N (mean 0.616 N). All 20 stages in that
+second have gap below 1 mm. The terminal geometric gap is approximately
+0.249 mm. Geometry is measured independently using MuJoCo's
+\texttt{mj\_geomDistance}; forces are the LMS lifted force variables.
+
+This run reaches the iteration limit with objective $19.0936938343$ and
+independent original-NLP residual $0.10924$. It demonstrates the observed
+behavior of the returned iterate; it is not a converged feasible local optimum.
+The original XML uses \texttt{contact\_smoothing}=0.02, and the existing LMS
+transcription scales it by $0.001$, giving effective $\kappa=2\times10^{-5}$.
+Neither the original contact law nor its smoothing is changed for this baseline.
+
+Additional numerical diagnostics, all retaining the Hunt--Crossley law:
+\begin{center}
+\begin{tabular}{l|r|r|r}
+Run & Objective & NLP residual & Final-second near-contact stages\\\hline
+Default, 500 outer iterations & 19.0937 & 0.1092 & 20/20\\
+Default, 3000 outer iterations & 18.3398 & 0.4176 & 5/20\\
+Full Hessian, 1500 iterations & 25.9407 & 0.1132 & 20/20\\
+Tighter inner solve, 1500 iterations & 19.0560 & 0.0111 & 20/20
+\end{tabular}
+\end{center}
+All reached their iteration limits. The tighter inner solve uses 100 contact
+iterations and velocity tolerance $10^{-10}$; its final-second gap is
+0.029--0.296 mm, with mean force 0.602 N. These diagnostics do not establish
+convergence, and the earlier unsmoothed ReLU experiment does not substitute
+for this original-law baseline.
+
+\section{Preserve the reciprocal approximation}
+The exact function used by the contact code is
+\[
+ R_\epsilon(s)=
+ \begin{cases}
+ \epsilon^2/[4(\epsilon-s)],&s\le\epsilon/2,\\
+ s,&s>\epsilon/2.
+ \end{cases}
+\]
+For $\epsilon>0$, this function is strictly positive at finite $s$, including
+negative $s$ (positive gap). Consequently, a zero-force/gap complementarity
+pair would change this constitutive law.
+
+Let $l=\epsilon/2$, and introduce auxiliary variables $a,r$ with
+\begin{align}
+ 0\le a&\ \perp\ b:=a-s+l\ge0,\\
+ (r-a)(1+b/l)-l&=0.\label{eq:rational}
+\end{align}
+At every feasible point $a=\max(s-l,0)$ and
+\[
+ r=a+\frac{l^2}{b+l}=R_\epsilon(s).
+\]
+The polynomial equality \eqref{eq:rational} avoids a denominator involving an
+infeasible trial iterate. Nonnegative bounds are imposed on $a,r$.
+These complementary branches select the linear or reciprocal region of a
+smoothed ReLU, rather than physical contact or no contact.
+
+\section{Exact Hunt--Crossley MPCC}
+Use $\gamma$ for impulse, $v_n=J_n(q)v_{t+1}$, $k=100\,\texttt{efc\_k}$ and
+$d=0.1\,\texttt{efc\_b}$. For positive smoothing, SAP's actual formulas are
+\begin{align*}
+ s_1&=-\phi(q)-2\Delta t\,v_n,&
+ \epsilon_1&=\sqrt{8\kappa/k},\\
+ s_2&=1/d-v_n,&\epsilon_2&=10^{-3},\\
+ \gamma&=\Delta t\,k\,d\,r_1r_2,&r_i&=R_{\epsilon_i}(s_i).
+\end{align*}
+The extra prediction time scale $2\Delta t$, both smoothing widths, and
+Hunt--Crossley damping are retained. Apply the auxiliary construction separately
+to both factors. The full MPCC consists of the original initial condition,
+lifted dynamics with force $\gamma/\Delta t$, original cost and bounds,
+the two polynomial equalities \eqref{eq:rational}, the constitutive equality
+for $\gamma$, and the two complementary pairs per contact/stage.
+
+The optional undamped variant still retains reciprocal smoothing:
+\[
+ \gamma=\Delta t\,k\,R_{\sqrt{4\kappa/k}}
+       \bigl(-\phi(q)-\Delta t\,v_n\bigr).
+\]
+This agrees with the repository's Kelvin--Voigt normal-impulse formula at
+constitutive damping time $\tau=0$. Body and actuator damping remain unchanged.
+No hard ReLU replacement is used in either variant.
+
+\section{Full LPCC at the original LMS iterate}
+Let $z=(x,u,\gamma,a,r)$, and let $E$ collect all smooth equalities and $C$
+all ordinary inequalities. At the saved original LMS trajectory, set
+$\bar\gamma=\Delta t\,\bar\lambda$ and initialize only the auxiliaries
+$\bar a=\max(\bar s-\epsilon/2,0)$ and $\bar r=R_\epsilon(\bar s)$.
+Original states, controls and impulses are preserved. There is no intervening
+homotopy or alternative nonlinear baseline.
+
+The desired full subproblem is
+\[
+\boxed{\begin{aligned}
+ \min_d\quad&\nabla\mathcal J(\bar z)^T d\\
+ \mathrm{s.t.}\quad&E(\bar z)+DE(\bar z)d=0,\\
+ &C(\bar z)+DC(\bar z)d\ge0,\\
+ &0\le\bar a_i+\delta a_i\ \perp\
+         \bar b_i+Db_i(\bar z)d\ge0,\\
+ &\|d\|_\infty\le\rho,
+ \quad z_L\le\bar z+d\le z_U.
+\end{aligned}}
+\]
+Every ordinary row and complementary pair is retained. Binary disjunctions
+and trust-region-derived big-M bounds are solved with the existing MOSEK LPCC
+backend. In particular, the complementarity product is not linearized.
+For this case there are 1370 continuous directions, 160 binaries, 1210 ordinary
+rows and 320 disjunction upper-bound rows. Branch NLP validation uses the same
+nonlinear reciprocal-smoothed law. Independent physical impulse-law error is
+checked in addition to lifted polynomial residuals, since scaling can amplify
+small auxiliary errors.
+
+The standard original LMS iterate is infeasible for both its numerical NLP and
+the exact-root MPCC. Its exact impulse-law residual at the stored next states
+is $0.6824$ N s. A subsequent feasible lower-cost branch would be a restoration
+from this iterate, not proof of descent from a feasible LMS local optimum.
+
+\section{Direct original-trajectory LPCC results}
+The baseline states, controls and impulses are preserved exactly when the
+auxiliaries are initialized. There is no replacement ReLU baseline.
+At radius $0.01$, MOSEK returned no usable incumbent. At radius $0.05$ it
+reported integer optimality, with objective $-1.6211840878$, matching lower
+bound $-1.6211840878$ and independently checked linear residual
+$1.04\times10^{-14}$.
+
+With 300 nonlinear branch iterations, the best returned polynomial-MPCC
+iterate had objective $17.6060867413$, residual $7.13\times10^{-8}$ and
+independent impulse-law error $2.89\times10^{-6}$ N s. Its final second still
+had 20/20 near-contact stages. This proposal was rejected by the additional
+$10^{-6}$ N s physical impulse-law criterion.
+
+A second 600-iteration validation used stricter $10^{-10}$ branch feasibility
+and IPOPT tolerances, retaining the same radius-$0.05$ optimal LPCC. It reached
+the iteration limit without an iterate satisfying that stricter threshold;
+the final iterate had polynomial-MPCC residual $3.63\times10^{-4}$ and
+impulse-law error $0.0471$ N s. It was also rejected. No nonlinear update was
+accepted, and no additional separation has been demonstrated. In particular,
+the near-contact behavior in the original LMS iterate is confirmed, while a
+successful LPCC-based correction remains unestablished by these runs.
+
+\section{Artifacts and reproduction}
+\begin{verbatim}
+JAX_ENABLE_X64=1 JAX_PLATFORMS=cpu python \
+  -m mujodico.examples.lms_push_box_baseline --iterations 500 \
+  --output mujodico/examples/result/original_lms_push_box/default500
+
+JAX_ENABLE_X64=1 JAX_PLATFORMS=cpu python \
+  -m mujodico.examples.reciprocal_lpcc_push_box \
+  --baseline mujodico/examples/result/\
+original_lms_push_box/default500/trajectory.npz
+\end{verbatim}
+Baseline artifacts include \texttt{trajectory.gif}, \texttt{contact.png},
+\texttt{terminal.png}, the NPZ trajectory and JSON diagnostics. Code is in
+\path{mujodico/trajopt/_src/reciprocal_contact.py} and
+\path{mujodico/examples/methods/mosek_reciprocal_lms.py}.
+
+Tests verify the exact reciprocal factorization in both branches, a positive
+smoothing tail in the undamped law, and agreement with the original lifted
+Hunt--Crossley contact solve when its inner tolerance is tightened. At one
+contact test point, the default $10^{-5}$ velocity tolerance leaves impulse-law
+error approximately $3.74\times10^{-3}$ N s, while tolerance $10^{-10}$ reduces
+it to $1.43\times10^{-8}$ N s. This is an inner-solve accuracy diagnostic,
+not a claim that it alone explains the outer optimization's convergence.
+\end{document}

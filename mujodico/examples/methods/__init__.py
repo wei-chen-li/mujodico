@@ -13,6 +13,7 @@ from mujodico.examples.methods.ipopt_single_shooting import IpoptSingleShooting
 from mujodico.examples.methods.ippas_lifted_multiple_shooting import IppasLiftedMultipleShooting
 from mujodico.examples.methods.ippas_multiple_shooting import IppasMultipleShooting
 from mujodico.examples.methods.knitro_lifted_multiple_shooting import KnitroLiftedMultipleShooting
+from mujodico.examples.methods.mosek_compliant_lms import MosekCompliantLMS
 from mujodico.examples.methods.transcriptions import SingleShootingTranscription
 from mujodico.examples.methods.transcriptions import MultipleShootingTranscription
 from mujodico.examples.methods.transcriptions import LiftedMultipleShootingTranscription
@@ -35,6 +36,7 @@ __all__ = [
     'IppasLiftedMultipleShooting',
     'IppasMultipleShooting',
     'KnitroLiftedMultipleShooting',
+    'MosekCompliantLMS',
     'ContactImplicitTranscription',
     'LiftedMultipleShootingTranscription',
     'MultipleShootingTranscription',
@@ -58,6 +60,7 @@ _METHODS = [
     IppasLiftedMultipleShooting,
     IppasMultipleShooting,
     KnitroLiftedMultipleShooting,
+    MosekCompliantLMS,
 ]
 
 

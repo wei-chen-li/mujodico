@@ -65,10 +65,10 @@ class FingersSphere2d(Task):
 
   def __init__(self, seed=0):
     model = mujoco.MjModel.from_xml_string(_XML)
-    horizon = 100
+    horizon = 200
 
     x_0 = np.concatenate((
-        np.deg2rad([30, -60, -30, 60]),
+        np.deg2rad([30, -60, -29, 61]),
         [0.0, 0.25, 0.0],
         [0.0] * 7,
     ))

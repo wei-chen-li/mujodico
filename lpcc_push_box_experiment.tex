@@ -1,0 +1,237 @@
+\documentclass[11pt]{article}
+\usepackage[margin=0.9in]{geometry}
+\usepackage{amsmath,amssymb,graphicx}
+\usepackage[colorlinks=true,urlcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\title{Full LPCC for compliant lifted multiple shooting\\PushBox2d implementation and experiments}
+\author{}
+\date{November 21, 2026}
+\begin{document}
+\maketitle
+
+\section{Model and scope}
+This earlier report concerns the unsmoothed ReLU derivation only. The original
+LMS reproduction and corrected reciprocal-smoothed MPCC are documented in
+\path{reciprocal_lms_lpcc.tex}.
+
+The implementation follows the supplied \texttt{full\_lpec\_contact\_lms.tex}.
+Its exact equivalence is for \emph{undamped, unsmoothed, frictionless compliant
+ReLU contact}, with fixed candidate contacts and locally differentiable geometry.
+The existing PushBox2d task instead uses smoothed Hunt--Crossley contact. That
+task and its existing methods are unchanged. The experimental transcription
+explicitly replaces its normal contact law; results from the two laws must not
+be interpreted as an algorithm-only comparison.
+
+Let $x_t=(q_t,v_t)$, $w_t=(u_t,\gamma_t)$, and $\Delta t=0.05$ s. Contact
+variables in this transcription are impulses (N s), not forces. Dynamics
+$F_t(x_t,w_t)$ use the existing lifted integrator with supplied force
+$\lambda_t=\gamma_t/\Delta t$. For each frictionless candidate,
+\begin{align}
+ h_{t,c}(z)&=\phi_c(q_t)+\Delta t J_{n,c}(q_t)v_{t+1},&
+ K_c&=\Delta t k_c,\\
+ \gamma_{t,c}&=K_c\max(0,-h_{t,c}).
+\end{align}
+Stiffness is $k_c=100\,\texttt{efc\_k}_c$, the same scaling as SAP. With the
+default PushBox2d solver parameters, $k_c\simeq11080.33$ N/m and
+$K_c\simeq554.0166$ N s/m. Body and actuator damping remain present; it is
+the normal contact constitutive damping that is removed.
+
+Define $E(z)=0$ to collect the initial condition and all lifted dynamics.
+The MPCC retains the original quadratic task cost $\mathcal J$ and state/control
+bounds, and imposes
+\[
+ 0\le\alpha_{t,c}(z):=\gamma_{t,c}\quad\perp\quad
+ \beta_{t,c}(z):=h_{t,c}(z)+\gamma_{t,c}/K_c\ge0.
+\]
+This $\beta$ is the supplied document's second factor divided by positive
+$K_c$. It describes compliant contact and permits negative predicted gap when
+force is applied. Joint limits are enforced by state bounds; unsupported
+frictional and other non-contact constraints are rejected.
+
+\section{Full LPCC and MOSEK MILP}
+At a nominal trajectory $\bar z$, let $d$ contain independent state, control,
+and impulse directions. For an ordinary constraint vector $c(z)$ with bounds
+$c_L\le c(z)\le c_U$, form
+\[
+ c_L-c(\bar z)\le Dc(\bar z)d\le c_U-c(\bar z).
+\]
+Here $c$ includes every equality and every ordinary inequality, including the
+nonnegativity rows for $\beta$. No currently inactive rows are discarded.
+Let $z_L,z_U$ be the original variable bounds and set
+\[
+ l=\max(-\rho\mathbf1,z_L-\bar z),\qquad
+ u=\min(\rho\mathbf1,z_U-\bar z).
+\]
+The full subproblem is
+\[
+\boxed{\begin{aligned}
+ \min_d\quad&\nabla\mathcal J(\bar z)^T d\\
+ \text{s.t.}\quad&c_L-c(\bar z)\le Dc(\bar z)d\le c_U-c(\bar z),\\
+ &0\le\bar\gamma_{t,c}+\delta\gamma_{t,c}
+       \ \perp\ \bar\beta_{t,c}+D\beta_{t,c}(\bar z)d\ge0,\\
+ &l\le d\le u.
+\end{aligned}}
+\]
+In particular, the complementarity product is \emph{not} differentiated.
+Automatic differentiation of the gap includes all terms
+\[
+ \delta h=D\phi(\bar q)\delta q
+ +\Delta t J_n(\bar q)\delta v_{t+1}
+ +\Delta t\big(DJ_n(\bar q)[\delta q]\big)\bar v_{t+1}.
+\]
+
+For each pair introduce $y_i\in\{0,1\}$, where $y_i=1$ selects active contact.
+For $a_i(d)=\bar\gamma_i+\delta\gamma_i$ and
+$b_i(d)=\bar\beta_i+B_i d$, impose
+\[
+ 0\le a_i(d)\le M_i^\alpha y_i,\qquad
+ 0\le b_i(d)\le M_i^\beta(1-y_i).
+\]
+Finite valid bounds follow directly from the trust box:
+\begin{align*}
+ M_i^\alpha&=\max(0,\bar\gamma_i+u_{\gamma_i}),\\
+ M_i^\beta&=\max\left(0,\bar\beta_i+
+             \sum_j\left[\max(B_{ij},0)u_j+\min(B_{ij},0)l_j\right]\right).
+\end{align*}
+This is an MILP supported by MOSEK; see its
+\href{https://docs.mosek.com/latest/pythonapi/tutorial-djc-optimizer.html}{complementarity/disjunction documentation}.
+PushBox2d has 80 stages, 10 state coordinates, two controls and one contact
+impulse per stage: 1050 continuous directions and 80 binaries. There are 890
+ordinary constraint rows plus 160 disjunction upper-bound rows.
+
+MOSEK uses one thread, a 30 s limit, relative MIP gap tolerance $10^{-6}$, and
+feasibility/integrality tolerances $10^{-9}$. Presolve is disabled. In an initial
+diagnostic run, presolve returned an ``optimal'' solution with an independently
+measured shooting residual $1.66\times10^{-3}$. The same LPCC without presolve
+had residual $5.54\times10^{-11}$. A solution with independent LPCC violation
+above $10^{-6}$ is rejected regardless of reported status. Earlier diagnostics
+with the presolve violation are excluded from the results below.
+
+\section{Nonlinear validation and diagnostics}
+A product homotopy is used only to generate a warm start, followed by a branch
+NLP using the exact MPCC law. An LPCC supplies a mode assignment, rather than a
+new nonlinear trajectory. The branch NLP retains the original nonlinear cost
+and dynamics. Inactive contacts fix $\gamma=0$ and retain $\beta\ge0$; active
+contacts impose $\beta=0$ and retain $\gamma\ge0$. Biactive LPCC ties select the
+inactive branch. Branch solves start at the current nonlinear trajectory and
+retain their best iterate with branch residual at most $10^{-7}$, even if IPOPT
+subsequently reaches its iteration limit. They are accepted only if the MPCC
+residual is at most $10^{-6}$ and cost decreases by more than $10^{-7}$.
+
+The experiment uses native-coordinate trust radii $0.01,0.05,0.2$, with up to
+1000 IPOPT iterations per branch. It is a finite-radius mode-search experiment,
+not a convergence-certified implementation of MPECopt. A negative finite-radius
+LPCC objective alone does not certify nonlinear improvement or stationarity.
+
+Actual signed distance $\phi(q_t)$ and predicted gap $h_t$ are reported
+separately. A stage is ``separated'' when actual distance exceeds 1 mm and
+``weak force'' when $|\gamma_t|/\Delta t\le0.1$ N. Post-contact separation counts
+only stages after the first stage with force above that threshold. Thus the
+initial approach is excluded. All counts refer to stages $0,\ldots,79$.
+No clearance reward or contact-count penalty is added.
+
+\section{Seed 0 results}
+The matched feasible ReLU baseline has objective $22.0115982015$ and MPCC
+violation $8.27\times10^{-14}$. It is separated at 52/80 stages, including 34
+stages after first force at stage 18. Its post-contact separated intervals
+are $[1.00,1.45)$, $[1.65,1.95)$, and $[3.05,4.00)$ s. Eight stages have both
+weak force and actual gap at most 1 mm.
+
+\begin{center}
+\begin{tabular}{r|r|r|r|c}
+$\rho$ & LPCC objective & LPCC residual & Branch outcome & Accepted\\\hline
+0.01 & $-0.09727028$ & $5.54\,10^{-11}$ & baseline retained & no\\
+0.05 & $-0.50704943$ & $4.26\,10^{-12}$ & infeasible, $0.148$ residual & no\\
+0.20 & $-4.07682223$ & $4.34\,10^{-11}$ & infeasible, $0.0585$ residual & no
+\end{tabular}
+\end{center}
+All three MILPs reported integer optimality and their objective bounds agreed
+with the incumbent objectives to numerical precision. Each branch solve reached
+its iteration limit. The $0.01$ branch retained a feasible iterate without strict
+cost improvement; the other two produced no iterate meeting the feasibility
+threshold. The accepted trajectory therefore remains the baseline, with
+unchanged separation and weak-contact counts. These LPCCs did not release a
+nominal impulse above $10^{-6}$ N s; larger radii primarily proposed additional
+contact.
+
+An additional $\rho=0.5$ experiment made every nominal positive impulse
+reachable from zero within the trust box (the largest was $0.3642$ N s).
+MOSEK reached its 30 s limit with a feasible incumbent, rather than an optimality
+certificate: objective $-10.35299680$, lower bound $-10.98593308$, residual
+$1.44\times10^{-10}$. This incumbent selected 63 active pairs and did not
+deactivate a nominal positive impulse. Its branch solve reached the iteration
+limit with residual $0.00418$ and was rejected. The final trajectory remains
+unchanged. Artifacts for this independent run are in the sibling
+\texttt{large\_radius/} directory.
+
+The original smoothed Hunt--Crossley LMS warm-start run reached its 500-iteration
+limit (objective $19.0936938343$). It is neither a converged reference optimum
+nor a matched-law baseline. Its differences from the ReLU baseline cannot be
+attributed to the LPCC.
+
+\section{Seed 1 results}
+The full warm-start pipeline produces a matched feasible baseline with objective
+$23.5853461442$, MPCC residual $1.15\times10^{-8}$, and weighted terminal goal
+error $0.00169785$. The homotopy stages reached their iteration limits; the
+subsequent exact branch polish reported successful termination. The baseline
+is separated at 43/80 stages, including 20 stages after first force at stage 23.
+The post-contact separated intervals are $[1.20,1.35)$, $[1.45,1.50)$,
+$[1.65,1.70)$, and $[3.25,4.00)$ s. Eight stages satisfy the weak-force,
+small-gap diagnostic.
+
+\begin{center}
+\begin{tabular}{r|r|r|r|c}
+$\rho$ & LPCC objective & LPCC residual & Branch outcome & Accepted\\\hline
+0.01 & $-0.03394829$ & $9.91\,10^{-12}$ & baseline retained & no\\
+0.05 & $-0.17018386$ & $4.96\,10^{-11}$ & infeasible, $0.0389$ residual & no\\
+0.20 & $-0.68535056$ & $1.98\,10^{-10}$ & infeasible, $0.0982$ residual & no
+\end{tabular}
+\end{center}
+All three MILPs reported integer optimality within the specified gap tolerance.
+All branch solves reached their iteration limits; no strict feasible improvement
+was accepted. No nominal impulse above $10^{-6}$ N s was deactivated. The
+accepted cost and separation counts therefore remain unchanged.
+
+\section{Interpretation}
+The formulation permits a pusher to separate while applying zero force.
+Both seeds already exhibit such intervals under the matched ReLU law, but these
+seven validated LPCC searches did not improve or increase separation. Six MILPs
+reached integer optimality and one returned a feasible time-limited incumbent.
+No mode update passed both nonlinear feasibility and strict cost improvement.
+In particular,
+these results do not establish that adding the LPCC fixes the original smoothed
+Hunt--Crossley method's weak-force touching behavior. Nonlinear branch
+convergence is a limitation of this experiment. Also, $\gamma=0$, $h=0$ is
+allowed by complementarity: the formulation permits separation but does not
+require a positive clearance. A consistent preference for clearance would need
+an explicit objective or tie-breaking policy beyond complementarity alone.
+
+\section{Code and reproduction}
+The public functions are \texttt{trajopt.compliant\_contact\_transcription},
+\texttt{trajopt.solve\_lpcc}, and \texttt{trajopt.solve\_branch}.
+The example method is \texttt{MosekCompliantLMS}. The headless command is
+\begin{verbatim}
+JAX_ENABLE_X64=1 JAX_PLATFORMS=cpu python \
+  -m mujodico.examples.lpcc_push_box \
+  --seeds 0 --iterations 1000 --radii 0.01 0.05 0.2 --rounds 2
+\end{verbatim}
+Use \texttt{--resume-baseline} to reuse and independently recheck a saved
+matched baseline. For the saved main cases, add
+\begin{verbatim}
+  --seeds 0 1 --resume-baseline \
+  --output mujodico/examples/result/lpcc_push_box/validated
+\end{verbatim}
+to the command, replacing its single-seed argument. Validated artifacts are in
+\path{mujodico/examples/result/lpcc_push_box/validated/}: per-seed JSON,
+NPZ trajectories, contact PNGs and solver logs. Seed 0 reuses the saved baseline
+from the initial 1000-iteration product homotopy and branch polish. Rebuilding a
+nonlinear warm start can lead to a different local branch.
+
+Validation: eight tests pass, covering explicit enumeration of coupled LPCC
+branches, affine residual offsets at infeasible nominal points, inactive
+ordinary inequalities, small infeasible trust regions, nonuniform radii,
+nonlinear branch constraints, impulse units and the rotating contact-Jacobian
+term. Environment: Python 3.12.0, JAX 0.12.1 (CPU, 64 bit), MuJoCo 4.0.1,
+MOSEK 11.2.9.
+\end{document}

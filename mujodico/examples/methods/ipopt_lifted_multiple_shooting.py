@@ -7,7 +7,7 @@ from mujodico.examples.tasks import Task
 
 class IpoptLiftedMultipleShooting:
 
-  def __init__(self, task: Task):
+  def __init__(self, task: Task, *, gauss_newton: bool = True):
     self.transcription = methods.LiftedMultipleShootingTranscription(task)
 
     trans = self.transcription
@@ -17,6 +17,9 @@ class IpoptLiftedMultipleShooting:
       xs, ws = self.solver._nlp._unpack(stats['x'])
       self._history.append({
           'iter': stats['iter'],
+          'objective': stats['objective'],
+          'inf_pr': stats['inf_pr'],
+          'inf_du': stats['inf_du'],
           'xs': xs,
           'us': ws[:, :task.nu],
           'cfs': ws[:, task.nu:],
@@ -41,6 +44,7 @@ class IpoptLiftedMultipleShooting:
         ),
         x_bounds=trans.x_bounds,
         u_bounds=trans.w_bounds,
+        gauss_newton=gauss_newton,
         params_trace=self.transcription.params,
         update_params=update_params,
     )
@@ -95,4 +99,5 @@ class IpoptLiftedMultipleShooting:
         'history': self._history,
         'solve_time': info['solve_time'],
         'status': info['status_msg'].decode(),
+        'status_code': int(info['status']),
     }

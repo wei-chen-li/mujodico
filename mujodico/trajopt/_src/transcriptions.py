@@ -226,6 +226,66 @@ def lifted_shooting_transcription(
   return dynamics, stage_equality, stage_inequality, w_bounds
 
 
+def compliant_contact_transcription(
+    mjmodel: mujoco.MjModel,
+    u_bounds: Bounds | None = None,
+    *,
+    planar_normal: ArrayLike | None = None,
+    reference_state: ArrayLike | None = None,
+):
+  """Undamped, unsmoothed, frictionless LMS as an MPCC.
+
+  This explicitly replaces the XML contact law by gamma = dt*k*ReLU(-h),
+  h = phi(q) + dt*Jn(q)*vnext. Inputs are [u, gamma], with gamma in N*s
+  (unlike lifted_shooting_transcription's forces). Stiffness is the same
+  efc_k*100 used by SAP. Returns dynamics, beta, complementarity, w_bounds.
+  beta = h + gamma/(dt*k) is the positively rescaled second factor; retaining
+  this scaling makes feasibility tolerances interpretable in metres.
+
+  Fixed candidate contacts and locally differentiable geometry are required.
+  Joint limits must be enforced with state bounds, as in the lifted dynamics;
+  other non-contact constraints and frictional contacts are unsupported.
+  """
+  model = support._with_contact_config(
+      _put_optimization_model(mjmodel, impl='jax'),
+      approximation='kelvin-voigt', smoothing=0.0,
+  )
+  data = _make_transcription_data(model, planar_normal, reference_state)
+  addresses, contacts = _extract_contact_indices(model, data)
+  if not contacts or any(c.type != _Contact.Type.FRICTIONLESS for c in contacts):
+    raise ValueError('Compliant MPCC requires frictionless candidate contacts.')
+  stiffness = np.asarray(data._impl.efc_k[addresses])
+  if not np.isfinite(stiffness).all() or np.any(stiffness <= 0):
+    raise ValueError('Compliant MPCC requires positive finite normal stiffness.')
+  allowed = np.isin(np.asarray(data._impl.efc_type), [
+      mjx.ConstraintType.CONTACT_FRICTIONLESS, mjx.ConstraintType.LIMIT_JOINT,
+  ])
+  if not allowed.all():
+    raise ValueError('Non-contact constraints other than joint limits unsupported.')
+  nu, dt = model.nu, model.opt.timestep
+  ncf = addresses.size
+
+  def dynamics(x, w):
+    force = jp.zeros(data._impl.nefc).at[addresses].set(w[nu:] / dt)
+    return _step_given_efc_force(model, data, x, w[:nu], force)
+
+  def beta(x, w, xnext):
+    d = data.replace(qpos=x[:model.nq], qvel=x[model.nq:model.nq+model.nv],
+                     act=x[model.nq+model.nv:])
+    d = mjx.fwd_position(model, d)
+    h = (d._impl.efc_pos[addresses]
+         + dt * (d._impl.efc_J[addresses] @ xnext[model.nq:model.nq+model.nv]))
+    K = dt * 100 * d._impl.efc_k[addresses]
+    return h + w[nu:] / K
+
+  pairs = LocalComplementarityConstraint()
+  pairs.add_ctrl_ineq_complementarity(
+      ctrl_index=np.arange(nu, nu+ncf), ineq_index=np.arange(ncf))
+  ulb, uub = _check_u_bounds(u_bounds, nu)
+  bounds = (np.r_[ulb, np.zeros(ncf)], np.r_[uub, np.full(ncf, np.inf)])
+  return dynamics, beta, pairs, bounds
+
+
 def contact_implicit_transcription(
     mjmodel: mujoco.MjModel,
     u_bounds: Bounds | None = None,

@@ -1,0 +1,207 @@
+\documentclass[11pt]{article}
+\usepackage[letterpaper,margin=0.86in]{geometry}
+\usepackage[T1]{fontenc}
+\usepackage[utf8]{inputenc}
+\usepackage{lmodern,microtype}
+\usepackage{amsmath,amssymb,amsthm,mathtools}
+\usepackage{enumitem}
+\usepackage[colorlinks=true,linkcolor=black,citecolor=black,urlcolor=blue]{hyperref}
+\setlength{\parindent}{0pt}
+\setlength{\parskip}{5pt}
+\setlist{nosep,leftmargin=*}
+\allowdisplaybreaks[1]
+\newcommand{\dt}{\Delta t}
+\newcommand{\RR}{\mathbb R}
+\newcommand{\Jcal}{\mathcal J}
+\newcommand{\Ccal}{\mathcal C}
+\newcommand{\Fcal}{\mathcal F}
+\newcommand{\relu}{\operatorname{ReLU}}
+\newcommand{\dd}{\mathrm d}
+\newcommand{\jj}{\mathrm j}
+\newtheorem{proposition}{Proposition}
+\title{From Lifted Multiple Shooting to an Equivalent MPCC\\and the Full Linear Program with Complementarity Constraints}
+\author{}
+\date{}
+\begin{document}
+\maketitle
+\vspace{-2em}
+
+\section{Lifted multiple shooting with ReLU contact}
+Consider a horizon $t=0,\ldots,T-1$, with states $x_t=(q_t,v_t)$, controls $u_t$, and contact impulses $\gamma_t$. The lifted multiple-shooting (LMS) transcription of \cite{LiChou2026} is
+\begin{equation}\label{eq:lms}
+\boxed{\begin{aligned}
+\min_{x_{0:T},\,u_{0:T-1},\,\gamma_{0:T-1}}\quad
+ &\Jcal(x,u):=\sum_{t=0}^{T-1}\ell_t(x_t,u_t)+\ell_T(x_T)\\[-1pt]
+\mathrm{s.t.}\quad
+ &x_0=\hat x_0,\\
+ &x_{t+1}=F_t(x_t,u_t,\gamma_t),\\
+ &\gamma_t=f_{\mathrm{contact}}(x_t,u_t),\\
+ &\gamma_t\in\Fcal_\mu,\qquad t=0,\ldots,T-1.
+\end{aligned}}
+\end{equation}
+Here $F_t=f_{\mathrm{integrate}}$ advances the state using an explicitly supplied impulse, whereas $f_{\mathrm{contact}}$ denotes the impulse returned by a separate (generally implicit) contact-resolution solve. As in the manuscript, the discrete dynamics may be expressed as
+\begin{equation}\label{eq:momentum}
+q_{t+1}=q_t\oplus\dt\,v_{t+1},\qquad
+M_{e,t}(v_{t+1}-v_t^*)=J(q_t)^\top\gamma_t.
+\end{equation}
+
+For the derivation we \emph{remove Hunt--Crossley damping and ReLU smoothing} and consider normal, frictionless contact impulses, with a fixed set of candidate contacts and locally differentiable collision geometry. For each candidate contact $c\in\Ccal_t$, define
+\begin{equation}\label{eq:predgap}
+h_{t,c}(x_t,x_{t+1})
+:=\phi_c(q_t)+\dt\,J_{n,c}(q_t)v_{t+1},
+\qquad K_c:=\dt\,k_c>0.
+\end{equation}
+The constitutive law is
+\begin{equation}\label{eq:law}
+\boxed{\gamma_{n,t,c}=K_c\,\relu\!\left(-h_{t,c}(x_t,x_{t+1})\right)
+       =K_c\max\{0,-h_{t,c}(x_t,x_{t+1})\}.}
+\end{equation}
+In (LMS), $f_{\mathrm{contact}}(x_t,u_t)$ is obtained by solving \eqref{eq:momentum} together with \eqref{eq:law} for $v_{t+1}$ and $\gamma_t$. The original manuscript also permits tangential friction; it is omitted here to isolate the exact one-pair normal-contact construction. A specified smooth tangential law can be carried along as an additional equality.
+
+\section{Equivalent MPCC formulation}
+The elementary identity
+\[
+y=\max\{0,-a\}\quad\Longleftrightarrow\quad 0\le y\ \perp\ y+a\ge0
+\]
+gives the following direct reformulation.
+\begin{proposition}\label{prop:equiv}
+For $K_c>0$, the ReLU law \eqref{eq:law} is equivalent to the \emph{single} complementarity pair
+\begin{equation}\label{eq:pair}
+\boxed{0\le\gamma_{n,t,c}\ \perp\ 
+\gamma_{n,t,c}+K_c\,h_{t,c}(x_t,x_{t+1})\ge0.}
+\end{equation}
+\end{proposition}
+\begin{proof}
+If $h_{t,c}\ge0$, nonnegativity and complementarity imply $\gamma_{n,t,c}=0$.
+If $h_{t,c}<0$, the second factor being nonnegative requires
+$\gamma_{n,t,c}\ge-K_ch_{t,c}>0$, and complementarity consequently gives
+$\gamma_{n,t,c}=-K_ch_{t,c}$. The converse follows by direct substitution.
+\end{proof}
+
+Consequently, for $z:=(x_{0:T},u_{0:T-1},\gamma_{0:T-1})$, the same trajectory optimization problem can be written as
+\begin{equation}\label{eq:mpcc}
+\boxed{\begin{aligned}
+\min_z\quad&\Jcal(z)\\
+\mathrm{s.t.}\quad&x_0=\hat x_0,\\
+&x_{t+1}=F_t(x_t,u_t,\gamma_t),\\
+&0\le\gamma_{n,t,c}\ \perp\
+  \gamma_{n,t,c}+K_ch_{t,c}(x_t,x_{t+1})\ge0,\\
+&\hspace{12em}\forall\,t,c.
+\end{aligned}}
+\end{equation}
+With the same dynamics and a uniquely determined contact-resolution output, (LMS) and (MPCC) have identical feasible trajectories and objective values. In particular, with $M_{e,t}\succ0$, fixed locally differentiable contact geometry, and the undamped normal compliant law, the contact-resolution residual is monotone in $v_{t+1}$ and yields a unique next velocity. This equivalence concerns the \emph{optimization problems}, not the behavior of algorithms solving their different transcriptions. The pair \eqref{eq:pair} describes \emph{compliant} contact (negative predicted gap is allowed), rather than rigid Signorini complementarity.
+
+\section{The full LPCC / LPEC at an arbitrary iterate}
+Following the \emph{full LPEC} of Nurkanovi\'{c} and Leyffer \cite[Eq.~(15)]{NurkanovicLeyffer2026}, choose an arbitrary linearization point
+$\bar z=(\bar x,\bar u,\bar\gamma)$ and trust-region radius $\rho>0$.
+The point $\bar z$ need \emph{not} satisfy the MPCC. The decision variables of the subproblem are directions $d=(\delta x,\delta u,\delta\gamma)$, subject to $\|d\|_\infty\le\rho$.
+
+\paragraph{Linearized objective and dynamics.}
+Let
+$A_t=D_xF_t(\bar x_t,\bar u_t,\bar\gamma_t)$,
+$B_t=D_uF_t(\bar x_t,\bar u_t,\bar\gamma_t)$, and
+$G_t=D_\gamma F_t(\bar x_t,\bar u_t,\bar\gamma_t)$.
+The linearized dynamics and initial condition are
+\begin{equation}\label{eq:lindyn}
+\begin{aligned}
+\bar x_0+\delta x_0&=\hat x_0,\\
+\bar x_{t+1}+\delta x_{t+1}
+&=F_t(\bar x_t,\bar u_t,\bar\gamma_t)
+ +A_t\delta x_t+B_t\delta u_t+G_t\delta\gamma_t.
+\end{aligned}
+\end{equation}
+The objective direction is
+\begin{equation}\label{eq:linobj}
+\nabla\Jcal(\bar z)^\top d
+=\sum_{t=0}^{T-1}
+\left(\nabla_x\ell_t^\top\delta x_t
++\nabla_u\ell_t^\top\delta u_t\right)
++\nabla_x\ell_T^\top\delta x_T,
+\end{equation}
+where cost gradients are evaluated at the nominal trajectory.
+
+\paragraph{Linearized predicted gap.}
+For $h_{t,c}$ in \eqref{eq:predgap}, set
+$\bar h_{t,c}:=h_{t,c}(\bar x_t,\bar x_{t+1})$. Its directional derivative is
+\begin{equation}\label{eq:lingap}
+\boxed{\begin{aligned}
+\delta h_{t,c} := Dh_{t,c}(\bar z)d
+={}&D\phi_c(\bar q_t)\,\delta q_t
+ +\dt\,J_{n,c}(\bar q_t)\,\delta v_{t+1}\\
+&+\dt\,\bigl(DJ_{n,c}(\bar q_t)[\delta q_t]\bigr)\bar v_{t+1}.
+\end{aligned}}
+\end{equation}
+When the state lies on a configuration manifold, $\delta q_t$ and all Jacobians in \eqref{eq:lindyn}--\eqref{eq:lingap} are taken in the local tangent coordinates.
+
+\paragraph{Retain the contact disjunction, rather than linearizing its product.}
+Define two \emph{affine} functions of the direction:
+\begin{equation}\label{eq:affinepair}
+\begin{aligned}
+\alpha_{t,c}(d)&:=\bar\gamma_{n,t,c}+\delta\gamma_{n,t,c},\\
+\beta_{t,c}(d)&:=\bar\gamma_{n,t,c}+\delta\gamma_{n,t,c}
+          +K_c\bigl(\bar h_{t,c}+\delta h_{t,c}\bigr).
+\end{aligned}
+\end{equation}
+The original complementarity pair becomes
+$0\le\alpha_{t,c}(d)\perp\beta_{t,c}(d)\ge0$.
+Notice that $\alpha$ and $\beta$ are each affine, while their \emph{product is not linearized}.
+
+\paragraph{Full LPCC (explicit stagewise form).}
+If there are additional smooth equality constraints $E_{\mathrm{other}}(z)=0$ or inequalities $C(z)\ge0$, linearize \emph{all} of them as well. The desired full subproblem is
+\begin{equation}\label{eq:lpcc}
+\boxed{\begin{aligned}
+\min_{d}\quad & \nabla\Jcal(\bar z)^\top d \\[-2pt]
+\mathrm{s.t.}\quad
+&\bar x_0+\delta x_0=\hat x_0,\\
+&\bar x_{t+1}+\delta x_{t+1}
+  =F_t(\bar x_t,\bar u_t,\bar\gamma_t)
+   +A_t\delta x_t+B_t\delta u_t+G_t\delta\gamma_t,\\
+&E_{\mathrm{other}}(\bar z)+DE_{\mathrm{other}}(\bar z)d=0,\\
+&C(\bar z)+DC(\bar z)d\ge0,\\
+&0\le\underbrace{\bar\gamma_{n,t,c}+\delta\gamma_{n,t,c}}_{\alpha_{t,c}(d)}
+\ \perp\
+\underbrace{\bar\gamma_{n,t,c}+\delta\gamma_{n,t,c}
++K_c(\bar h_{t,c}+\delta h_{t,c})}_{\beta_{t,c}(d)}\ge0,\\
+&-\rho\mathbf 1\le d\le\rho\mathbf 1,
+\qquad \forall\,t,c.
+\end{aligned}}
+\end{equation}
+The index qualifier $\forall\,t,c$ applies to the stage dynamics (over $t$) and the complementary pairs (over $(t,c)$); the remaining constraints are imposed at their applicable stages. The term \emph{LPCC} (linear program with complementarity constraints) is synonymous here with the paper's \emph{LPEC} (linear program with equilibrium constraints).
+
+\paragraph{Equivalent compact form.}
+Let $E(z)=0$ collect the dynamics, initial condition, and remaining smooth equalities. Then \eqref{eq:lpcc} is succinctly
+\begin{equation}\label{eq:compact}
+\boxed{\begin{aligned}
+\min_d\quad&\nabla\Jcal(\bar z)^\top d\\
+\mathrm{s.t.}\quad&E(\bar z)+DE(\bar z)d=0,\\
+&C(\bar z)+DC(\bar z)d\ge0,\\
+&0\le\alpha_{t,c}(d)\perp\beta_{t,c}(d)\ge0\quad\forall(t,c),\\
+&\|d\|_\infty\le\rho.
+\end{aligned}}
+\end{equation}
+This is the \emph{full}, not reduced, LPEC: it retains every contact complementarity pair and linearizes every ordinary inequality, including currently inactive ones. If $\bar z$ is infeasible, the LPCC itself might be infeasible for a small $\rho$; $d=0$ is not necessarily feasible.
+
+\section{Mode selection and use of the full LPCC}
+The pair in \eqref{eq:affinepair} selects one of the two branches:
+\begin{equation}\label{eq:branches}
+\begin{array}{lll}
+\text{inactive:}&\gamma_{n,t,c}=0,&h_{t,c}(z)\ge0,\\[2pt]
+\text{active:}&\gamma_{n,t,c}+K_ch_{t,c}(z)=0,&\gamma_{n,t,c}\ge0.
+\end{array}
+\end{equation}
+The corresponding branch NLP (BNLP) uses the \emph{original nonlinear} objective and dynamics, replacing each complementarity pair by the selected smooth equality and inequality in \eqref{eq:branches}. The LPCC direction is used to \emph{propose a mode assignment}, not directly as the new nonlinear iterate. An MPCC-feasible BNLP solution with strictly lower objective can then be accepted, as in \cite[Algorithm~1]{NurkanovicLeyffer2026}.
+
+One may solve \eqref{eq:lpcc} as a MILP by introducing $y_{t,c}\in\{0,1\}$ and valid trust-region-dependent bounds $M^\alpha_{t,c},M^\beta_{t,c}$:
+\begin{equation}\label{eq:milp}
+0\le\alpha_{t,c}(d)\le M^\alpha_{t,c}y_{t,c},\qquad
+0\le\beta_{t,c}(d)\le M^\beta_{t,c}(1-y_{t,c}).
+\end{equation}
+At a feasible point, a globally solved LPCC with optimal objective zero rules out descent in its full complementarity-preserving linearized model (algebraic B-stationarity); connection to geometric B-stationarity requires an additional constraint qualification such as MPEC-ACQ. At a \emph{strictly} active contact, the full LPCC can propose deactivation only if the trust region reaches the branch boundary; such a finite-radius switch need not itself be a local feasible descent direction of the nonlinear MPCC. The subsequent BNLP checks its merit.
+
+\begin{thebibliography}{9}
+\bibitem{LiChou2026}
+W.-C. Li and G. Chou, ``Lifted Multiple Shooting for Parallel-in-Time Contact-Rich Trajectory Optimization,'' manuscript, 2026, especially Eqs.~(2), (13), and (20).
+\bibitem{NurkanovicLeyffer2026}
+A. Nurkanovi\'{c} and S. Leyffer, ``A globally convergent method for computing B-stationary points of mathematical programs with equilibrium constraints,'' \emph{Computational Optimization and Applications}, 2026, \href{https://doi.org/10.1007/s10589-026-00832-x}{doi:10.1007/s10589-026-00832-x}, especially Eqs.~(12), (15), (18) and Algorithm~1.
+\end{thebibliography}
+\end{document}
