@@ -570,6 +570,9 @@ def put_model(
     impl: Optional[Union[str, types.Impl]] = None,
     keepalive_refs: Optional[Dict[int, Any]] = None,
     batch_sizes: Optional[Dict[str, int]] = None,
+    *,
+    contact_approximation: support.ContactApproxType | str | None = None,
+    contact_smoothing: float | None = None,
 ) -> types.Model:
   """Puts mujoco.MjModel onto a device, resulting in mjx.Model.
 
@@ -590,9 +593,22 @@ def put_model(
     RuntimeError: if impl is WARP and warp-lang is not installed
   """
 
+  explicit_device = device is not None
+  experiment_contact = contact_approximation is not None or contact_smoothing is not None
   impl, device = _resolve_impl_and_device(impl, device)
   if impl == types.Impl.JAX:
-    return _put_model_jax(m, device)
+    # The experiment uses the same transcription for CPU rollouts and GPU
+    # linearization. With no explicit device, keep its constants uncommitted.
+    model = _put_model_jax(m, None if experiment_contact and not explicit_device else device)
+    if isinstance(contact_approximation, str):
+      contact_approximation = support.ContactApproxType(contact_approximation)
+    if experiment_contact:
+      model = model.tree_replace({
+          'opt._impl.sap_warmstart_qacc': False,
+          'opt._impl.contact_approx': contact_approximation,
+          'opt._impl.contact_smoothing': contact_smoothing,
+      })
+    return model
   elif impl == types.Impl.WARP:
     _check_warp_installed()
     if graph_mode is None:
@@ -930,6 +946,7 @@ def make_data(
     NotImplementedError: if the impl is not implemented yet
   """
 
+  explicit_device = device is not None
   impl, device = _resolve_impl_and_device(impl, device)
 
   if isinstance(m, types.Model) and m.impl != impl:
@@ -938,6 +955,10 @@ def make_data(
     )
 
   if impl == types.Impl.JAX:
+    if isinstance(m, types.Model) and isinstance(m.opt._impl, types.OptionJAX):
+      opt = m.opt._impl
+      if not explicit_device and (opt.contact_approx is not None or opt.contact_smoothing is not None):
+        return _make_data_jax(m, None)
     return _make_data_jax(m, device)
   elif impl == types.Impl.CPP:
     return _make_data_cpp(m, device, keepalive_refs=keepalive_refs)

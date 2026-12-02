@@ -14,7 +14,7 @@ from mujodico.examples.methods.ippas_multiple_shooting import IppasMultipleShoot
 from mujodico.examples.methods.knitro_lifted_multiple_shooting import KnitroLiftedMultipleShooting
 from mujodico.examples.methods.transcriptions import SingleShootingTranscription
 from mujodico.examples.methods.transcriptions import MultipleShootingTranscription
-from mujodico.examples.methods.transcriptions import LiftedMultipleShootingTranscription
+from mujodico.examples.methods.transcription_lifted_multiple_shooting import LiftedMultipleShootingTranscription
 from mujodico.examples.methods.transcriptions import ContactImplicitTranscription
 
 

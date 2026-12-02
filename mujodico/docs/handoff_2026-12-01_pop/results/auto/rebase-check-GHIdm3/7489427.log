@@ -1,0 +1,32 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-02-2026 15:48:35
+Job ID:    7489427
+User ID:   wli777
+Account:   me
+Job name:  mujodico_rebase
+Partition: ice-cpu
+QOS:       coe-ice
+---------------------------------------
+object path: straight 0.1 s
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+ROW {"label": "rebase-smoke", "task": "GripperCubeLift", "seed": 40, "grasp": [8, 12, 2, 4], "jitter": 0, "round": 0, "viol_groups": {}, "robot_on": [[0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]], "env_on": [[1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]], "nlp": "Solve_Succeeded", "nlp_iters": 255, "nlp_s": 29.5, "nlp_viol": 0.0, "nlp_ok": true, "plan_goal_err": 2.8261122974294347e-06, "base_rot_max": 0.7209799529738422, "f_robot": [1.223, 0.631, 0.537, 1.259, 0.598, 0.597, 1.31, 0.603, 0.648, 1.377, 0.733, 0.622], "cand_rank": 0, "final": 0.4551119608519933, "ok": false, "ik_err_max": 0.0028619769213449903, "fpos": 1, "key": 10.455111960851994}
+ROW {"label": "rebase-smoke", "task": "GripperCubeLift", "seed": 40, "grasp": [8, 12, 2, 4], "jitter": 1, "round": 0, "viol_groups": {}, "robot_on": [[0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]], "env_on": [[1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0]], "nlp": "Solve_Succeeded", "nlp_iters": 64, "nlp_s": 9.6, "nlp_viol": 0.0, "nlp_ok": true, "plan_goal_err": 3.791766814454778e-06, "base_rot_max": 0.7208647916586123, "f_robot": [1.25, 0.601, 0.596, 1.263, 0.589, 0.617, 1.316, 0.584, 0.674, 1.384, 0.701, 0.657], "cand_rank": 0, "final": 0.9626461446042808, "ok": false, "ik_err_max": 0.002863530585041813, "fpos": 0, "key": 10.96264614460428}
+SUMMARY {"label": "rebase-smoke", "task": "GripperCubeLift", "seed": 40, "summary": true, "shard_summary": null, "lp_s": 100.0, "wall": 208.8, "n_tried": 1, "n_static_rejected": 14, "n_nlp_ok": 2, "final": 0.4551119608519933, "ok": false, "robust": false, "solver": "ipopt", "abstract_s": 39.1}
+---------------------------------------
+Begin Slurm Epilog: Dec-02-2026 15:52:32
+Job ID:        7489427
+User ID:       wli777
+Account:       me
+Job name:      mujodico_rebase
+Resources:     cpu=4,mem=12G,node=1
+Rsrc Used:     cput=00:15:52,vmem=0,walltime=00:03:58,mem=3194600K,energy_used=0
+Partition:     ice-cpu
+QOS:           coe-ice
+Nodes:         atl1-1-01-005-1-1
+---------------------------------------

@@ -1,0 +1,45 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-02-2026 15:53:40
+Job ID:    7489532
+User ID:   wli777
+Account:   me
+Job name:  mujodico_polish
+Partition: ice-gpu
+QOS:       coe-ice
+---------------------------------------
+fast.sh quick seeds=40 label=rebase-check wrapper=/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-30_speed/scripts/fpjmr.sh range=40:41 EXPORT_PATCHED=0 LPEC_MAXR=0 ITER_CAP=2
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeLiftM03'}
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+BLUR_SCHED: 1:320:100 early model margin 0.010000002000000001
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 55.3633, 55.3633] acq [0.278, 0.278, 1.119, 0.098, 0.098, 0.024, 5.536, 5.536]
+Traceback (most recent call last):
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-25_mech/scripts/plfv_dump.py", line 156, in <module>
+    runpy.run_path(os.path.abspath(LF), run_name='__main__')
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rp.py", line 1344, in <module>
+    best = run_round(U_from, False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rp.py", line 586, in run_round
+    X, C = sim(U, sig)
+           ^^^^^^^^^^^
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rp.py", line 546, in sim
+    return S._roll(x0B, toB(us), toB(jp.asarray(S.base * sig)))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Received incompatible devices for jitted computation. Got argument x0 of LFDDP.__init__.<locals>.rollout with shape float64[42] and with device ids [0] on platform CPU and closed over constant sharding with device ids [0] on platform GPU
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+---------------------------------------
+Begin Slurm Epilog: Dec-02-2026 15:55:15
+Job ID:        7489532
+User ID:       wli777
+Account:       me
+Job name:      mujodico_polish
+Resources:     cpu=4,gres/gpu:l40s=1,mem=20G,node=1
+Rsrc Used:     cput=00:06:24,vmem=0,walltime=00:01:36,mem=1728572K,energy_used=0
+Partition:     ice-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-004-27-0
+---------------------------------------

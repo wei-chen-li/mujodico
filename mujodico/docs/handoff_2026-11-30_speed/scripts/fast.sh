@@ -1,4 +1,5 @@
 #!/bin/bash
+repo=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel) || exit 1
 # Debug lane (2026-11-30 speed handoff).  Wraps an existing recipe wrapper so recipes stay defined in one place.
 #
 # usage: fast.sh <mode> <seed list> <label> <wrapper> [wrapper's own args after <range> <label>] [VAR=val ...]
@@ -19,8 +20,8 @@
 #   EXPORT_PATCHED=1 (export cache on for patched runs, salted key -- export_salt.py), one process for all seeds.
 # Set KEEP_LPEC=1 to keep LPEC in short mode; DRYRUN=1 prints the command.
 mode=$1; seeds=$2; lab=$3; wr=$4; shift 4
-D=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs
-W=$(ls $D/handoff_2026-11-29_pace/scripts/$wr $D/handoff_2026-11-29_local/scripts/$wr $D/handoff_2026-11-29_tools/scripts/$wr 2>/dev/null | head -1)
+D=$repo/mujodico/docs
+W=$(ls $D/handoff_2026-11-30_speed/scripts/$wr $D/handoff_2026-11-29_pace/scripts/$wr $D/handoff_2026-11-29_local/scripts/$wr $D/handoff_2026-11-29_tools/scripts/$wr 2>/dev/null | head -1)
 [ -z "$W" ] && [ -e "$wr" ] && W=$wr
 [ -z "$W" ] && { echo "fast.sh: wrapper $wr not found"; exit 2; }
 s0=${seeds%%,*}; sN=${seeds##*,}

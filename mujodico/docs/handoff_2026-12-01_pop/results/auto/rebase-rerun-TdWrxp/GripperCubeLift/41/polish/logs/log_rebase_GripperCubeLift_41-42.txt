@@ -1,0 +1,68 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeLiftM03'}
+TGATE: friction gated beyond 0.5 mm
+TRUE_STEP: SAP-velocity true step
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13.initialize()
+Traceback (most recent call last):
+  File "/storage/ice1/7/4/wli777/mujodico/.venv/lib/python3.12/site-packages/jax_plugins/xla_cuda13/__init__.py", line 200, in _version_check
+    version = get_version()
+              ^^^^^^^^^^^^^
+SystemError: nanobind::detail::nb_func_error_except(): exception could not be translated!
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/storage/ice1/7/4/wli777/mujodico/.venv/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/storage/ice1/7/4/wli777/mujodico/.venv/lib/python3.12/site-packages/jax_plugins/xla_cuda13/__init__.py", line 369, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/storage/ice1/7/4/wli777/mujodico/.venv/lib/python3.12/site-packages/jax_plugins/xla_cuda13/__init__.py", line 257, in _check_cuda_versions
+    _version_check("cuPTI", cuda_versions.cupti_get_version,
+  File "/storage/ice1/7/4/wli777/mujodico/.venv/lib/python3.12/site-packages/jax_plugins/xla_cuda13/__init__.py", line 204, in _version_check
+    raise RuntimeError(err_msg) from e
+RuntimeError: Unable to load cuPTI. Is it installed?
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+BLUR_SCHED: 1:320:100 early model margin 0.010000002000000001
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 55.3633, 55.3633] acq [0.278, 0.278, 1.119, 0.098, 0.098, 0.024, 5.536, 5.536]
+TRACE (14, 0.010000000000000002, 0, 422.36856, 0.83758, 0.00553, 0.1, 0.0003)
+TRACE (16, 0.010000000000000002, 0, 67.75016, 0.87872, 0.00553, 0.1, 9.0)
+TRACE (18, 0.010000000000000002, 0, 66.61672, 0.74494, 0.00553, 0.25, 810.0)
+TRACE (20, 0.010000000000000002, 0, 65.83905, 0.74131, 0.00553, 0.25, 2430.0)
+TRACE (22, 0.010000000000000002, 0, 65.34708, 1.94595, 0.00553, 0.25, 1822.5)
+TRACE (24, 0.010000000000000002, 0, 64.94503, 1.21652, 0.00553, 0.5, 455.625)
+TRACE (26, 0.010000000000000002, 0, 64.52962, 1.10855, 0.00553, 0.5, 455.625)
+TRACE (28, 0.010000000000000002, 0, 64.4627, 1.28744, 0.00553, 0.1, 4556.25)
+TRACE (30, 0.010000000000000002, 0, 64.44747, 0.72688, 0.00553, 0.25, 136687.5)
+TRACE (32, 0.010000000000000002, 0, 64.44021, 0.97162, 0.00553, 1.0, 102515.625)
+TRACE (34, 0.0010000000000000002, 0, 3021.15545, 2.20608, 0.00553, 0.03, 0.0003)
+TRACE (36, 0.0010000000000000002, 0, 303.13105, 1.27065, 0.00553, 0.03, 0.08999999999999998)
+TRACE (38, 0.0010000000000000002, 0, 140.1069, 1.33785, 0.00553, 1.0, 22.499999999999996)
+TRACE (40, 0.0010000000000000002, 0, 123.6695, 1.30667, 0.00553, 0.25, 202499.99999999994)
+TRACE (42, 0.0010000000000000002, 0, 108.60883, 1.92685, 0.00553, 0.03, 1000000.0)
+TRACE (44, 0.0010000000000000002, 0, 97.26603, 0.94031, 0.00553, 0.1, 1000000.0)
+TRACE (46, 0.0010000000000000002, 0, 93.8989, 0.94069, 0.00553, 0.1, 1000000.0)
+TRACE (48, 0.0010000000000000002, 0, 92.78205, 1.52579, 0.00553, 0.03, 1000000.0)
+TRACE (50, 0.0010000000000000002, 0, 89.25544, 1.71532, 0.00553, 0.03, 1000000.0)
+TRACE (52, 0.0010000000000000002, 0, 83.9237, 1.02155, 0.00553, 0.1, 1000000.0)
+TRACE (54, 0.0010000000000000002, 1, 391.70544, 0.85767, 0.00553, 0.03, 0.0003)
+TRACE (56, 0.0010000000000000002, 1, 356.85449, 1.53006, 0.00553, 0.1, 8999.999999999998)
+TRACE (58, 0.0010000000000000002, 1, 313.20115, 0.78194, 0.00553, 0.1, 22499.999999999996)
+TRACE (60, 0.0010000000000000002, 1, 310.85279, 0.98083, 0.00553, 0.03, 1000000.0)
+TRACE (62, 0.0010000000000000002, 1, 310.76921, 0.96597, 0.00553, 0.1, 1000000.0)
+TRACE (64, 0.0010000000000000002, 1, 310.73467, 1.10593, 0.00553, 0.03, 1000000.0)
+TRACE (66, 0.0010000000000000002, 1, 310.69708, 1.1188, 0.00553, 0.03, 1000000.0)
+TRACE (68, 0.0010000000000000002, 1, 310.57898, 0.79139, 0.00553, 0.1, 1000000.0)
+TRACE (70, 0.0010000000000000002, 1, 310.4063, 0.99431, 0.00553, 0.03, 1000000.0)
+TRACE (72, 0.0010000000000000002, 1, 310.38972, 0.98426, 0.00553, 0.03, 1000000.0)
+TRACE (74, 0.0010000000000000002, 2, 8216.45503, 1.60226, 0.00553, 0.03, 8999.999999999998)
+TRACE (76, 0.0010000000000000002, 2, 3002.67898, 1.05487, 0.00553, 1.0, 6749.999999999998)
+TRACE (78, 0.0010000000000000002, 2, 2941.29941, 1.02619, 0.00553, 0.25, 202499.99999999994)
+TRACE (80, 0.0010000000000000002, 2, 2806.3679, 0.92879, 0.00553, 0.25, 1000000.0)
+TRACE (82, 0.0010000000000000002, 2, 2744.6217, 0.8894, 0.00553, 0.25, 1000000.0)
+TRACE (84, 0.0010000000000000002, 2, 2696.34484, 0.77263, 0.00553, 0.5, 1000000.0)
+TRACE (86, 0.0010000000000000002, 2, 2694.35439, 1.67764, 0.00553, 0.1, 1000000.0)
+TRACE (88, 0.0010000000000000002, 2, 2692.02398, 1.10386, 0.00553, 0.03, 1000000.0)
+TRACE (90, 0.0010000000000000002, 2, 2685.92174, 0.80714, 0.00553, 0.03, 1000000.0)
+TRACE (92, 0.0010000000000000002, 2, 2678.33127, 0.80474, 0.00553, 0.25, 1000000.0)
+LPEC_MAXR: skip LPEC rounds (best 0.0055 > 0.0)
+{"select_key": null, "task": "GripperCubeLift", "label": "rebase", "seed": 41, "true_goal": 0.005531883834996252, "true_ok": true, "it": 92, "ip_its": 101, "its_ok": 5, "t_ok": 244.38302377192304, "reason": "exhausted", "handoff": "stall", "time": 281.7172708371654, "diag": {"sig": 0.0010000000000000002, "mu": 0.0001, "boosts": 2, "plan_goal_sigmin": 1.5288001798175996, "plan_goal_sig": 1.528800179817378, "term_cost": 61.15200719270399, "barrier": 1.089644944471176, "true_vs_plan_state_gap": 0.5727760001580542}, "timing": {"ip": 210.797, "lin": 21.841, "bwd": 0.754, "fwd": 25.349, "true": 20.059, "xfer": 0.045, "ro": 0.0, "n_bwd": 206, "n_ls": 126}, "events": [["from-us", 0.0538, 1.0, [0.0, 0.3495725415756556, 7.555617945353445, 9.705017821685225, 88.31698362165754]], ["handoff-stall", 40, 0.1, 0], ["converged-sharpen", 1, 0.010000000000000002], ["converged-boost", 2, 1], ["converged-boost", 3, 2], ["converged-sharpen", 4, 0.0010000000000000002], ["cycle-stall", 5, 20], ["cycle-stall", 6, 20], ["vcycle-cap", 7, 11, 1.0, 0.0213, 0.0213], ["converged-sharpen", 8, 0.010000000000000002], ["converged-boost", 9, 1], ["converged-boost", 10, 2], ["converged-sharpen", 11, 0.0010000000000000002], ["vcycle-mistrust", 12, 10, 0.1, 0.0213, 0.0055], ["stall-sharpen", 32, 0.0010000000000000002], ["stall-boost", 52, 1], ["stall-boost", 72, 2]], "cycles": 2, "fine_cycles": 2, "cyc_log": [{"cyc": 1, "it": 7, "sig": 1.0, "its": 11, "hand": "cap", "start": 0.021281732687351645, "after_ip": 0.021281732687351645, "jc": 0, "accs": [0.0, 0.244, 5.193, 71.454, 188.202]}, {"cyc": 2, "it": 12, "sig": 0.1, "its": 10, "hand": "mistrust", "start": 0.021281732687351645, "after_ip": 0.005531883834996252, "jc": 1, "accs": [0.0, 0.244, 5.193, 71.454, 188.202]}], "lpec": [], "r_round0": 0.005531883834996252, "robust": null}

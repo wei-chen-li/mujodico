@@ -1,0 +1,66 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeLiftM03'}
+TGATE: friction gated beyond 0.5 mm
+TRUE_STEP: SAP-velocity true step
+E1202 16:35:14.154048  966145 cuda_blas.cc:197] failed to create cublas handle: the function requires an architectural feature absent from the device
+E1202 16:35:14.177036  966145 cuda_blas.cc:197] failed to create cublas handle: the function requires an architectural feature absent from the device
+E1202 16:35:14.177149  966145 cuda_blas.cc:197] failed to create cublas handle: the function requires an architectural feature absent from the device
+E1202 16:35:14.195001  966145 cuda_blas.cc:197] failed to create cublas handle: the function requires an architectural feature absent from the device
+E1202 16:35:14.212141  966145 config_assigner.cc:612] Could not get config for HLO: %custom-call.6 = (f64[24,3,20]{2,1,0}, s8[4194304]{0}) custom-call(%bitcast.396.0, %loop_subtract_fusion), custom_call_target="__cublas$lt$matmul", metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=864}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"alpha_real":1,"beta":0,"dot_dimension_numbers":{"lhs_contracting_dimensions":["2"],"rhs_contracting_dimensions":["2"],"lhs_batch_dimensions":["0"],"rhs_batch_dimensions":["0"]},"alpha_imag":0,"precision_config":{"operand_precision":["DEFAULT","DEFAULT"],"algorithm":"ALG_UNSET"},"epilogue":"DEFAULT","lhs_stride":"9","rhs_stride":"60","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"0","scale_mode":0},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}. Status: INTERNAL: All backends failed to find supported configs:
+ - INTERNAL: BlasLt is unavailable
+=== Source Location Trace: === 
+external/xla+/xla/backends/autotuner/codegen_orchestrator.cc:56
+external/xla+/xla/backends/autotuner/autotuner.cc:186
+
+E1202 16:35:14.212709  966145 config_assigner.cc:612] Could not get config for HLO: %custom-call.4 = (f64[2,8,3]{2,1,0}, s8[4194304]{0}) custom-call(%loop_multiply_fusion.3, %bitcast.342.0), custom_call_target="__cublas$lt$matmul", metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=571}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"alpha_real":1,"beta":0,"dot_dimension_numbers":{"lhs_contracting_dimensions":["2"],"rhs_contracting_dimensions":["2"],"lhs_batch_dimensions":["0"],"rhs_batch_dimensions":["0"]},"alpha_imag":0,"precision_config":{"operand_precision":["DEFAULT","DEFAULT"],"algorithm":"ALG_UNSET"},"epilogue":"DEFAULT","lhs_stride":"24","rhs_stride":"9","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"0","scale_mode":0},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}. Status: INTERNAL: All backends failed to find supported configs:
+ - INTERNAL: BlasLt is unavailable
+=== Source Location Trace: === 
+external/xla+/xla/backends/autotuner/codegen_orchestrator.cc:56
+external/xla+/xla/backends/autotuner/autotuner.cc:186
+
+E1202 16:35:14.212726  966145 config_assigner.cc:612] Could not get config for HLO: %cublas-lt-matmul.2 = (f64[20,20]{0,1}, s8[4194304]{0}) custom-call(%input_concatenate_fusion.18, %bitcast.292.0, %bitcast.1041.0), custom_call_target="__cublas$lt$matmul", output_to_operand_aliasing={{0}: (2, {})}, metadata={op_name="jit(fwd_position)/fwd_position/dot_general" stack_frame_id=555}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"alpha_real":1,"beta":1,"dot_dimension_numbers":{"lhs_contracting_dimensions":["1"],"rhs_contracting_dimensions":["1"],"lhs_batch_dimensions":[],"rhs_batch_dimensions":[]},"alpha_imag":0,"precision_config":{"operand_precision":["DEFAULT","DEFAULT"],"algorithm":"ALG_UNSET"},"epilogue":"DEFAULT","lhs_stride":"120","rhs_stride":"120","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"0","scale_mode":0},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}. Status: INTERNAL: All backends failed to find supported configs:
+ - INTERNAL: BlasLt is unavailable
+=== Source Location Trace: === 
+external/xla+/xla/backends/autotuner/codegen_orchestrator.cc:56
+external/xla+/xla/backends/autotuner/autotuner.cc:186
+
+E1202 16:35:14.212770  966145 config_assigner.cc:612] Could not get config for HLO: %custom-call.5 = (f64[24,3,3]{2,1,0}, s8[4194304]{0}) custom-call(%input_concatenate_fusion.15, %d__impl_contact_frame_chart_rotation.1), custom_call_target="__cublas$lt$matmul", metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=64}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"alpha_real":1,"beta":0,"dot_dimension_numbers":{"lhs_contracting_dimensions":["2"],"rhs_contracting_dimensions":["2"],"lhs_batch_dimensions":["0"],"rhs_batch_dimensions":["0"]},"alpha_imag":0,"precision_config":{"operand_precision":["DEFAULT","DEFAULT"],"algorithm":"ALG_UNSET"},"epilogue":"DEFAULT","lhs_stride":"9","rhs_stride":"9","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"0","scale_mode":0},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}. Status: INTERNAL: All backends failed to find supported configs:
+ - INTERNAL: BlasLt is unavailable
+=== Source Location Trace: === 
+external/xla+/xla/backends/autotuner/codegen_orchestrator.cc:56
+external/xla+/xla/backends/autotuner/autotuner.cc:186
+
+Traceback (most recent call last):
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-25_mech/scripts/plfv_dump.py", line 156, in <module>
+    runpy.run_path(os.path.abspath(LF), run_name='__main__')
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rp.py", line 378, in <module>
+    lms = IppasLiftedMultipleShooting(task, smoothing_schedule=[PHip], max_iter=(max(10, max(warm_ip, ip_cap_first) + 10) if v_guard < 3 else max(total_budget, ip_cap_first + 10)), **LMS_KW)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/examples/methods/ippas_lifted_multiple_shooting.py", line 301, in __init__
+    self.transcription = methods.LiftedMultipleShootingTranscription(
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/examples/methods/transcription_lifted_multiple_shooting.py", line 24, in __init__
+    trajopt.lifted_shooting_transcription(
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-30_liftstack/scripts/truestep_patch.py", line 41, in _wrapped
+    out = _ORIG(mjmodel, contact_approximation, contact_smoothing, u_bounds=u_bounds, sap_warmstart=sap_warmstart,
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-23_bench/scripts/../../handoff_2026-11-24_pace/scripts/support_patch.py", line 71, in lifted_shooting_transcription
+    return cur(mjmodel, *a, **k)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/trajopt/_src/transcriptions.py", line 560, in lifted_shooting_transcription
+    return experiment_transcriptions.lifted_shooting_transcription(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/trajopt/_src/experiment_transcriptions.py", line 127, in lifted_shooting_transcription
+    cf_addresses, contacts = _extract_contact_indices(model)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/trajopt/_src/experiment_transcriptions.py", line 374, in _extract_contact_indices
+    data = jax.jit(mjx.fwd_position)(model, data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: INTERNAL: Failed to get configs for: 4 out of 77 instructions. See logs for all failures. Example failure: 
+All backends failed to find supported configs:
+ - INTERNAL: BlasLt is unavailable
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

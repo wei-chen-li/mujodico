@@ -1,0 +1,8 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeLiftM03'}
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+BLUR_SCHED: 1:320:100 early model margin 0.010000002000000001
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 55.3633, 55.3633] acq [0.278, 0.278, 1.119, 0.098, 0.098, 0.024, 5.536, 5.536]
+LPEC_MAXR: skip LPEC rounds (best 0.0520 > 0.0)
+ITER_CAP: skip LPEC rounds
+{"select_key": null, "task": "GripperCubeLift", "label": "rebase-check", "seed": 40, "true_goal": 0.05199485927401327, "true_ok": false, "it": 0, "ip_its": 5, "its_ok": null, "t_ok": null, "reason": "itercap", "handoff": "cap", "time": 456.72773511102423, "diag": {"sig": 0.1, "mu": 0.001, "boosts": 0, "plan_goal_sigmin": 0.052012046253854194, "plan_goal_sig": 0.0499631546757112, "term_cost": 2.0804818501541695, "barrier": 11.263335869782114, "true_vs_plan_state_gap": 0.0003117365196997346}, "timing": {"ip": 420.634, "lin": 0.0, "bwd": 0.0, "fwd": 0.0, "true": 18.739, "xfer": 0.0, "ro": 0.0, "n_bwd": 0, "n_ls": 0}, "events": [["from-us", 0.052, 1.0, [0.0, 5.29082428462737e-05, 0.03940565676589917, 0.26202975719066623, 110.9064127199066]], ["handoff-cap", 5, 0.1, 0], ["itercap", 5]], "cycles": 0, "fine_cycles": 0, "cyc_log": [], "lpec": [], "r_round0": 0.05199485927401327, "robust": null}

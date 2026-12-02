@@ -1,0 +1,23 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeLiftM03'}
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+BLUR_SCHED: 1:320:100 early model margin 0.010000002000000001
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 55.3633, 55.3633] acq [0.278, 0.278, 1.119, 0.098, 0.098, 0.024, 5.536, 5.536]
+Traceback (most recent call last):
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-25_mech/scripts/plfv_dump.py", line 156, in <module>
+    runpy.run_path(os.path.abspath(LF), run_name='__main__')
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rp.py", line 1344, in <module>
+    best = run_round(U_from, False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rp.py", line 586, in run_round
+    X, C = sim(U, sig)
+           ^^^^^^^^^^^
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rp.py", line 546, in sim
+    return S._roll(x0B, toB(us), toB(jp.asarray(S.base * sig)))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+ValueError: Received incompatible devices for jitted computation. Got argument x0 of LFDDP.__init__.<locals>.rollout with shape float64[42] and with device ids [0] on platform CPU and closed over constant sharding with device ids [0] on platform GPU
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

@@ -171,9 +171,13 @@ _EXTRA_TASKS = {c.__name__: c for c in (
 
 
 def make_task(name, seed):
-  if name in _EXTRA_TASKS:
-    return _EXTRA_TASKS[name](seed)
-  return parse_task_name(name)(seed)
+  factory = _EXTRA_TASKS.get(name)
+  task = (factory or parse_task_name(name))(seed)
+  if task.contact_smoothing is None:
+    from mujodico.mjx._src import support
+    object.__setattr__(task, 'contact_smoothing', support.contact_smoothing(task.model))
+    object.__setattr__(task, 'contact_approx', support.contact_approx(task.model))
+  return task
 
 
 def run(task_name, seeds, iterations, options, out=None):

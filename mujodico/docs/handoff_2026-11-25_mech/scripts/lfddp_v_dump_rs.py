@@ -50,7 +50,7 @@ def _dump(kind, **kw):
   _DREC.append(dict(kind=kind, seed=sd_, **{k_: np.asarray(v_) for k_, v_ in kw.items()}))
   import pickle
   with open(_DUMP.format(seed=sd_), 'wb') as fh_: pickle.dump(_DREC, fh_)
-H_ = '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs'
+H_ = os.path.abspath(os.path.join(os.path.dirname(__file__), '..', '..'))
 sys.path.insert(0, H_ + '/handoff_2026-11-22/scripts')
 sys.path.insert(0, H_ + '/handoff_2026-11-14/followup/scripts')
 if '--face-ff' in sys.argv:   # planning-only per-face far-field contact candidates (trajopt/_src/face_ff.py)

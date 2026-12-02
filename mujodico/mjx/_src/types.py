@@ -16,7 +16,7 @@
 
 import dataclasses
 import enum
-from typing import Any, Tuple, Union
+from typing import Any, Optional, Tuple, Union
 import warnings
 
 import jax
@@ -496,6 +496,9 @@ class OptionJAX(PyTreeNode):
   disableactuator: int
   sdf_initpoints: int
   has_fluid_params: bool
+  contact_approx: enum.Enum | None = None
+  contact_smoothing: Optional[jax.Array] = None
+  sap_warmstart_qacc: bool = True
   contact_far_field_margin: float = -1.0
   contact_lookahead_ref: float = -1.0
 

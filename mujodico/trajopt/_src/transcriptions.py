@@ -8,8 +8,12 @@ from mujodico import mjx
 from mujodico.mjx._src import math
 from mujodico.mjx._src import solver_sap
 from mujodico.mjx._src import support
+from mujodico.trajopt._src import experiment_transcriptions
 from mujodico.trajopt._src.types import Bounds, LocalComplementarityConstraint
 import numpy as np
+
+
+FACE_FF = None
 
 
 def _disable_control_clipping(model: mjx.Model) -> mjx.Model:
@@ -88,7 +92,7 @@ def _make_transcription_data(
   return data.tree_replace({'_impl.contact.frame_chart_rotation': rotations})
 
 
-def shooting_transcription(
+def _shooting_transcription(
     model: mjx.Model,
     *,
     planar_normal: ArrayLike | None = None,
@@ -155,7 +159,7 @@ def shooting_transcription(
   return dynamics
 
 
-def lifted_shooting_transcription(
+def _lifted_shooting_transcription(
     model: mjx.Model,
     u_bounds: Bounds | None = None,
     *,
@@ -261,7 +265,7 @@ def lifted_shooting_transcription(
   return dynamics, stage_equality, stage_inequality, w_bounds
 
 
-def contact_implicit_transcription(
+def _contact_implicit_transcription(
     model: mjx.Model,
     u_bounds: Bounds | None = None,
     *,
@@ -539,3 +543,27 @@ def _check_u_bounds(u_bounds: Bounds | None, nu: int):
   if u_bounds[0].size != nu or u_bounds[1].size != nu:
     raise ValueError('u lower and upper bounds have incorrect size')
   return u_bounds
+
+
+def shooting_transcription(*args, **kwargs):
+  """Support the MuJoCo-model calling convention used by experiment drivers."""
+  if 'mjmodel' in kwargs or (args and not isinstance(args[0], mjx.Model)):
+    experiment_transcriptions.FACE_FF = FACE_FF
+    return experiment_transcriptions.shooting_transcription(*args, **kwargs)
+  return _shooting_transcription(*args, **kwargs)
+
+
+def lifted_shooting_transcription(*args, **kwargs):
+  """Support the MuJoCo-model calling convention used by experiment drivers."""
+  if 'mjmodel' in kwargs or (args and not isinstance(args[0], mjx.Model)):
+    experiment_transcriptions.FACE_FF = FACE_FF
+    return experiment_transcriptions.lifted_shooting_transcription(*args, **kwargs)
+  return _lifted_shooting_transcription(*args, **kwargs)
+
+
+def contact_implicit_transcription(*args, **kwargs):
+  """Support the MuJoCo-model calling convention used by experiment drivers."""
+  if 'mjmodel' in kwargs or (args and not isinstance(args[0], mjx.Model)):
+    experiment_transcriptions.FACE_FF = FACE_FF
+    return experiment_transcriptions.contact_implicit_transcription(*args, **kwargs)
+  return _contact_implicit_transcription(*args, **kwargs)

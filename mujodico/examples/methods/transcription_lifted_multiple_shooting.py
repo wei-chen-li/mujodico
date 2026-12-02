@@ -2,10 +2,16 @@ import numpy as np
 import jax.numpy as jp
 from mujodico import trajopt
 from mujodico.examples.methods import util
+from mujodico.examples.methods.transcriptions import LiftedMultipleShootingTranscription as _MainTranscription
 from mujodico.examples.tasks import Task
 
 
 class LiftedMultipleShootingTranscription:
+
+  def __new__(cls, task: Task, *args, **kwargs):
+    if task.contact_smoothing is None and not args and kwargs.keys() <= {"mjx_float32"}:
+      return _MainTranscription(task, **kwargs)
+    return super().__new__(cls)
 
   def __init__(self, task: Task, contact_smoothing: float | None = None,
                sap_warmstart: bool = False,

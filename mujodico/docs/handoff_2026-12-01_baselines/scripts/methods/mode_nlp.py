@@ -466,7 +466,7 @@ class ModeNLP:
     # Identical to 'mjx' wherever MJX's sphere-box contact frame is smooth (checked in selftest(): ~1e-12), but MJX's
     # contact Jacobian is discontinuous (jacfwd vs finite differences off by O(100)) at the face/corner boundary of
     # the box, where both evaluators stalled.
-    from mujodico.trajopt._src.transcriptions import _step_given_efc_force
+    from mujodico.trajopt._src.experiment_transcriptions import _step_given_efc_force
     nefc = int(d0._impl.nefc)
     dof_p = np.array([m.jnt_dofadr[m.joint(n).id] for n in ('pusher_slide_x', 'pusher_slide_y')])
     dof_o = np.array([m.jnt_dofadr[m.joint(n).id] for n in ('object_slide_x', 'object_slide_y', 'object_rotate')])

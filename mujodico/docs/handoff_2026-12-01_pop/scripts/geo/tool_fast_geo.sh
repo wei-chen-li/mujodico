@@ -1,9 +1,10 @@
 #!/bin/bash
+repo=$(git -C "$(dirname "${BASH_SOURCE[0]}")" rev-parse --show-toplevel) || exit 1
 # usage (via fast.sh): TASK=<held task, e.g. AllegroScrewdriverTH> fast.sh <mode> <seeds> <label> $A/scripts/tool_fast.sh [VAR=val ...]
 # = the AllegroBarLift ABRRS line (held goal + held selection + robot rest, heavy-tool ramp <TASK>Heavy100 -> Heavy10 in the
 # first exploration, slack deadband) on TASK; FEFF=1 adds servo-force effort (= ABRFS).  VGUARD=1 by default.
 r=$1; lab=$2; shift 2
-D=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev
+D=$repo
 cd $D
 env VGUARD=${VGUARD-1} IPPAS_JAX_CACHE=/tmp/$USER/mujodico_ippas_alg SLACK_W=1e-3 SLACK_F=3 PLAN_MODEL=${TASK}Heavy100 RAMP_MODEL=${TASK}Heavy10 \
   LFV=dumprs MEMFRAC=${MEMFRAC:-0.2} FFM=0.05 PLAN_STAGE=2 BLUR_SCHED=1:160:100 STAGE2_SIM=1 RAMP_N=100 HELD_SEL=5 HELD_ROBOT=1 HOLD_ROBOT=1 \

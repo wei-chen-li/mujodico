@@ -75,3 +75,7 @@ def parse_task_name(name: str):
   raise ValueError(
       f'unknown task: value should be one of <{"|".join(get_task_names())}>'
   )
+
+# Historical benchmark task names.
+from mujodico.examples.tasks.push_square_knob import PushSquareKnob
+from mujodico.examples.tasks.allegro_cube import AllegroCube

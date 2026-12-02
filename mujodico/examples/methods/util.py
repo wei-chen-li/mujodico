@@ -28,6 +28,10 @@ def state_cost(
     x: jax.Array | np.ndarray,
     quaternion_w_idxs: list[int],
 ):
+  if Q.shape[0] != x.shape[0]:
+    from mujodico.examples.tasks.task import state_cost as tangent_state_cost
+    return tangent_state_cost(Q, x_goal, x, tuple(quaternion_w_idxs))
+
   backend = 'jax' if isinstance(x, jax.Array) else 'numpy'
 
   e = x - x_goal

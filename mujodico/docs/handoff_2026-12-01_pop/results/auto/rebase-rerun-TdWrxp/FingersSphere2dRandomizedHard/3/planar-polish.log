@@ -1,0 +1,45 @@
+E1202 16:37:55.092373  967756 cuda_blas.cc:197] failed to create cublas handle: the function requires an architectural feature absent from the device
+E1202 16:37:55.093153  967756 cuda_blas.cc:197] failed to create cublas handle: the function requires an architectural feature absent from the device
+E1202 16:37:55.093258  967756 cuda_blas.cc:197] failed to create cublas handle: the function requires an architectural feature absent from the device
+E1202 16:37:55.093272  967756 config_assigner.cc:612] Could not get config for HLO: %cublas-lt-matmul.2 = (f64[7,7]{0,1}, s8[4194304]{0}) custom-call(%input_concatenate_fusion.8, %bitcast.280.0, %bitcast.877.0), custom_call_target="__cublas$lt$matmul", output_to_operand_aliasing={{0}: (2, {})}, metadata={op_name="jit(fwd_position)/fwd_position/dot_general" stack_frame_id=503}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"alpha_real":1,"beta":1,"dot_dimension_numbers":{"lhs_contracting_dimensions":["1"],"rhs_contracting_dimensions":["1"],"lhs_batch_dimensions":[],"rhs_batch_dimensions":[]},"alpha_imag":0,"precision_config":{"operand_precision":["DEFAULT","DEFAULT"],"algorithm":"ALG_UNSET"},"epilogue":"DEFAULT","lhs_stride":"42","rhs_stride":"42","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"0","scale_mode":0},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}. Status: INTERNAL: All backends failed to find supported configs:
+ - INTERNAL: BlasLt is unavailable
+=== Source Location Trace: === 
+external/xla+/xla/backends/autotuner/codegen_orchestrator.cc:56
+external/xla+/xla/backends/autotuner/autotuner.cc:186
+
+E1202 16:37:55.093296  967756 config_assigner.cc:612] Could not get config for HLO: %custom-call.4 = (f64[2,3,7]{2,1,0}, s8[4194304]{0}) custom-call(%bitcast.364.0, %get-tuple-element.210), custom_call_target="__cublas$lt$matmul", metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=717}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"alpha_real":1,"beta":0,"dot_dimension_numbers":{"lhs_contracting_dimensions":["2"],"rhs_contracting_dimensions":["2"],"lhs_batch_dimensions":["0"],"rhs_batch_dimensions":["0"]},"alpha_imag":0,"precision_config":{"operand_precision":["DEFAULT","DEFAULT"],"algorithm":"ALG_UNSET"},"epilogue":"DEFAULT","lhs_stride":"9","rhs_stride":"21","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"0","scale_mode":0},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}. Status: INTERNAL: All backends failed to find supported configs:
+ - INTERNAL: BlasLt is unavailable
+=== Source Location Trace: === 
+external/xla+/xla/backends/autotuner/codegen_orchestrator.cc:56
+external/xla+/xla/backends/autotuner/autotuner.cc:186
+
+E1202 16:37:55.093309  967756 config_assigner.cc:612] Could not get config for HLO: %custom-call.3 = (f64[2,3,3]{2,1,0}, s8[4194304]{0}) custom-call(%input_concatenate_fusion.7, %d__impl_contact_frame_chart_rotation.1), custom_call_target="__cublas$lt$matmul", metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=37}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"alpha_real":1,"beta":0,"dot_dimension_numbers":{"lhs_contracting_dimensions":["2"],"rhs_contracting_dimensions":["2"],"lhs_batch_dimensions":["0"],"rhs_batch_dimensions":["0"]},"alpha_imag":0,"precision_config":{"operand_precision":["DEFAULT","DEFAULT"],"algorithm":"ALG_UNSET"},"epilogue":"DEFAULT","lhs_stride":"9","rhs_stride":"9","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"0","scale_mode":0},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}. Status: INTERNAL: All backends failed to find supported configs:
+ - INTERNAL: BlasLt is unavailable
+=== Source Location Trace: === 
+external/xla+/xla/backends/autotuner/codegen_orchestrator.cc:56
+external/xla+/xla/backends/autotuner/autotuner.cc:186
+
+Traceback (most recent call last):
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-22/scripts/lfddp_v.py", line 325, in <module>
+    lms = IppasLiftedMultipleShooting(task, smoothing_schedule=[PHip], max_iter=(max(10, warm_ip + 10) if v_guard < 3 else total_budget), **LMS_KW)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/examples/methods/ippas_lifted_multiple_shooting.py", line 301, in __init__
+    self.transcription = methods.LiftedMultipleShootingTranscription(
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/examples/methods/transcription_lifted_multiple_shooting.py", line 24, in __init__
+    trajopt.lifted_shooting_transcription(
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/trajopt/_src/transcriptions.py", line 560, in lifted_shooting_transcription
+    return experiment_transcriptions.lifted_shooting_transcription(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/trajopt/_src/experiment_transcriptions.py", line 127, in lifted_shooting_transcription
+    cf_addresses, contacts = _extract_contact_indices(model)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/trajopt/_src/experiment_transcriptions.py", line 374, in _extract_contact_indices
+    data = jax.jit(mjx.fwd_position)(model, data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: INTERNAL: Failed to get configs for: 3 out of 65 instructions. See logs for all failures. Example failure: 
+All backends failed to find supported configs:
+ - INTERNAL: BlasLt is unavailable
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.
+{"label": "rebase", "task": "FingersSphere2dRandomizedHard", "seed": 3, "missing": true}

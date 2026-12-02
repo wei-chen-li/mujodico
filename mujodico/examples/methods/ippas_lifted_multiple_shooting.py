@@ -215,6 +215,12 @@ class IppasLiftedMultipleShooting:
     options: overrides for :class:`ippas.IpPasOptions` fields.
   """
 
+  def __new__(cls, task: Task, *args, **kwargs):
+    if task.contact_smoothing is None and not args and not kwargs:
+      from mujodico.examples.methods.ippas_native_lifted_multiple_shooting import IppasLiftedMultipleShooting as NativeMethod
+      return NativeMethod(task)
+    return super().__new__(cls)
+
   def __init__(
       self,
       task: Task,

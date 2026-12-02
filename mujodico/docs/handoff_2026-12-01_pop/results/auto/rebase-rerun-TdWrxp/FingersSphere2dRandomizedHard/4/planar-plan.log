@@ -1,0 +1,14 @@
+chain object object: dofs ['object_translate_x', 'object_translate_y', 'object_rotate'] damping [10.0, 10.0, 0.1]; robot joints ['left_joint1', 'left_joint2', 'right_joint1', 'right_joint2']; slots ['g2', 'g4'] mu [0.154, 0.154]; planar [0.0, 0.0, 1.0]; patches 89; FK err 5.6e-17; actuators [('left_joint1_vel', 'vel', 1.0), ('left_joint2_vel', 'vel', 1.0), ('right_joint1_vel', 'vel', 1.0), ('right_joint2_vel', 'vel', 1.0)]
+regions [([0.056, 0.057, 0.0], [0.7, 0.71, 0.0]), ([-0.08, -0.008, 0.0], [-0.99, -0.1, 0.0]), ([-0.066, 0.045, 0.0], [-0.83, 0.56, 0.0]), ([0.044, -0.067, 0.0], [0.55, -0.84, 0.0]), ([-0.01, -0.079, 0.0], [-0.12, -0.99, 0.0]), ([-0.055, -0.057, 0.0], [-0.7, -0.72, 0.0]), ([-0.011, 0.079, 0.0], [-0.14, 0.99, 0.0]), ([0.079, -0.01, 0.0], [0.99, -0.13, 0.0])]
+reach (earliest knot per slot x region) [[16, 2, 16, 16, 16, 23, 16, 16], [16, 16, 16, 16, 16, 16, 16, 3]]
+LP prior 0.1 s, slack per knot [0.0, 0.0, 0.0, 1.98, 1.32, 1.32, 1.32, 1.32, 1.32, 1.32, 1.32, 1.32, 1.32, 1.32, 1.32]
+17 schedules sampled; best mode-fixed slacks [0.0, 0.0, 1.59, 1.59, 1.59, 1.59]
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+ROW {"label": "rebase", "task": "FingersSphere2dRandomizedHard", "seed": 4, "rank": 0, "sched": [[8, 8, 8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [8, 8, 8, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]], "lp_score": 0.0, "nlp": "Solve_Succeeded", "nlp_iters": 22, "nlp_viol": 1.2316223620340624e-08, "nlp_slack": 0.0006, "viol_groups": {}, "nlp_ok": true, "plan_goal": 0.12272038181304831, "nlp_s": 13.3, "approx": false, "final": 0.2886772407249098, "ok": false, "log": [["p0", 0.306], ["ilc", 0.2887]], "n_rollouts": 2, "xfer_s": 7.4, "key": 0.2886772407249098}
+ROW {"label": "rebase", "task": "FingersSphere2dRandomizedHard", "seed": 4, "rank": 1, "sched": [[8, 8, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [8, 8, 8, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7, 7]], "lp_score": 0.0, "nlp": "Solve_Succeeded", "nlp_iters": 19, "nlp_viol": 9.999973413568619e-09, "nlp_slack": 0.0008, "viol_groups": {}, "nlp_ok": true, "plan_goal": 0.1211662868808873, "nlp_s": 12.4, "approx": false, "final": 0.32487576727343, "ok": false, "log": [["p0", 0.3471], ["ilc", 0.3249]], "n_rollouts": 2, "xfer_s": 0.0, "key": 0.32487576727343}

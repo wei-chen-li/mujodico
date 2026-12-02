@@ -17,7 +17,7 @@ sys.path.insert(0, HERE); sys.path.insert(0, os.path.join(HERE, '..', '..', 'han
 import numpy as np, jax, jax.numpy as jp, mujoco
 jax.config.update('jax_enable_x64', True)
 from mujodico import mjx
-from mujodico.trajopt._src.transcriptions import _step_given_efc_force
+from mujodico.trajopt._src.experiment_transcriptions import _step_given_efc_force
 from mujodico.examples.methods import util
 
 _CACHE = {}

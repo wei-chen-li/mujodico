@@ -5,7 +5,7 @@ orientation; a tossed / flipped object sank into the table (PLF-V's AllegroErase
 eraser, which came to rest upside down with handle and felt block 25 mm inside the tabletop).
 
 Fix, applied to every bench model at compile time (embodiments.compile_xml):
-  * the table box (top face z = 0) becomes a PLANE at z = 0 (same surface; MJX plane-box = 4 contacts,
+  * the table box (top face z = 0) becomes a PLANE at z = 0 (same surface; MJX plane-box = 8 corner contacts,
     plane-capsule 2, plane-cylinder 3, plane-sphere 1 -- valid in every orientation);
   * ADD: the object's real collision geometry gets a dedicated contype bit that only the table has in its
     conaffinity, so it collides with the table and with nothing new;
@@ -55,34 +55,29 @@ def enabled():
 # (dist = 1).  The contact laws here need every listed contact with its TRUE signed distance (like the sphere
 # and capsule colliders give): with dt 0.05 a slightly tilted box otherwise loses its far-end support for a
 # whole step and rotates through the plane (peg: 78 mm in 90 steps of zero control).  This collider returns
-# the 4 lowest of the box's 8 vertices with their true distances.  Only (PLANE, BOX) is replaced.
+# all 8 vertices in fixed box-local order with their true distances.  Only (PLANE, BOX) is replaced.
 def _install_plane_box():
-  import jax
   from jax import numpy as jp
   from mujodico.mjx._src import math as mmath
   from mujodico.mjx._src import collision_driver as CD
   from mujodico.mjx._src import collision_convex as CC
   from mujodico.mjx._src.types import GeomType
 
-  @CC.collider(ncon=4)
+  @CC.collider(ncon=8)
   def plane_box_true(plane, convex):
-    vert = convex.vert
-    plane_pos = convex.mat.T @ (plane.pos - convex.pos)
-    n_loc = convex.mat.T @ plane.mat[:, 2]
-    depth = (plane_pos - vert) @ n_loc           # > 0: below the plane
-    _, idx = jax.lax.top_k(depth, 4)              # the 4 lowest vertices
+    # Each corner is a zero-radius sphere. Keep its force row across rotations.
     n = plane.mat[:, 2]
-    dist = -depth[idx]
-    pos = convex.pos + vert[idx] @ convex.mat.T
-    pos = pos - 0.5 * dist[:, None] * n
-    frame = jp.stack([mmath.make_frame(n)] * 4, axis=0)
+    corners = convex.pos + convex.vert @ convex.mat.T
+    dist = (corners - plane.pos) @ n
+    pos = corners - 0.5 * dist[:, None] * n
+    frame = jp.broadcast_to(mmath.make_frame(n), (8, 3, 3))
     return dist, pos, frame
 
   CD._COLLISION_FUNC[(GeomType.PLANE, GeomType.BOX)] = plane_box_true
+  return plane_box_true
 
 
-if enabled():
-  _install_plane_box()
+corner_detector = _install_plane_box() if enabled() else None
 
 
 def apply(spec):

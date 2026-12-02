@@ -1,0 +1,34 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-02-2026 15:52:39
+Job ID:    7489516
+User ID:   wli777
+Account:   me
+Job name:  mujodico_polish
+Partition: ice-gpu
+QOS:       coe-ice
+---------------------------------------
+fast.sh quick seeds=40 label=rebase-check wrapper=/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-30_speed/scripts/fpjmr.sh range=40:41 EXPORT_PATCHED=0 LPEC_MAXR=0 ITER_CAP=2
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeLiftM03'}
+Traceback (most recent call last):
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-25_mech/scripts/plfv_dump.py", line 156, in <module>
+    runpy.run_path(os.path.abspath(LF), run_name='__main__')
+  File "<frozen runpy>", line 287, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/storage/ice1/7/4/wli777/mujodico/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rp.py", line 61, in <module>
+    import hard_tasks  # noqa
+    ^^^^^^^^^^^^^^^^^
+ModuleNotFoundError: No module named 'hard_tasks'
+---------------------------------------
+Begin Slurm Epilog: Dec-02-2026 15:52:46
+Job ID:        7489516
+User ID:       wli777
+Account:       me
+Job name:      mujodico_polish
+Resources:     cpu=4,gres/gpu:l40s=1,mem=20G,node=1
+Rsrc Used:     cput=00:00:32,vmem=0,walltime=00:00:08,mem=348184K,energy_used=0
+Partition:     ice-gpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-004-21-0
+---------------------------------------

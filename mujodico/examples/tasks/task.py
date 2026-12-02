@@ -2,6 +2,7 @@ import dataclasses
 import jax
 import jax.numpy as jp
 import mujoco
+from mujodico import mjx
 from mujodico.examples.tasks.task_playback import TaskPlayback
 from mujodico.mjx._src import support
 from mujodico.trajopt._src import manifold
@@ -20,6 +21,12 @@ class Task:
   u_ref: np.ndarray
   R: np.ndarray
   planar_normal: tuple[float, float, float] | None = None
+  contact_smoothing: float | None = None
+  contact_approx: mjx.ContactApproxType = mjx.ContactApproxType.HUNT_CROSSLEY
+
+  @property
+  def quaternion_w_idxs(self):
+    return list(self.quaternion_addrs)
 
   @property
   def nx(self) -> int:
@@ -37,8 +44,8 @@ class Task:
     nx, nu = self.nx, self.nu
     assert self.x_0.shape == (nx,)
     assert self.x_goal.shape == (nx,)
-    assert self.Q.shape == (self.ndx, self.ndx)
-    assert self.Qf.shape == (self.ndx, self.ndx)
+    assert self.Q.shape in ((self.ndx, self.ndx), (nx, nx))
+    assert self.Qf.shape in ((self.ndx, self.ndx), (nx, nx))
     assert self.u_ref.shape == (nu,)
     assert self.R.shape == (nu, nu)
 
@@ -111,7 +118,7 @@ class Task:
     xs = np.linspace(self.x_0, self.x_goal, self.horizon + 1)
 
     mask = np.diag(self.Q) > 0
-    for i in self.quaternion_addrs:
+    for i in self.quaternion_addrs if self.Q.shape[0] != self.nx else ():
       # Expand each three-dimensional tangent mask to a full quaternion block.
       mask = np.concatenate(
           [mask[:i], np.full(4, np.any(mask[i : i + 3])), mask[i + 3 :]]

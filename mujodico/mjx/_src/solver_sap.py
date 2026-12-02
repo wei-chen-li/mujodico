@@ -205,6 +205,8 @@ class SapHuntCrossleyNormalContactConstraint(SapConstraint):
   stiffness: jax.Array
   hunt_crossley_damping: jax.Array
   contact_smoothing: jax.Array
+  far_field_margin: float = -1.0
+  lookahead_ref: float = -1.0
 
   def __post_init__(self):
     assert self.phi0.shape == self.stiffness.shape
@@ -220,6 +222,8 @@ class SapHuntCrossleyNormalContactConstraint(SapConstraint):
       'd': self.hunt_crossley_damping,
       'contact_smoothing': self.contact_smoothing,
       'bounce_speed_tol': _HUNT_CROSSLEY_BOUNCE_SPEED_TOL,
+      'far_field_margin': self.far_field_margin,
+      'lookahead_ref': self.lookahead_ref,
     }
 
   def calc_impulse(self, vc: jax.Array) -> jax.Array:
@@ -374,6 +378,8 @@ class SapHuntCrossleyFrictionalContactConstraint(SapLaggedContactConstraint):
   stiffness: jax.Array
   hunt_crossley_damping: jax.Array
   contact_smoothing: jax.Array
+  far_field_margin: float = -1.0
+  lookahead_ref: float = -1.0
 
   def __post_init__(self):
     super().__post_init__()
@@ -392,6 +398,8 @@ class SapHuntCrossleyFrictionalContactConstraint(SapLaggedContactConstraint):
       'd': self.hunt_crossley_damping,
       'contact_smoothing': self.contact_smoothing,
       'bounce_speed_tol': _HUNT_CROSSLEY_BOUNCE_SPEED_TOL,
+      'far_field_margin': self.far_field_margin,
+      'lookahead_ref': self.lookahead_ref,
     }
 
   def gamma_n(self, vn: jax.Array) -> jax.Array:
@@ -440,11 +448,12 @@ class Context(PyTreeNode):
     sap_constraints, efc_masks = cls._build_constraints(m, d, cho_qM)
 
     warm_start = not m.opt.disableflags & DisableBit.WARMSTART
-    qvel_init = (
-      d.qvel + m.opt.timestep * d.qacc_warmstart
-      if warm_start
-      else small_la.cho_solve(cho_qM, qM_qvel_smooth)
-    )
+    if not warm_start:
+      qvel_init = small_la.cho_solve(cho_qM, qM_qvel_smooth)
+    elif m.opt._impl.sap_warmstart_qacc:
+      qvel_init = d.qvel + m.opt.timestep * d.qacc_warmstart
+    else:
+      qvel_init = d.qvel
 
     ctx = Context(
       qvel=qvel_init,
@@ -576,6 +585,8 @@ class Context(PyTreeNode):
             hunt_crossley_damping=d._impl.efc_b[mask] * _HUNT_CROSSLEY_DAMPING_SCALE,
             dt=dt,
             contact_smoothing=jp.array(support.contact_smoothing(m)),
+            far_field_margin=m.opt._impl.contact_far_field_margin,
+            lookahead_ref=m.opt._impl.contact_lookahead_ref,
           )
         )
 
@@ -630,6 +641,8 @@ class Context(PyTreeNode):
             friction=d._impl.contact.friction[k][:dim-1],
             dt=dt,
             contact_smoothing=jp.array(support.contact_smoothing(m)),
+            far_field_margin=m.opt._impl.contact_far_field_margin,
+            lookahead_ref=m.opt._impl.contact_lookahead_ref,
           )
         )
 

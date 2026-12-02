@@ -1,0 +1,21 @@
+Jax plugin configuration error: Exception when calling jax_plugins.xla_cuda13.initialize()
+Traceback (most recent call last):
+  File "/storage/ice1/7/4/wli777/mujodico/.venv/lib/python3.12/site-packages/jax_plugins/xla_cuda13/__init__.py", line 200, in _version_check
+    version = get_version()
+              ^^^^^^^^^^^^^
+SystemError: nanobind::detail::nb_func_error_except(): exception could not be translated!
+
+The above exception was the direct cause of the following exception:
+
+Traceback (most recent call last):
+  File "/storage/ice1/7/4/wli777/mujodico/.venv/lib/python3.12/site-packages/jax/_src/xla_bridge.py", line 520, in discover_pjrt_plugins
+    plugin_module.initialize()
+  File "/storage/ice1/7/4/wli777/mujodico/.venv/lib/python3.12/site-packages/jax_plugins/xla_cuda13/__init__.py", line 369, in initialize
+    _check_cuda_versions(raise_on_first_error = True)
+  File "/storage/ice1/7/4/wli777/mujodico/.venv/lib/python3.12/site-packages/jax_plugins/xla_cuda13/__init__.py", line 257, in _check_cuda_versions
+    _version_check("cuPTI", cuda_versions.cupti_get_version,
+  File "/storage/ice1/7/4/wli777/mujodico/.venv/lib/python3.12/site-packages/jax_plugins/xla_cuda13/__init__.py", line 204, in _version_check
+    raise RuntimeError(err_msg) from e
+RuntimeError: Unable to load cuPTI. Is it installed?
+{"task": "PushBox2d", "label": "rebase", "seed": 0, "true_goal": 0.002128595674781259, "true_ok": true, "it": 16, "ip_its": 35, "its_ok": 10, "t_ok": 102.56266775587574, "reason": "done", "handoff": "stall", "time": 137.71561016514897, "diag": {"sig": 0.1, "mu": 0.01, "boosts": 0, "plan_goal_sigmin": 0.002253539495264997, "plan_goal_sig": 0.33667149931768603, "term_cost": 0.1802831596211997, "barrier": 3.365635887366608, "true_vs_plan_state_gap": 0.009229798336645681}, "timing": {"ip": 98.265, "lin": 0.056, "bwd": 0.39, "fwd": 19.403, "true": 16.179, "xfer": 0.005, "ro": 0.0, "n_bwd": 19, "n_ls": 19}, "events": [["from-us", 0.2352, 1.0, [0.0, 0.0007360445426522247, 0.0019039189283744902, 0.013856285566680022, 0.4134098486548801]], ["handoff-stall", 35, 0.1, 0]], "cycles": 0, "fine_cycles": 0, "cyc_log": [], "lpec": []}
+{"label": "rebase", "task": "PushBox2d", "seed": 0, "final": 0.0021285956747812604, "final_fine": 0.22506949667270013, "ok": true, "robust": false}

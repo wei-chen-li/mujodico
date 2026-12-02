@@ -30,6 +30,7 @@ from mujodico.mjx._src.types import Data
 from mujodico.mjx._src.types import JacobianType
 from mujodico.mjx._src.types import JointType
 from mujodico.mjx._src.types import Model
+from mujodico.mjx._src.types import OptionJAX
 # pylint: enable=g-importing-member
 import numpy as np
 
@@ -1177,6 +1178,9 @@ class ContactApproxType(enum.Enum):
 
 def contact_approx(m: Union[Model, mujoco.MjModel]) -> ContactApproxType:
   """Read the static contact approximation from a custom text field."""
+  if isinstance(m, Model) and isinstance(m.opt._impl, OptionJAX):
+    if m.opt._impl.contact_approx is not None:
+      return m.opt._impl.contact_approx
   i = name2id(m, mujoco.mjtObj.mjOBJ_TEXT, 'contact_approx')
   if i < 0:
     return ContactApproxType.MUJOCO
@@ -1195,6 +1199,9 @@ def contact_approx(m: Union[Model, mujoco.MjModel]) -> ContactApproxType:
 
 def contact_smoothing(m: Union[Model, mujoco.MjModel]) -> Union[float, jax.Array]:
   """Read the contact smoothing value from a custom numeric field."""
+  if isinstance(m, Model) and isinstance(m.opt._impl, OptionJAX):
+    if m.opt._impl.contact_smoothing is not None:
+      return m.opt._impl.contact_smoothing
   i = name2id(m, mujoco.mjtObj.mjOBJ_NUMERIC, 'contact_smoothing')
   if i < 0:
     return 0.0
