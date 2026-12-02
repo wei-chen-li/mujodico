@@ -1,0 +1,11 @@
+JAX_PLATFORMS=cpu LFV=bench ROUND_G=1 ROUND_GJ=1 ROUND_MODE=cyl SMOOTH_KAPPA=0.01 GripperCubeLift 19:20 RJc w3.jsonl
+JAX_PLATFORMS=cpu LFV=bench ROUND_G=1 ROUND_GJ=1 ROUND_MODE=cyl GripperCubeLift 12:13 RBc w3.jsonl
+JAX_PLATFORMS=cpu LFV=bench ROUND_G=1 ROUND_GJ=1 ROUND_MODE=normal GripperCubeLift 9:10 RBn w4.jsonl
+JAX_PLATFORMS=cpu LFV=bench ROUND_G=1 ROUND_GJ=1 ROUND_MODE=normal SMOOTH_KAPPA=0.01 GripperCubeLift 0:1 RJn w4.jsonl
+JAX_PLATFORMS=cpu LFV=bench ROUND_G=1 ROUND_GJ=1 ROUND_MODE=normal SMOOTH_KAPPA=0.01 GripperCubeLift 11:12 RJn w4.jsonl
+JAX_PLATFORMS=cpu LFV=bench SELECT=robust ROB_ALPHA=0.1 ROB_EXTRA=200 SMOOTH_KAPPA=0.03 GripperCubeLift 2:3 KJ1P w4.jsonl --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/closure/plans_kj1/KJ1_GripperCubeLift_{seed}.npz
+JAX_PLATFORMS=cpu LFV=bench SELECT=robust ROB_ALPHA=0.1 ROB_EXTRA=200 SMOOTH_KAPPA=0.03 GripperCubeLift 13:14 KJ1P w4.jsonl --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/closure/plans_kj1/KJ1_GripperCubeLift_{seed}.npz
+JAX_PLATFORMS=cpu LFV=bench GripperCubeLift 4:5 RBhf w4.jsonl --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/mh/handoff_w1/RB_GripperCubeLift_{seed}.npz --lpec-start fine --sig0 0.1
+JAX_PLATFORMS=cpu LFV=bench GripperCubeLift 15:16 RBhf w4.jsonl --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/mh/handoff_w1/RB_GripperCubeLift_{seed}.npz --lpec-start fine --sig0 0.1
+JAX_PLATFORMS=cpu LFV=bench ROUND_G=0.5 ROUND_GJ=0.5 GripperCubeLift 6:7 RBa05 w4.jsonl --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/mh/handoff_w1/RB_GripperCubeLift_{seed}.npz --total-budget 150
+JAX_PLATFORMS=cpu LFV=bench ROUND_G=0.5 ROUND_GJ=0.5 GripperCubeLift 17:18 RBa05 w4.jsonl --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/mh/handoff_w1/RB_GripperCubeLift_{seed}.npz --total-budget 150

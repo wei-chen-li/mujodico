@@ -1,0 +1,155 @@
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'AllegroEraserWipeLiftHHeavy100'}
+far_field_margin override: 0.05
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 35, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [-0.0833, -0.0848, 0.1884])
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] (kp [400.0, 400.0, 400.0, 8.0, 8.0, 8.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], kv/kp [0.1, 0.1, 0.1, 0.075, 0.075, 0.075, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 35, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [-0.0833, -0.0848, 0.1884])
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] (kp [400.0, 400.0, 400.0, 8.0, 8.0, 8.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], kv/kp [0.1, 0.1, 0.1, 0.075, 0.075, 0.075, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 35, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [-0.0833, -0.0848, 0.1884])
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] (kp [400.0, 400.0, 400.0, 8.0, 8.0, 8.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], kv/kp [0.1, 0.1, 0.1, 0.075, 0.075, 0.075, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0])
+BLUR_SCHED: 1:160:100 early model margin 0.050000002
+support patch: middle-stage model AllegroEraserWipeLiftHHeavy10
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 35, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [-0.0833, -0.0848, 0.1884])
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] (kp [400.0, 400.0, 400.0, 8.0, 8.0, 8.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], kv/kp [0.1, 0.1, 0.1, 0.075, 0.075, 0.075, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0])
+RAMP: middle model AllegroEraserWipeLiftHHeavy10 for 100 its, margin 0.050000003
+E1129 21:35:28.745948 2443810 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit__loop_impl for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1129 21:35:51.591781 2443659 slow_operation_alarm.cc:140] The operation took 2m22.845900676s
+
+********************************
+[Compiling module jit__loop_impl for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+TRACE (2, 1.0, 1, 255.03878, 4.03906, 0.49362, 0.03, 0.0009)
+TRACE (4, 1.0, 1, 235.37866, 0.83633, 0.49362, 0.03, 81.0)
+TRACE (6, 1.0, 1, 223.13097, 1.12762, 0.49362, 0.1, 24300.0)
+TRACE (8, 1.0, 1, 188.78852, 1.02212, 0.49362, 0.25, 218700.0)
+TRACE (10, 1.0, 1, 186.9563, 1.04699, 0.49362, 0.1, 1000000.0)
+TRACE (12, 1.0, 1, 186.33048, 1.13556, 0.49362, 0.03, 1000000.0)
+TRACE (14, 1.0, 1, 186.10053, 1.13493, 0.49362, 0.03, 1000000.0)
+TRACE (20, 0.0010000000000000002, 2, 2584.11303, 0.72398, 0.49362, 0.25, 9000.0)
+TRACE (22, 0.0010000000000000002, 2, 2517.76924, 0.70624, 0.49362, 0.1, 1000000.0)
+TRACE (24, 0.0010000000000000002, 2, 2437.02213, 0.64964, 0.49362, 0.25, 750000.0)
+TRACE (26, 0.0010000000000000002, 2, 2314.55326, 0.60536, 0.49362, 1.0, 250000.0)
+TRACE (28, 0.0010000000000000002, 2, 2216.80746, 0.59351, 0.49362, 0.5, 250000.0)
+TRACE (30, 0.0010000000000000002, 2, 2584.11303, 0.72398, 0.49362, 0.25, 9000.0)
+TRACE (32, 0.0010000000000000002, 2, 2517.68985, 0.70625, 0.49362, 0.1, 1000000.0)
+TRACE (34, 0.0010000000000000002, 2, 2447.62795, 0.65103, 0.49362, 0.25, 750000.0)
+TRACE (36, 0.0010000000000000002, 2, 2398.6321, 0.62873, 0.49362, 0.25, 1000000.0)
+TRACE (38, 0.0010000000000000002, 2, 2363.08157, 0.62064, 0.49362, 0.5, 1000000.0)
+TRACE (40, 0.0010000000000000002, 2, 2338.62175, 0.61397, 0.49362, 0.1, 1000000.0)
+TRACE (42, 0.0010000000000000002, 2, 2332.18717, 0.61258, 0.49362, 0.03, 1000000.0)
+TRACE (44, 0.0010000000000000002, 2, 2327.50321, 0.6114, 0.49362, 0.03, 1000000.0)
+TRACE (46, 0.0010000000000000002, 2, 2324.57341, nan, 0.49362, 0.03, 1000000.0)
+TRACE (48, 0.0010000000000000002, 2, 2319.52715, nan, 0.49362, 0.1, 1000000.0)
+TRACE (50, 0.0010000000000000002, 2, 2584.11302, 0.72398, 0.49362, 0.25, 9000.0)
+TRACE (52, 0.0010000000000000002, 2, 2517.7693, 0.70624, 0.49362, 0.1, 1000000.0)
+TRACE (54, 0.0010000000000000002, 2, 2436.81615, 0.6495, 0.49362, 0.25, 750000.0)
+TRACE (56, 0.0010000000000000002, 2, 2397.62382, 0.62865, 0.49362, 0.25, 1000000.0)
+TRACE (58, 0.0010000000000000002, 2, 2263.83449, 0.59421, 0.49362, 1.0, 62500.0)
+TRACE (60, 0.0010000000000000002, 2, 1953.46414, 56.94765, 0.49362, 0.1, 1000000.0)
+TRACE (71, 0.01, 1, 1464.76098, 0.48183, 0.48183, 0.03, 900.0)
+TRACE (73, 0.01, 1, 311.19619, 0.79312, 0.48183, 1.0, 6750.0)
+TRACE (75, 0.01, 1, 270.51506, 0.5759, 0.48183, 0.1, 202500.0)
+TRACE (77, 0.01, 1, 213.15384, 0.44354, 0.44354, 1.0, 12656.25)
+TRACE (79, 0.01, 1, 206.79866, 0.41421, 0.41421, 0.1, 379687.5)
+TRACE (81, 0.01, 1, 206.65177, 0.41365, 0.41365, 0.03, 1000000.0)
+TRACE (83, 0.01, 1, 206.58948, 0.4134, 0.4134, 0.1, 1000000.0)
+TRACE (85, 0.01, 1, 205.53209, 0.4075, 0.4075, 0.03, 1000000.0)
+TRACE (87, 0.01, 1, 205.27283, 0.40625, 0.40625, 0.25, 1000000.0)
+TRACE (89, 0.01, 1, 204.58842, 0.40451, 0.40451, 0.03, 1000000.0)
+TRACE (91, 0.01, 1, 204.49847, 0.4038, 0.4038, 0.5, 1000000.0)
+TRACE (93, 0.01, 1, 204.29779, 0.40336, 0.40336, 0.5, 1000000.0)
+TRACE (95, 0.01, 1, 204.04235, 0.4029, 0.4029, 0.5, 1000000.0)
+TRACE (97, 0.01, 1, 203.87345, 0.40217, 0.40217, 0.5, 1000000.0)
+TRACE (99, 0.01, 1, 203.67341, 0.40177, 0.40177, 0.25, 1000000.0)
+TRACE (103, 0.1, 0, 59.88564, 0.40752, 0.40177, 0.03, 90.0)
+TRACE (105, 0.1, 0, 59.68177, 0.40325, 0.40177, 0.1, 270000.0)
+TRACE (107, 0.1, 0, 59.61853, 0.40298, 0.40177, 1.0, 202500.0)
+TRACE (109, 0.1, 0, 59.55216, 0.3976, 0.3976, 0.03, 1000000.0)
+TRACE (111, 0.1, 0, 59.513, 0.40219, 0.3976, 1.0, 250000.0)
+TRACE (113, 0.1, 0, 59.4146, 0.39696, 0.39696, 0.5, 62500.0)
+TRACE (115, 0.1, 0, 59.34197, 0.39576, 0.39576, 0.25, 562500.0)
+TRACE (117, 0.1, 0, 59.25741, 0.3962, 0.39576, 1.0, 140625.0)
+TRACE (119, 0.1, 0, 59.0366, 0.38908, 0.38908, 0.5, 35156.25)
+TRACE (121, 0.1, 0, 58.97217, 0.42341, 0.38908, 0.5, 351562.5)
+TRACE (123, 0.1, 1, 196.59273, 0.39508, 0.38908, 0.03, 900.0)
+TRACE (125, 0.1, 1, 196.21635, 0.39672, 0.38908, 0.03, 270000.0)
+TRACE (127, 0.1, 1, 192.32672, 0.45993, 0.38908, 0.25, 202500.0)
+TRACE (129, 0.1, 1, 188.68512, 0.4526, 0.38908, 1.0, 50625.0)
+TRACE (131, 0.1, 1, 188.12743, 0.43664, 0.38908, 1.0, 250000.0)
+TRACE (133, 0.1, 1, 188.09531, 0.43305, 0.38908, 0.5, 1000000.0)
+TRACE (135, 0.1, 1, 187.81936, 0.43024, 0.38908, 0.03, 1000000.0)
+TRACE (137, 0.1, 1, 187.67778, 0.38355, 0.38355, 0.03, 1000000.0)
+TRACE (139, 0.1, 1, 187.18735, 0.455, 0.38355, 1.0, 62500.0)
+TRACE (141, 0.1, 1, 187.1177, 0.42733, 0.38355, 0.5, 1000000.0)
+TRACE (150, 0.01, 1, 539.66541, 1.1281, 0.37039, 0.1, 100.0)
+TRACE (152, 0.01, 1, 386.86632, 0.9553, 0.37039, 0.25, 900.0)
+TRACE (154, 0.01, 1, 235.6429, 0.8216, 0.37039, 0.5, 9000.0)
+TRACE (156, 0.01, 1, 208.5943, 0.77626, 0.37039, 0.03, 67500.0)
+TRACE (158, 0.01, 1, 198.21433, 0.77684, 0.37039, 0.03, 506250.0)
+TRACE (160, 0.01, 1, 193.67978, 0.77518, 0.37039, 1.0, 250000.0)
+TRACE (162, 0.01, 1, 193.22053, 0.77102, 0.37039, 1.0, 187500.0)
+TRACE (164, 0.01, 1, 193.20379, 0.77073, 0.37039, 1.0, 250000.0)
+TRACE (166, 0.01, 1, 192.83898, 0.76662, 0.37039, 0.5, 62500.0)
+TRACE (168, 0.01, 1, 192.79499, 0.76324, 0.37039, 1.0, 156250.0)
+TRACE (172, 0.001, 1, 726.69717, 0.59375, 0.37039, 0.03, 900.0)
+TRACE (174, 0.001, 1, 308.67775, 0.52754, 0.37039, 0.25, 8100.0)
+TRACE (176, 0.001, 1, 233.48185, 0.47358, 0.37039, 0.25, 72900.0)
+TRACE (178, 0.001, 1, 211.92923, 0.43734, 0.37039, 0.1, 1000000.0)
+TRACE (180, 0.001, 1, 203.99926, 0.47762, 0.37039, 0.5, 1000000.0)
+TRACE (182, 0.001, 1, 201.59813, 0.54061, 0.37039, 0.03, 1000000.0)
+TRACE (184, 0.001, 1, 200.16336, 0.48167, 0.37039, 1.0, 250000.0)
+TRACE (186, 0.001, 1, 199.60769, 0.52364, 0.37039, 1.0, 250000.0)
+TRACE (188, 0.001, 1, 199.08546, 0.43202, 0.37039, 1.0, 250000.0)
+TRACE (190, 0.001, 1, 198.8515, 0.43843, 0.37039, 0.25, 1000000.0)
+/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/jax/_src/compiler.py:863: UserWarning: Error writing persistent compilation cache entry for 'jit_linearize': OSError: [Errno 122] Disk quota exceeded: '/storage/ice1/5/3/gchou3/mujodico-dev/jax_cache_shared/jit_linearize-f0ad78767177a19b3142da25279f21066008c940cc0b1e860bfdd0236ecb05c6-cache'
+  warnings.warn(
+/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/jax/_src/compiler.py:863: UserWarning: Error writing persistent compilation cache entry for 'jit_true_metric': OSError: [Errno 122] Disk quota exceeded: '/storage/ice1/5/3/gchou3/mujodico-dev/jax_cache_shared/jit_true_metric-639a0fccb1890c9b7d5caa655a6196eb6700a3ac7efb9b9894df705fe65dfac0-cache'
+  warnings.warn(
+{"select_key": null, "task": "AllegroEraserWipeLiftH", "label": "LFS", "seed": 0, "metric_T": 0.36562304912698296, "held_sel": 5, "true_goal": 0.3703850050675369, "true_ok": false, "it": 191, "ip_its": 622, "its_ok": null, "t_ok": null, "reason": "exhausted", "handoff": "stall", "time": 2046.1714935381897, "diag": {"sig": 0.001, "mu": 0.001, "boosts": 2, "plan_goal_sigmin": 0.36498105649290463, "plan_goal_sig": 0.36498105649290463, "term_cost": 2.435990058735104, "barrier": 16.150276809532315, "true_vs_plan_state_gap": 0.007245028238116763}, "timing": {"ip": 1514.614, "lin": 131.139, "bwd": 8.447, "fwd": 132.332, "true": 88.598, "xfer": 1.11, "ro": 0.0, "n_bwd": 425, "n_ls": 425}, "events": [["handoff-stall", 255, 1.0, 1], ["converged-boost", 15, 2], ["converged-sharpen", 16, 0.1], ["converged-sharpen", 17, 0.010000000000000002], ["converged-sharpen", 18, 0.0010000000000000002], ["cycle-stall", 28, 20], ["cycle-stall", 48, 20], ["vcycle-mistrust", 60, 10, 1.0, 0.4936, 0.4842], ["converged-boost", 61, 1], ["converged-boost", 62, 2], ["converged-sharpen", 63, 0.010000000000000002], ["converged-sharpen", 64, 0.0010000000000000002], ["vcycle-cap", 65, 42, 0.1, 0.4842, 0.4842], ["converged-boost", 66, 2], ["converged-sharpen", 67, 0.010000000000000002], ["converged-sharpen", 68, 0.0010000000000000002], ["vcycle-cap", 69, 80, 0.01, 0.4842, 0.4842], ["stall-boost", 99, 2], ["converged-sharpen", 100, 0.001], ["vcycle-cap", 101, 80, 1.0, 0.4018, 0.4018], ["stall-boost", 121, 1], ["stall-boost", 141, 2], ["converged-sharpen", 142, 0.010000000000000002], ["converged-sharpen", 143, 0.0010000000000000002], ["vcycle-stall", 144, 25, 0.1, 0.3835, 0.3813], ["converged-boost", 145, 2], ["converged-sharpen", 146, 0.010000000000000002], ["converged-sharpen", 147, 0.0010000000000000002], ["vcycle-mistrust", 148, 10, 0.01, 0.3813, 0.3704], ["stall-boost", 168, 2], ["converged-sharpen", 169, 0.001], ["vcycle-cap", 170, 80, 0.001, 0.3704, 0.3704], ["stall-boost", 190, 2]], "cycles": 7, "fine_cycles": 2, "cyc_log": [{"cyc": 1, "it": 60, "sig": 1.0, "its": 10, "hand": "mistrust", "start": 0.4936183894963523, "after_ip": 0.4841561917149963, "jc": 0, "accs": [0.0, 0.014, 0.025, 0.236, 235.857]}, {"cyc": 2, "it": 65, "sig": 0.1, "its": 42, "hand": "cap", "start": 0.4841561917149963, "after_ip": 0.4841561917149963, "jc": 1, "accs": [0.0, 0.002, 0.181, 0.343, 357.297]}, {"cyc": 3, "it": 69, "sig": 0.01, "its": 80, "hand": "cap", "start": 0.4841561917149963, "after_ip": 0.4841561917149963, "jc": 2, "accs": [0.0, 0.002, 0.181, 0.343, 357.297]}, {"cyc": 4, "it": 101, "sig": 1.0, "its": 80, "hand": "cap", "start": 0.4017721144456651, "after_ip": 0.4017721144456651, "jc": 0, "accs": [0.0, 0.005, 0.018, 0.403, 292.448]}, {"cyc": 5, "it": 144, "sig": 0.1, "its": 25, "hand": "stall", "start": 0.3835461058285768, "after_ip": 0.38129761695243164, "jc": 1, "accs": [0.0, 0.004, 0.0, 0.533, 485.475]}, {"cyc": 6, "it": 148, "sig": 0.01, "its": 10, "hand": "mistrust", "start": 0.38129761695243164, "after_ip": 0.3703850050675369, "jc": 2, "accs": [0.0, 0.01, 0.038, 0.646, 310.328]}, {"cyc": 7, "it": 170, "sig": 0.001, "its": 80, "hand": "cap", "start": 0.3703850050675369, "after_ip": 0.3703850050675369, "jc": 3, "accs": [0.0, 0.026, 0.008, 0.672, 441.597]}], "lpec": [{"delta": 0.05, "nbi": 18, "t_lpec": 170.9, "stop": "no step: MILP: status 9 obj nan"}], "r_round0": 0.3703850050675369, "robust": null}
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/plfv_dump.py", line 124, in <module>
+    runpy.run_path(os.path.abspath(LF), run_name='__main__')
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rs.py", line 404, in <module>
+    task = make_task(name, seed)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/examples/benchmark_ippas.py", line 175, in make_task
+    return _EXTRA_TASKS[name](seed)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-23_bench/scripts/bench_tasks.py", line 99, in __init__
+    _orig(self, seed)
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-27_diag/scripts/diag_tasks.py", line 67, in __init__
+    super().__init__(seed)
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-23_bench/scripts/bench_tasks.py", line 99, in __init__
+    _orig(self, seed)
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-29_tools/scripts/tool_tasks.py", line 45, in __init__
+    super().__init__(seed)
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-23_bench/scripts/bench_tasks.py", line 99, in __init__
+    _orig(self, seed)
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-23_bench/scripts/tasks_tools_b.py", line 552, in __init__
+    m = allegro_tool_model(env, tool_body='eraser', ranges=ranges, timestep=self.DT, finger_kp=self.FINGER_KP,
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-23_bench/scripts/tasks_tools_b.py", line 75, in allegro_tool_model
+    return E.from_xml_in(E.ALLEGRO_DIR, allegro_tool_scene(env_world, **kw))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-23_bench/scripts/embodiments.py", line 46, in from_xml_in
+    with tempfile.NamedTemporaryFile(mode='w', suffix='.xml', dir=dirpath, delete=False) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-11.3.1/python-3.12.5-5sase6atfv2x5tf7dy5x5sqfzyguhsia/lib/python3.12/tempfile.py", line 582, in NamedTemporaryFile
+    file = _io.open(dir, mode, buffering=buffering,
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-11.3.1/python-3.12.5-5sase6atfv2x5tf7dy5x5sqfzyguhsia/lib/python3.12/tempfile.py", line 579, in opener
+    fd, name = _mkstemp_inner(dir, prefix, suffix, flags, output_type)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/usr/local/pace-apps/spack/packages/linux-rhel9-x86_64_v3/gcc-11.3.1/python-3.12.5-5sase6atfv2x5tf7dy5x5sqfzyguhsia/lib/python3.12/tempfile.py", line 256, in _mkstemp_inner
+    fd = _os.open(file, flags, 0o600)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 122] Disk quota exceeded: '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/examples/tasks/models/wonik_allegro/tmpona2r7or.xml'

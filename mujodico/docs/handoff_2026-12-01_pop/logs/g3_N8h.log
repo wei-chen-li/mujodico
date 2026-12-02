@@ -1,0 +1,65 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-01-2026 15:58:23
+Job ID:    7465766
+User ID:   gchou3
+Account:   gtisc
+Job name:  bash
+Partition: coe-gpu
+QOS:       
+---------------------------------------
+_tl_stack_sp: 1 stages, shape (1, 1083, 1028), nnz 1332, dense would be 0.01 GiB
+_tl_stack_sp: 7 stages, shape (7, 2111, 2056), nnz 17118, dense would be 0.23 GiB
+_tl_stack_sp: 1 stages, shape (1, 659, 659), nnz 725, dense would be 0.00 GiB
+cc compact (host, sparse): 8 edges, core 244 of 1083 rows per edge (1952 coupled rows)
+setup 676.3s (build 361.3, jit 45.3)
+W1201 16:10:04.608193  238863 bfc_allocator.cc:743] Allocator (GPU_0_bfc) ran out of memory trying to allocate 63.74GiB (rounded to 68445033472) from the lower end requested by op 
+If this is caused by memory fragmentation, the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' may improve the situation.
+Current allocation summary follows.
+W1201 16:10:04.628577  238863 bfc_allocator.cc:754] *___________________________________________________________________________________________________
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/pop_mroot.py", line 77, in <module>
+    if __name__ == '__main__': main()
+                               ~~~~^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/pop_mroot.py", line 62, in main
+    t = time.perf_counter(); S.set_x0(os_.x0); r = S.solve(); w = time.perf_counter() - t
+                                                   ~~~~~~~^^
+  File "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/tap_sos_jax/ipm_mpc.py", line 179, in solve
+    return solve_hsd(self.ch,**op,prepared=self.prep,init=init,state_extra=self.state_extra)
+  File "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/tap_sos_jax/ipm_nt.py", line 3008, in solve_hsd
+    r=_solve_hsd_impl(ch,*args,**kw)
+  File "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/tap_sos_jax/ipm_nt.py", line 3234, in _solve_hsd_impl
+    s={k:float(v) for k,v in s.items()}
+         ~~~~~^^^
+  File "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/lib/python3.13/site-packages/jax/_src/array.py", line 340, in __float__
+    return self._value.__float__()
+           ^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/lib/python3.13/site-packages/jax/_src/profiler.py", line 588, in wrapper
+    return func(*args, **kwargs)
+  File "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/lib/python3.13/site-packages/jax/_src/array.py", line 696, in _value
+    npy_value, did_copy = self._to_np_array_did_copy()
+                          ~~~~~~~~~~~~~~~~~~~~~~~~~~^^
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 63.74GiB with allocator GPU_0_bfc on device 0. [tf-allocator-allocation-error=''] [executable_name='jit__step']
+Command exited with non-zero status 1
+	Command being timed: "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/bin/python scripts/pop_mroot.py --model grip3d --N 8 --seeds 40-47 --out results/e2/g3_N8h"
+	User time (seconds): 2523.42
+	System time (seconds): 110.94
+	Percent of CPU this job got: 370%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 11:50.35
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 45123992
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 34239
+	Minor (reclaiming a frame) page faults: 20561079
+	Voluntary context switches: 946989
+	Involuntary context switches: 569361
+	Swaps: 0
+	File system inputs: 1557176
+	File system outputs: 39456
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 1

@@ -1,0 +1,34 @@
+csp_construct execution time: 0.00141449 s
+Generate cI execution time: 0.00508807 s
+Assign Constraints execution time: 0.00244704 s
+Record Monomials execution time: 0.00368635 s
+Construct C execution time: 0.0110169 s
+Generate tI execution time: 0.193882 s
+138786  590558
+138786  874754
+138786  874754  231740  63392
+SOS Conversion execution time: 0.350395 s
+{"method": "spot", "label": "spot_dbg", "task": "PushT2dHard", "seed": 0, "opts": {}, "build_s": 6.972067058086395e-05, "first": true, "solve_s": 301.50032943394035, "info": {"lb": 42.31487580630155, "ub": 42.64798407668682, "gap": 0.003875025456792507, "pick": "ordered", "relax_status": "OPTIMAL", "extractions": {"robust": {"ext_obj": 41.41853059951592, "ext_viol": 0.514278176177852, "ref_obj": 43.0112138542861, "ref_viol": 9.784535404122607e-09, "ref_status": "Solve_Succeeded", "ref_iters": 20, "ok": true}, "ordered": {"ext_obj": 41.334744436675834, "ext_viol": 0.22584812682485442, "ref_obj": 42.64798407668682, "ref_viol": 9.461305164317949e-09, "ref_status": "Solve_Succeeded", "ref_iters": 11, "ok": true}, "naive": {"ext_obj": 39.33378850653166, "ext_viol": 0.6370907296384373, "ref_obj": 43.01121385427854, "ref_viol": 9.783482024516843e-09, "ref_status": "Solve_Succeeded", "ref_iters": 18, "ok": true}}, "modes": "666666666661111113333333333333", "n_mode_switches": 2, "plan_end_pose": [0.1410985026146022, -0.045532092487481184, -0.08018303142816215], "plan_goal": 0.11312445369636202, "T_plan": 6.520191610011324, "T_horizon": 7.0, "n_route": 3, "track_rms": 0.0019350800867929015, "xfer_goal": 0.1857834599223052, "t_build": 0.199300326872617, "t_relax": 279.5303329201415, "mosek_s": 278.8150177001953, "t_extract": 8.746669199783355, "t_refine": 0.8921591038815677, "t_xfer": 12.078035295940936, "max_clique": 13, "n_cliques": 211, "N": 30, "dt": 0.1, "F_max": 0.16666666666666666}, "r_T": 0.1857834599223052, "r_H": 0.18620754748575494, "finite": true, "held_task": false, "r": 0.1857834599223052, "success": false, "r_T_half": 0.19173113316422966, "r_H_half": 0.19212868345749748, "r_half": 0.19173113316422966, "robust": false, "wall": "2026-12-01 20:16:11"}
+	Command being timed: "timeout 1700 ../../../../.venv/bin/python run_baseline.py --method spot --task PushT2dHard --seeds 0 --label spot_dbg --out ../results/spot_dbg.jsonl"
+	User time (seconds): 791.31
+	System time (seconds): 32.03
+	Percent of CPU this job got: 251%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 5:27.61
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 11658956
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 4
+	Minor (reclaiming a frame) page faults: 323705
+	Voluntary context switches: 102565
+	Involuntary context switches: 20115571
+	Swaps: 0
+	File system inputs: 0
+	File system outputs: 1912
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

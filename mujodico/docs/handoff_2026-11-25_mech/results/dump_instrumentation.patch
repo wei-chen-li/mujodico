@@ -1,0 +1,61 @@
+--- handoff_2026-11-23_bench/scripts/lfddp_v_bench.py	2026-11-25 18:50:10.000000000 -0500
++++ handoff_2026-11-25_mech/scripts/lfddp_v_dump.py	2026-11-25 20:26:32.000000000 -0500
+@@ -37,6 +37,15 @@
+   os.environ['XLA_FLAGS'] = (os.environ.get('XLA_FLAGS', '') + ' --xla_force_host_platform_device_count=16').strip()
+ import numpy as np
+ import jax, jax.numpy as jp
++_DUMP = os.environ.get('DUMP'); _DUMP_MAX = int(os.environ.get('DUMP_MAX_DDP', '0') or 0); _DREC = []; _DSEED = [None]
++def _dump(kind, **kw):
++  if not _DUMP: return
++  sd_ = globals().get('seed', 0)
++  if _DSEED[0] != sd_:
++    _DSEED[0] = sd_; _DREC.clear()
++  _DREC.append(dict(kind=kind, seed=sd_, **{k_: np.asarray(v_) for k_, v_ in kw.items()}))
++  import pickle
++  with open(_DUMP.format(seed=sd_), 'wb') as fh_: pickle.dump(_DREC, fh_)
+ H_ = '/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs'
+ sys.path.insert(0, H_ + '/handoff_2026-11-22/scripts')
+ sys.path.insert(0, H_ + '/handoff_2026-11-14/followup/scripts')
+@@ -321,7 +330,7 @@
+   _LMF = {1.0: 0.25, 0.5: 1.0, 0.25: 3.0, 0.1: 10.0, 0.03: 30.0}
+   LMF = {a_: _LMF.get(a_, 0.25 if a_ >= 1.0 else min(30.0, 0.75 / a_)) for a_ in ALPHAS}
+   S = None; SL = None
+-  for seed in range(a, b):
++  for seed in ([int(v_) for v_ in os.environ['SEEDS'].split(',')] if os.environ.get('SEEDS') else range(a, b)):
+     task = make_task(name, seed)
+     if S is None:
+       PHip = dict(smoothing=sig0, iters=10, hess=[ip_hess, 0, 0], mu_init=ip_mu, mu_min=ip_mumin)
+@@ -685,6 +694,7 @@
+               mis = True
+             P_rec, R_rec = min(P_rec, p), min(R_rec, r)
+           stream.append((it_ip, round(p, 5), round(r, 5)))
++          _dump('ip', it=it_ip, sig=sig_, p=p, r=r, X=Sip.cur.x, W=Sip.cur.w, Uro=Wg)
+           if r < r_inc:
+             first_resp = last_acc == 0
+             r_inc, u_inc, last_acc = r, toB(Wg), it_ip
+@@ -765,6 +775,7 @@
+       last_prog = 0; r_prog = r_inc
+       P_rec = None; R_rec = None; alpha = None; last_change = 0; n_cycle = 0; n_v = 0
+       J = float(S._cost(X, U, C, toB(P), toB(jp.asarray(mu))))
++      _dump('ddp0', it=0, sig=sig, mu=mu, boosts=boosts, J=J, r=r_inc, X=X, U=U, C=C, Uinc=u_inc)
+       while it < budget + v_budget * n_v and handoff != 'done' and r_inc > stop_tol and ip_its + it < total_budget + v_budget * n_v \
+           and not (_rob and its_ok is not None and ip_its + it - its_ok > _rob_extra):
+         # 2026-11-24 LPEC screening (env LPEC_PROBE > 0): an LPEC round's re-solve is a probe of LPEC_PROBE iterations
+@@ -903,6 +914,8 @@
+         mis = False
+         if accepted:
+           X, U, C, J = Xn, Un, Cn, Jn; lam = lam_n
++          _dump('ddp', it=it, sig=sig, mu=mu, boosts=boosts, J=J, alpha=alpha, reg=reg, d1=d1, d2=d2, X=X, U=U, C=C, k=k, G0=G0)
++          if _DUMP_MAX and it >= _DUMP_MAX: print('DUMP_MAX reached', flush=True); os._exit(0)
+           reg = min(max(reg * LMF[alpha], 1e-9), 1e6) if lm else max(reg / 3.0, 1e-9)
+           n_acc += 1
+           if n_acc % ro_every == 0:
+@@ -933,6 +946,8 @@
+                   mis = True
+                 P_rec, R_rec = min(P_rec, p), min(R_rec, r)
+             trace.append((it, sig, boosts, round(J, 5), round(r, 5), round(r_inc, 5), alpha, reg))
++            _dump('ro', it=it, r=r, r_inc=r_inc, cand=cand)
++            print('TRACE', trace[-1], flush=True)
+         else:
+           conv = True
+         if r_inc <= stop_tol:

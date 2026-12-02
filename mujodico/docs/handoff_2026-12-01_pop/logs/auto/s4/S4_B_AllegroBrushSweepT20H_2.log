@@ -1,0 +1,27 @@
+bodies: brush(free, tool, 28 g), deb0(slide, target, 10 g), deb1(slide, target, 10 g)
+env candidates: deb0:deb0-env, deb1:deb1-env, tool sup0 table, tool sup1 table, tool sup2 table (5)
+body-body candidates: deb0:deb0-brush:br_head mu 0.50, deb1:deb1-brush:br_head mu 0.50
+  deb0: damping [0.15 0.15], range [None, None], gravcomp 0.0
+  deb1: damping [0.15 0.15], range [None, None], gravcomp 0.0
+rest metric 1.7348225847475045
+tool object path: straight
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+cand 1: lead estimate 4 (first work knot 7) -> leads [4, 6]
+cand 1 lead 4: kl 4, windows {1: (8, 13), 2: (8, 13)}, tool-guess residual cost {9: np.float64(0.0033), 10: np.float64(0.0001), 11: np.float64(0.0), 12: np.float64(0.0), 13: np.float64(0.0), 14: np.float64(0.0)}
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/auto_e2e_multi.py", line 308, in <module>
+    ok=bool(best and best[0]['ok']), robust=bool(best and best[0]['ok'] and best[0].get('final_fine', 9) < 0.01))
+               ^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/auto_e2e_multi.py", line 262, in main
+    for lead in leads:
+              ^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/abstract_multi.py", line 191, in solve_multi
+    if np.abs(Cc @ Vt[1]).max() < PIVOT_TOL and np.abs(Cc @ Vt[2]).max() < PIVOT_TOL: pivot = Vt[0]
+                                                            ~~^^^
+IndexError: index 2 is out of bounds for axis 0 with size 2

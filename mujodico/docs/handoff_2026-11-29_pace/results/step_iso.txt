@@ -1,0 +1,18 @@
+state k=76: A pos [26.6 11.1 27.3] mm, A speed 0.007 m/s; recorded k+1 speed 1.22
+1. reproduce (true law, 1 step)                  A vel after the step  1.22 m/s  ([-0.86 -0.8  -0.32])  A moved  60.9 mm
+2a. knockout: pads -> nothing                    A vel after the step  0.04 m/s  ([ 0.03  0.02 -0.03])  A moved   2.2 mm
+2b. knockout: table -> nothing                   A vel after the step  0.08 m/s  ([-0.07 -0.04 -0.02])  A moved   4.1 mm
+2c. knockout: block -> nothing                   A vel after the step  0.10 m/s  ([-0.08  0.05  0.03])  A moved   5.2 mm
+3. same step as 2 substeps (dt/2)                A vel after the step  0.06 m/s  ([0.01 0.03 0.06])  A moved   2.4 mm
+3. same step as 5 substeps (dt/5)                A vel after the step  0.10 m/s  ([-0.03  0.06  0.07])  A moved   2.8 mm
+4. native MuJoCo (sim_c), 1 step                 A vel after the step  0.48 m/s  ([-0.38  0.15 -0.24])  A moved  23.8 mm
+4b. native MuJoCo, 10 substeps                   A vel after the step  0.07 m/s  ([-0.03  0.04 -0.06])  A moved   4.5 mm
+state k=75: A pos [26.3  8.3 26.8] mm, A speed 0.041 m/s; recorded k+1 speed 1.66
+1. reproduce (true law, 1 step)                  A vel after the step  1.66 m/s  ([-1.15 -1.06 -0.55])  A moved  82.9 mm
+2a. knockout: pads -> nothing                    A vel after the step  0.04 m/s  ([ 0.01 -0.   -0.04])  A moved   2.0 mm
+2b. knockout: table -> nothing                   A vel after the step  0.01 m/s  ([-0.    0.01 -0.01])  A moved   0.6 mm
+2c. knockout: block -> nothing                   A vel after the step  0.03 m/s  ([-0.03  0.01 -0.  ])  A moved   1.5 mm
+3. same step as 2 substeps (dt/2)                A vel after the step  0.04 m/s  ([-0.03 -0.02  0.01])  A moved   1.0 mm
+3. same step as 5 substeps (dt/5)                A vel after the step  0.07 m/s  ([-0.05 -0.04  0.02])  A moved   1.3 mm
+4. native MuJoCo (sim_c), 1 step                 A vel after the step  0.48 m/s  ([ 0.01  0.04 -0.48])  A moved  23.9 mm
+4b. native MuJoCo, 10 substeps                   A vel after the step  0.11 m/s  ([-0.08 -0.04  0.06])  A moved   2.1 mm

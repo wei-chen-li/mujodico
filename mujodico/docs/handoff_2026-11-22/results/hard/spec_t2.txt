@@ -1,0 +1,5 @@
+0 l PushT2d 0:6 PLFmu hard --mu0 1e-2 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true --lin-dev cpu
+0 l PushT2dHard 0:6 PLFmu hard --mu0 1e-2 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true --lin-dev cpu
+0 r PushT2dHardLong 0:6 F5 hard --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.1 --kmin 2 --project lqr
+0 p PushT2dHardLong 0:6 PIP4F hard --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3 --readout lqr
+0 l PushT2dHardLong 0:6 PLFmu hard --mu0 1e-2 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true --lin-dev cpu

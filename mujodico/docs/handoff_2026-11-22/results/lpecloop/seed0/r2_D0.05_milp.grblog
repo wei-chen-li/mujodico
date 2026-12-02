@@ -1,0 +1,80 @@
+
+Gurobi 13.0.3 (linux64) logging started Sun Nov 22 22:57:07 2026
+
+Set parameter LogFile to value "mujodico/docs/handoff_2026-11-22/results/lpecloop/seed0/r2_D0.05_milp.grblog"
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.3 LTS")
+
+CPU model: Intel(R) Core(TM) Ultra 7 265KF, instruction set [SSE2|AVX|AVX2]
+Thread count: 20 physical cores, 20 logical processors, using up to 20 threads
+
+Non-default parameters:
+TimeLimit  300
+DualReductions  0
+LogToConsole  0
+
+Optimize a model with 13174 rows, 16390 columns and 343809 nonzeros (Min)
+Model fingerprint: 0x65db0ff6
+Model has 4114 linear objective coefficients
+Variable types: 16361 continuous, 29 integer (29 binary)
+Coefficient statistics:
+  Matrix range     [1e-09, 3e+03]
+  Objective range  [3e-14, 4e+02]
+  Bounds range     [3e-05, 5e+01]
+  RHS range        [7e-24, 5e-02]
+Warning: Model contains large matrix coefficient range
+         Consider reformulating model or setting NumericFocus parameter
+         to avoid numerical issues.
+
+Presolve removed 30 rows and 75 columns
+Presolve time: 0.29s
+Presolved: 13144 rows, 16315 columns, 315972 nonzeros
+Variable types: 16286 continuous, 29 integer (29 binary)
+Root relaxation presolved: 13136 rows, 16315 columns, 315887 nonzeros
+
+Deterministic concurrent LP optimizer: primal and dual simplex
+Showing primal log only...
+
+Warning: Markowitz tolerance tightened to 0.5
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   18705    7.8504995e+01   7.696914e+01   8.990208e+08      5s
+Concurrent spin time: 1.14s (can be avoided by choosing Method=3)
+
+Solved with dual simplex
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   15255   -1.4657286e+01   0.000000e+00   0.000000e+00      8s
+
+Extra simplex iterations after uncrush: 2
+
+Root relaxation: objective -1.465729e+01, 15255 iterations, 7.32 seconds (21.77 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0  -14.65729    0   13          -  -14.65729      -     -    7s
+     0     0  -14.64963    0   12          -  -14.64963      -     -    9s
+     0     0  -14.64963    0   12          -  -14.64963      -     -    9s
+     0     2  -14.64963    0   12          -  -14.64963      -     -   10s
+*  235   245              12     -10.3266746  -13.41696  29.9%  38.5   14s
+*  311   290              16     -12.0075214  -13.41696  11.7%  35.0   14s
+*  317   290              15     -12.2612652  -13.41696  9.43%  34.5   14s
+*  407   264              16     -12.5448010  -13.34740  6.40%  30.5   14s
+*  421   264              16     -12.6334856  -13.34740  5.65%  29.9   14s
+*  428   264              14     -12.7183841  -13.34740  4.95%  29.5   14s
+H  439   219                     -12.9455587  -13.34740  3.10%  29.0   15s
+
+Explored 622 nodes (28316 simplex iterations) in 15.78 seconds (41.88 work units)
+Thread count was 20 (of 20 available processors)
+
+Solution count 8: -12.9456 -12.9456 -12.7184 ... -10.3267
+No other solutions better than -12.9456
+
+Optimal solution found (tolerance 1.00e-04)
+Warning: max constraint violation (1.4559e-06) exceeds tolerance
+Warning: max bound violation (3.2182e-06) exceeds tolerance
+Best objective -1.294555883700e+01, best bound -1.294555874490e+01, gap 0.0000%

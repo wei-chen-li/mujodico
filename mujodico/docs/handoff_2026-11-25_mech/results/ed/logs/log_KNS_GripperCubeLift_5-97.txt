@@ -1,0 +1,46 @@
+round patch: {'ROUND_G': 1.0, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'normal'}
+closure patch: {'w': 0.3, 'ell': 0.05, 'g': 0.0, 'softmin': 'mean', 'tier': 'A0', 'dirs': 'force', 'obj': 'uniform', 'objects': ['cubeA'], 'geoms': [['pad0', 'pad1', 'padr0', 'padr1']]}
+closure patch: {'w': 0.3, 'ell': 0.05, 'g': 0.0, 'softmin': 'mean', 'tier': 'A0', 'dirs': 'force', 'obj': 'uniform', 'objects': ['cubeA'], 'geoms': [['pad0', 'pad1', 'padr0', 'padr1']]}
+closure patch: {'w': 0.3, 'ell': 0.05, 'g': 0.0, 'softmin': 'mean', 'tier': 'A0', 'dirs': 'force', 'obj': 'uniform', 'objects': ['cubeA'], 'geoms': [['pad0', 'pad1', 'padr0', 'padr1']]}
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+TRACE (3, 1.0, 2, 2563.88074, 0.63849, 0.63849, 1.0, 62.5)
+TRACE (16, 0.1, 1, 300.40148, 0.63849, 0.63849, 1.0, 750.0)
+TRACE (18, 0.1, 1, 299.73471, 0.63879, 0.63849, 1.0, 46.875)
+TRACE (20, 0.1, 1, 299.04048, 0.63859, 0.63849, 0.25, 351.5625)
+TRACE (22, 0.1, 1, 298.84366, 0.63853, 0.63849, 1.0, 263.671875)
+TRACE (24, 0.1, 1, 298.62297, 0.63852, 0.63849, 1.0, 659.1796875)
+TRACE (26, 0.1, 1, 298.53798, 0.63854, 0.63849, 1.0, 1647.94921875)
+TRACE (28, 0.1, 1, 298.41393, 0.63851, 0.63849, 0.1, 4119.873046875)
+TRACE (30, 0.1, 1, 298.25636, 0.63852, 0.63849, 1.0, 1029.96826171875)
+TRACE (33, 0.1, 2, 2598.24379, 0.63849, 0.63849, 0.03, 3000.0)
+{"select_key": null, "task": "GripperCubeLift", "label": "KNS", "seed": 5, "true_goal": 0.638490320035695, "true_ok": false, "it": 41, "ip_its": 361, "its_ok": null, "t_ok": null, "reason": "exhausted", "handoff": "cap", "time": 891.9928279791493, "diag": {"sig": 0.001, "mu": 0.001, "boosts": 2, "plan_goal_sigmin": 0.6384903231306389, "plan_goal_sig": 0.6384903231306389, "term_cost": 25.539612925225555, "barrier": 6.177003175592879, "true_vs_plan_state_gap": 0.00046663535206738216}, "timing": {"ip": 598.946, "lin": 81.67, "bwd": 1.73, "fwd": 69.522, "true": 70.931, "xfer": 0.027, "ro": 0.0, "n_bwd": 191, "n_ls": 20}, "events": [["handoff-cap", 42, 1.0, 1], ["handoff-from", "iterate"], ["converged-boost", 1, 2], ["converged-sharpen", 4, 0.1], ["converged-sharpen", 5, 0.010000000000000002], ["converged-sharpen", 6, 0.0010000000000000002], ["cycle-stall", 7, 20], ["cycle-stall", 8, 20], ["vcycle-cap", 9, 80, 1.0, 0.6385, 0.6385], ["converged-boost", 10, 2], ["converged-sharpen", 11, 0.1], ["converged-sharpen", 12, 0.010000000000000002], ["converged-sharpen", 13, 0.0010000000000000002], ["vcycle-cap", 14, 80, 0.1, 0.6385, 0.6385], ["converged-boost", 32, 2], ["converged-sharpen", 34, 0.010000000000000002], ["converged-sharpen", 35, 0.0010000000000000002], ["vcycle-cap", 36, 80, 0.01, 0.6385, 0.6385], ["converged-boost", 37, 2], ["converged-sharpen", 38, 0.001], ["vcycle-cap", 39, 39, 0.001, 0.6385, 0.6385], ["converged-boost", 40, 2]], "cycles": 4, "fine_cycles": 2, "cyc_log": [{"cyc": 1, "it": 9, "sig": 1.0, "its": 80, "hand": "cap", "start": 0.638490320035695, "after_ip": 0.638490320035695, "jc": 0, "accs": [0.0, 0.0, 0.0, 0.013, 1.865]}, {"cyc": 2, "it": 14, "sig": 0.1, "its": 80, "hand": "cap", "start": 0.638490320035695, "after_ip": 0.638490320035695, "jc": 1, "accs": [0.0, 0.0, 0.0, 0.013, 1.865]}, {"cyc": 3, "it": 36, "sig": 0.01, "its": 80, "hand": "cap", "start": 0.638490320035695, "after_ip": 0.638490320035695, "jc": 2, "accs": [0.0, 0.0, 0.0, 0.013, 1.865]}, {"cyc": 4, "it": 39, "sig": 0.001, "its": 39, "hand": "cap", "start": 0.638490320035695, "after_ip": 0.638490320035695, "jc": 3, "accs": [0.0, 0.0, 0.0, 0.013, 1.865]}], "lpec": [{"delta": 0.05, "nbi": 0, "t_lpec": 88.4, "stop": "B-stationary"}], "r_round0": 0.638490320035695, "robust": null}
+TRACE (2, 1.0, 1, 1543431.41835, 5.8366, 0.63849, 0.5, 25.0)
+TRACE (4, 1.0, 1, 991583.35792, 11.8116, 0.63849, 1.0, 62.5)
+TRACE (6, 1.0, 1, 791679.1838, 9.30162, 0.63849, 0.5, 15.625)
+TRACE (8, 1.0, 1, 462473.87169, 8.74003, 0.63849, 0.5, 3.90625)
+TRACE (10, 1.0, 1, 405199.50014, 2.68287, 0.63849, 0.03, 292.96875)
+TRACE (12, 1.0, 1, 368858.03508, 3.31446, 0.63849, 0.25, 878.90625)
+TRACE (14, 1.0, 1, 346603.96494, 1.59937, 0.63849, 0.03, 65917.96875)
+TRACE (16, 1.0, 1, 342112.77653, 1.80986, 0.63849, 0.25, 49438.4765625)
+TRACE (18, 1.0, 1, 341249.89643, 2.1055, 0.63849, 0.25, 37078.857421875)
+TRACE (20, 1.0, 1, 340884.89238, 1.96923, 0.63849, 0.25, 27809.14306640625)
+TRACE (22, 1.0, 2, 2565.3897, 0.63849, 0.63849, 1.0, 6.25)
+TRACE (25, 0.1, 2, 2596.28909, 0.63849, 0.63849, 1.0, 2.5)
+TRACE (29, 0.0010000000000000002, 2, 2596.70484, 0.63849, 0.63849, 1.0, 2.5)
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/plfv_dump.py", line 69, in <module>
+    runpy.run_path(os.path.abspath(LF), run_name='__main__')
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 1099, in <module>
+    best = run_round(U_from, False); tot_it, tot_ip = best['it'], best['ip_its']
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 1019, in run_round
+    Sip, hand, its_c = explore(u_inc, Xr, Cr, sig, boosts, ip_cycle, ro_lqr=(ip_ro == 'lqr' and ip_ro_scope == 'all'))
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 724, in explore
+    _dump('ip', it=it_ip, sig=sig_, p=p, r=r, X=Sip.cur.x, W=Sip.cur.w, Uro=Wg)
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 50, in _dump
+    with open(_DUMP.format(seed=sd_), 'wb') as fh_: pickle.dump(_DREC, fh_)
+OSError: [Errno 122] Disk quota exceeded

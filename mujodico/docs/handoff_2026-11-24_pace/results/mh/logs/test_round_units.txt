@@ -1,0 +1,22 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-25-2026 10:16:02
+Job ID:    7317267
+User ID:   gchou3
+Account:   gtisc
+Job name:  bash
+Partition: ice-cpu
+QOS:       
+---------------------------------------
+U-A1 max|d|,|p|,|frame| [0.0, 0.0, 0.0]
+U-A2 cube g=1 vs sphere-sphere max err 5.551115123125783e-17
+U-A2 bar g=1 vs capsule max err 4.163336342344337e-17
+U-A3 non-finite (3000 pts x val/grad/hess) 0
+U-A6 non-robot pairs max|d| (g=1 robot) 0.0
+judge (ffm -1, gj 0) max|d| vs sharp 0.0
+rounded-minus-sharp gap on pad-cubeA pairs (median, max) mm [6.211043978354685, 18.276338006848775]
+U-A5 g=1.0 mult=1 max|lifted - true_step| 0.0
+U-A5 g=1.0 mult=0.001 max|lifted - true_step| 0.0
+U-A5 g=0.5 mult=1 max|lifted - true_step| 0.0
+U-A5 g=0.5 mult=0.001 max|lifted - true_step| 0.0
+U-A8 law-Jacobian 50 states, g=0.0 (ms) 34.39
+U-A8 law-Jacobian 50 states, g=1.0 (ms) 52.27

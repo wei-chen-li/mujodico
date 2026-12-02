@@ -1,0 +1,11 @@
+0 l FingersSphere2dRandomizedHardLong 0:6 LFw20 lf_warm --mu0 1e-3 --warm-ip 20
+0 l FingersSphere2dRandomizedHardLong 0:6 LFw10 lf_warm --mu0 1e-3 --warm-ip 10
+0 l PushSphere2d 0:6 LFw20 lf_warm --mu0 1e-2 --warm-ip 20
+0 p FingersSphere2dRandomizedHardLong 0:24 PIP4a gate_pip2 --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1
+0 p AllegroBallTableHard 0:10 PIP4a gate_pip2 --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1
+0 p PushSphere2d 0:10 PIP4a gate_pip2 --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1
+0 p PushMultiSphere2d 0:6 PIP4a gate_pip2 --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1
+0 p FingersSphere2dRandomized 0:24 PIP4a gate_pip2 --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1
+0 p PushSphere2dHard 0:10 PIP4a gate_pip2 --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1
+0 p PushBox2d 0:6 PIP4al gate_pip2 --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1 --readout lqr
+0 p PushSquareKnobTable 0:20 PIP4ak10 gate_pip2 --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1 --sig0 10 --mu 0.1 --mu-min 0.1 --readout lqr

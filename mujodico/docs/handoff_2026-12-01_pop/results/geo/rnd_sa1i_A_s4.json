@@ -1,0 +1,80 @@
+{
+ "model": "pinch_lift",
+ "N": 15,
+ "seed": 4,
+ "kw": {
+  "dmax": 0.03,
+  "pad_dz": 0.02,
+  "yaw": false
+ },
+ "prior": "moments",
+ "sampler": "markov",
+ "K": 32,
+ "n_base": 4,
+ "base_feasible": 0,
+ "n_eval": 4,
+ "log": [
+  {
+   "tag": "viterbi",
+   "modes": [
+    "553000000000000",
+    "444411111111111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.002062949440590653,
+   "status": "Infeasible_Problem_Detected",
+   "s": 1.24,
+   "cls": null,
+   "t": 4.5
+  },
+  {
+   "tag": "ffbs1_6",
+   "modes": [
+    "553000000000000",
+    "554411111111111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.0020767671463537848,
+   "status": "Infeasible_Problem_Detected",
+   "s": 0.57,
+   "cls": null,
+   "t": 4.5
+  },
+  {
+   "tag": "ffbs1_8",
+   "modes": [
+    "553000000000000",
+    "544411111111111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.002085679351662678,
+   "status": "Infeasible_Problem_Detected",
+   "s": 0.45,
+   "cls": null,
+   "t": 4.5
+  },
+  {
+   "tag": "ffbs1_46",
+   "modes": [
+    "553000000000000",
+    "454411111111111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.00208568470284242,
+   "status": "Infeasible_Problem_Detected",
+   "s": 1.94,
+   "cls": null,
+   "t": 4.5
+  }
+ ],
+ "base_cls": {
+  "LIFT-HELD": 0,
+  "ONE-SIDED": 0,
+  "NONE": 0
+ },
+ "total_s": 4.525358366779983
+}

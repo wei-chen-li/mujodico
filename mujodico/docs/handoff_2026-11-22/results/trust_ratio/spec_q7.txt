@@ -1,0 +1,21 @@
+0 r FingersSphere2dRandomizedHardLong 0:24 F3a gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2
+0 r FingersSphere2dRandomized 0:24 F3a gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2
+0 r PushSphere2d 0:10 F3a gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2
+0 r PushSphere2dHard 0:10 F3a gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2
+0 r AllegroBallTableHard 0:10 F3a gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2
+0 r PushMultiSphere2d 0:6 F3a gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2
+0 r PushBox2d 0:6 F3pa gate --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2 --project lqr
+0 r PushSquareKnobTable 0:20 F310pa gate --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2 --ladder 10,1,0.1,0.01,0.001 --descend-on-stall --project lqr
+0 r FingersSphere2dRandomizedHardLong 0:24 F3b gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2
+0 r FingersSphere2dRandomized 0:24 F3b gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2
+0 r PushSphere2d 0:10 F3b gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2
+0 r PushSphere2dHard 0:10 F3b gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2
+0 r AllegroBallTableHard 0:10 F3b gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2
+0 r PushMultiSphere2d 0:6 F3b gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2
+0 r PushBox2d 0:6 F3pb gate --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2 --project lqr
+0 r PushSquareKnobTable 0:20 F310pb gate --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2 --ladder 10,1,0.1,0.01,0.001 --descend-on-stall --project lqr
+0 r PushSquareKnobTable 0:20 KV gate --mu0 0.1 --project lqr --start true --k 50 --budget 200 --disc-mode last --disc [{"smoothing":100,"iters":75,"mu_init":0.1,"mu_min":0.1},{"smoothing":10,"iters":75,"mu_init":0.1,"mu_min":0.1}]
+0 r PushSquareKnobTable 0:20 KVf gate --mu0 0.1 --project lqr --start true --k 50 --budget 200 --disc-mode last --disc [{"smoothing":100,"iters":75,"mu_init":0.1,"mu_min":0.1},{"smoothing":10,"iters":75,"mu_init":0.1,"mu_min":0.1}] --roll-cpu 1 --stop-tol 0.003 --post-ok 2
+0 r PushCircularKnob 0:3 F3 heldout --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2
+0 r FingerCircularKnob 0:1 F3 heldout --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2
+0 r AllegroBallTiltLargeC 0:3 F3 heldout --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --kmin 2

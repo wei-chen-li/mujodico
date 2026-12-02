@@ -1,0 +1,12 @@
+(a) LF1: max |dx| patched vs unpatched judge rollout
+   s41: 6.98e-02   metric 0.0006 -> 0.0005
+   s44: 2.57e-03   metric 0.0004 -> 0.0004
+   s47: 3.69e-03   metric 0.0006 -> 0.0006
+   s51: 5.40e-04   metric 0.0005 -> 0.0005
+   s57: 2.30e-03   metric 0.0009 -> 0.0009
+(b) launch events: cube A speed after the step, unpatched -> patched
+   E2K3A s1 k54: 2.17 -> 0.007 m/s;  whole plan peak cube speed 2.17 -> 0.01;  final metric 1.426 -> 4.366
+   E1K3A s4 k75: 1.66 -> 0.011 m/s;  whole plan peak cube speed 1.66 -> 0.34;  final metric 2.412 -> 9.624
+   BF2A s0 k132: 1.92 -> 0.006 m/s;  whole plan peak cube speed 1.92 -> 0.09;  final metric 0.464 -> 3.567
+(c) Jacobian of the patched true_step
+   jacfwd finite: False, max |J| nan; FD rel. error on 4 columns [nan nan nan nan]

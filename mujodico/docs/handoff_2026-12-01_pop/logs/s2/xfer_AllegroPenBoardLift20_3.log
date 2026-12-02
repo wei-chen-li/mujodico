@@ -1,0 +1,15 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-02-2026 09:10:41
+Job ID:    7481680
+User ID:   gchou3
+Account:   gtisc
+Job name:  bash
+Partition: ice-cpu
+QOS:       
+---------------------------------------
+/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/test_s2_transfer.py:36: RuntimeWarning: All-NaN slice encountered
+  drb = max(float(np.nanmax(np.abs(XB[i][-1] - sim_true(S.task, r['us'])[-1]))) for i, r in enumerate(REC))
+LIGHT {"t_light_cold": 6.9, "maxdiff_light_dt": 0.0, "maxdiff_light_dt2": 0.0, "per_rollout_sim_true": 0.115, "per_rollout_light": 0.116, "rollout_batch_compile": 10.9, "rollout_batch_run": 0.77, "maxdiff_batch_final": 1.7223296655544118e-07}
+FASTIK {"t_ik": 16.7, "t_fastik": 7.7, "maxdiff_X": 0.0, "errs_equal": true}
+plans 5 warm-up (compile) 29.9
+S2XFER {"task": "AllegroPenBoardLift20", "seed": 3, "plans": 5, "workers": 8, "t_warm": 29.9, "t_serial": 82.8, "t_batch": 11.5, "t_batch_rollouts": 11.7, "speedup": 7.2, "speedup_batched_rollouts": 7.1, "serial_vs_recorded_final": [[4.5077, 4.5077], [NaN, NaN], [NaN, NaN], [3.868029, 3.868029], [7.779598, 7.779598]], "batch_max_dus_dfinal_outs_identical": [0.0, 0.0, false], "batchroll_max_dus_dfinal_outs_identical": [2.888050426308464e-07, 0.00014684066769365955, false], "finals_batchroll": [4.5077, NaN, NaN, 3.868029, 7.779745], "fpos": [0, 0, 0, 0, 0]}

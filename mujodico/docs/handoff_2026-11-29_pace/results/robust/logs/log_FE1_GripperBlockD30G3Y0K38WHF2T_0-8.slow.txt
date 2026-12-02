@@ -1,0 +1,36 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperBlockD30G3Y0K38WHM03F2T'}
+EXPORT_PATCHED: export cache ON (default dir), salt 6ef978453c40 over 22 docs modules, flags ['GripperBlockD30G3Y0K38WHF2T', '--warm', 'pip', '--warm-ip', '80', '--lm', '1', '--mistrust', '1', '--dwell', '10', '--par-ls', '1', '--ro-every', '2', '--cycle', '2', '--mu0', '1e-3', '--vcycle', '10', '--v-budget', '400', '--v-guard', '3', '--ip-readout', 'lqr', '--v-level', 'tr', '--v-reset', 'always', '--prog-stall', '1', '--v-bud-cycle', '1', '--v-restart', 'auto', '--ip-hess-cycle', '0', '--lpec', '6', '--lpec-solver', 'fast', '--lpec-par', '3', '--lpec-par-lazy', '1', '--ip-guard', '1', '--ip-cap-first', '330', '--ip-guard-tau', '0.3', '--handoff-from', 'autobest', '--effort-amax', '1.0', '--effort-act', '6,7', '--ip-reproject', '8', '--ip-cap-first', '660'], 106 env vars
+hold_patch: robot-rest weight 1.0; goal held over the last 10 stages (clock qpos 22, t >= 4.237 s), weight 1/11 each
+hold_patch: robot-rest weight 1.0; goal held over the last 10 stages (clock qpos 22, t >= 4.237 s), weight 1/11 each
+hold_patch: robot-rest weight 1.0; goal held over the last 10 stages (clock qpos 22, t >= 4.237 s), weight 1/11 each
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+hold_patch: robot-rest weight 1.0; goal held over the last 10 stages (clock qpos 22, t >= 4.237 s), weight 1/11 each
+BLUR_SCHED: 1:320:100 early model margin 0.010000002000000001
+hold_patch: robot-rest weight 1.0; goal held over the last 10 stages (clock qpos 22, t >= 4.369 s), weight 1/11 each
+JUDGE_FINE: dt 0.025 -> 0.0125, horizon 180 -> 360
+VGUARD: free bodies 2, |xy| <= 0.5 m, z <= 0.5 m, speed <= 3.0 m/s, ang speed <= inf rad/s, penalty 10.0
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 11.0727, 11.0727] acq [0.556, 0.556, 2.237, 0.195, 0.195, 0.049, 11.073, 11.073]
+E1130 22:31:28.301390 1073517 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_call for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 22:34:37.959732 1072907 slow_operation_alarm.cc:140] The operation took 5m9.659267444s
+
+********************************
+[Compiling module jit_call for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+TRACE (3, 0.1, 1, 1054.37969, 16.78693, 0.65838, 0.03, 90.0)
+TRACE (5, 0.1, 1, 625.82944, 11.43443, 0.65838, 0.1, 9000.0)
+TRACE (7, 0.1, 1, 411.27738, 9.20683, 0.65838, 0.1, 22500.0)
+TRACE (9, 0.1, 1, 375.96516, 9.74659, 0.65838, 1.0, 168750.0)
+TRACE (11, 0.1, 1, 335.6138, 1.35363, 0.65838, 1.0, 126562.5)
+TRACE (13, 0.1, 1, 334.02193, 1.87325, 0.65838, 0.1, 1000000.0)
+TRACE (15, 0.1, 1, 323.79269, 11.54644, 0.65838, 1.0, 62500.0)
+TRACE (17, 0.1, 1, 315.91889, 1.7766, 0.65838, 0.1, 1000000.0)
+TRACE (19, 0.1, 1, 309.98876, 2.99272, 0.65838, 1.0, 250000.0)
+TRACE (21, 0.1, 1, 281.33282, 1.7342, 0.65838, 1.0, 15625.0)
+TRACE (23, 0.1, 2, 3668.87694, 2.15002, 0.65838, 0.03, 90.0)
+TRACE (25, 0.1, 2, 3132.96113, 2.16804, 0.65838, 0.03, 81000.0)
+TRACE (27, 0.1, 2, 2374.24246, 12.24195, 0.65838, 0.25, 729000.0)
+TRACE (29, 0.1, 2, 1062.49243, 10.63182, 0.65838, 1.0, 45562.5)

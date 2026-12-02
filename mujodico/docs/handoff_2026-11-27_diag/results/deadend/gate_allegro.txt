@@ -1,0 +1,27 @@
+AllegroCube s 0 k   3/10 metric 0.0455 REACHABLE frac 1.00 feasible ['object:straight'] | used 11 env 4 | object:straight:feasible (mode 1, frac 1.00) object:full:skip (frac 0.04) object:lin:skip (frac 0.04) object:z:skip (frac 0.00) object:xy:skip (frac 0.04) object:rot:skip (frac 0.96)
+AllegroCube s 0 k   5/10 metric 0.0450 REACHABLE frac 1.00 feasible ['object:straight'] | used 11 env 4 | object:straight:feasible (mode 1, frac 1.00) object:full:skip (frac 0.23) object:lin:skip (frac 0.23) object:z:skip (frac 0.00) object:xy:skip (frac 0.23) object:rot:skip (frac 0.77)
+AllegroCube s 0 k   6/10 metric 0.0340 REACHABLE frac 1.00 feasible ['object:straight'] | used 11 env 4 | object:straight:feasible (mode 1, frac 1.00) object:full:skip (frac 0.26) object:lin:skip (frac 0.26) object:z:skip (frac 0.00) object:xy:skip (frac 0.26) object:rot:skip (frac 0.74)
+AllegroCube s 0 k  10/10 metric 0.0014 REACHABLE frac 1.00 feasible ['object:straight'] | used 11 env 4 | object:straight:feasible (mode 1, frac 1.00) object:full:skip (frac 0.58) object:lin:skip (frac 0.58) object:z:skip (frac 0.00) object:xy:skip (frac 0.58) object:rot:skip (frac 0.42)
+AllegroCube s 1 k   3/10 metric 0.0471 REACHABLE frac 1.00 feasible ['object:straight'] | used 11 env 4 | object:straight:feasible (mode 1, frac 1.00) object:full:skip (frac 0.00) object:lin:skip (frac 0.00) object:z:skip (frac 0.00) object:xy:skip (frac 0.00) object:rot:skip (frac 1.00)
+AllegroCube s 1 k   5/10 metric 0.0418 REACHABLE frac 1.00 feasible ['object:straight'] | used 11 env 3 | object:straight:feasible (mode 1, frac 1.00) object:full:skip (frac 0.03) object:lin:skip (frac 0.03) object:z:skip (frac 0.00) object:xy:skip (frac 0.03) object:rot:skip (frac 0.97)
+AllegroCube s 1 k   6/10 metric 0.0327 REACHABLE frac 1.00 feasible ['object:straight'] | used 11 env 3 | object:straight:feasible (mode 1, frac 1.00) object:full:skip (frac 0.03) object:lin:skip (frac 0.03) object:z:skip (frac 0.00) object:xy:skip (frac 0.03) object:rot:skip (frac 0.97)
+AllegroCube s 1 k  10/10 metric 0.0025 REACHABLE frac 0.66 feasible ['object:z', 'object:rot'] | used 11 env 3 | object:straight:blocked by  (frac 1.00) object:full:blocked by  (frac 0.34) object:lin:blocked by  (frac 0.34) object:z:feasible (mode 3, frac 0.00) object:xy:blocked by  (frac 0.33) object:rot:feasible (mode 3, frac 0.66)
+== gate AllegroCube: dead-end 0/6 unsolved states
+AllegroPen s 0 k  66/200 metric 0.2897 REACHABLE frac 0.99 feasible ['object:full'] | used 68 env 1 | object:straight:blocked by  (frac 1.00) object:full:feasible (mode 38, frac 0.99) object:lin:skip (frac 0.99) object:z:skip (frac 0.86) object:xy:skip (frac 0.12) object:rot:skip (frac 0.01)
+AllegroPen s 0 k 100/200 metric 0.1030 REACHABLE frac 0.98 feasible ['object:lin'] | used 68 env 1 | object:straight:blocked by  (frac 1.00) object:full:infeasible (frac 0.98) object:lin:feasible (mode 20, frac 0.98) object:z:skip (frac 0.51) object:xy:skip (frac 0.47) object:rot:skip (frac 0.02)
+AllegroPen s 0 k 133/200 metric 0.1132 REACHABLE frac 0.97 feasible ['object:lin'] | used 68 env 1 | object:straight:blocked by  (frac 1.00) object:full:infeasible (frac 0.97) object:lin:feasible (mode 20, frac 0.97) object:z:skip (frac 0.53) object:xy:skip (frac 0.44) object:rot:skip (frac 0.03)
+AllegroPen s 0 k 200/200 metric 0.0066 REACHABLE frac 1.00 feasible ['object:straight'] | used 68 env 0 | object:straight:feasible (mode 21, frac 1.00) object:full:skip (frac 0.64) object:lin:skip (frac 0.64) object:z:skip (frac 0.24) object:xy:skip (frac 0.40) object:rot:skip (frac 0.36)
+== gate AllegroPen: dead-end 0/3 unsolved states
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-27_diag/scripts/check_deadend.py", line 79, in <module>
+    t = task_of(task, s); us = np.load(f)['us']
+        ^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-27_diag/scripts/check_deadend.py", line 20, in task_of
+    return T.TASKS[name](s) if name in T.TASKS else B.make_task(name, s)
+                                                    ^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/examples/benchmark_ippas.py", line 176, in make_task
+    return parse_task_name(name)(seed)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/examples/tasks/__init__.py", line 60, in parse_task_name
+    raise ValueError(
+ValueError: unknown task: value should be one of <PushSphere1d|PushSphere2d|PushBox2d|PushMultiSphere2d|PushCircularKnob|PushSquareKnob|FingerCircularKnob|FingersSphere2d|FingersSphere2dRandomized|AllegroBall|AllegroCube|AllegroPen>

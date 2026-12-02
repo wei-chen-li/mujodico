@@ -1,0 +1,5 @@
+default geom solref [0.02 1.  ] timestep 0.05
+default                              | rest drift 0.09 mm | push pen -0.46 mm | DK1As17: vmax 3.25 pen -57.4 | DK3As16: vmax 3.71 pen -40.6 | DK1Ls14: vmax 1.72 pen -57.9 | DK3As6: vmax 0.67 pen  -0.6
+tc0.02 dr2 refsafe-off               | rest drift 0.10 mm | push pen -0.11 mm | DK1As17: vmax 0.40 pen  -6.9 | DK3As16: vmax 0.21 pen  -0.6 | DK1Ls14: vmax 0.34 pen  -0.1 | DK3As6: vmax 0.57 pen   0.0
+tc0.02 dr2 refsafe-off + wrist 20N   | rest drift 0.10 mm | push pen -0.15 mm | DK1As17: vmax 0.22 pen  -1.6 | DK3As16: vmax 0.22 pen  -0.3 | DK1Ls14: vmax 0.21 pen   0.2 | DK3As6: vmax 0.22 pen  -0.6
+dr2 only (tc floor)                  | rest drift 0.08 mm | push pen -2.09 mm | DK1As17: vmax 0.24 pen  -3.9 | DK3As16: vmax 0.20 pen  -1.6 | DK1Ls14: vmax 0.30 pen  -0.5 | DK3As6: vmax 0.28 pen   0.2

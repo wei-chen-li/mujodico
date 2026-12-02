@@ -1,0 +1,10 @@
+Monitor report 2026-11-28 04:35 EST
+1) Fixes-session transcript eac93abf...jsonl age = 102 min (>= 90) -> session appears STOPPED (no new turns since ~02:53).
+2) Jobs: fx_disp 7395726 RUNNING (4:09 of 10:00); fx_c x5 RUNNING (7395664/66/67/68/70, ~4:13 of 10:00);
+   fx_gw 7396199 RUNNING (1:06 of 3:00); fx_mon 7396618 (this monitor). No fx_g / fx_gdisp in queue.
+   CPU queue.txt: 2 lines left (FHC GripperCubeLift 6:8, 8:10). Workers active: logs written 04:35, last start/done 04:28,
+     fx.jsonl updated 04:31. Healthy.
+   GPU queue.txt: 1 line left (ABSL AllegroBarLift 0:10). Worker fx_gw running ABSR (started 04:15, log updated 04:34). Healthy.
+     Note: fx_gw has ~1:54 left; ABSR + ABSL (~40-45 min each) should fit.
+3) No replacements needed; nothing requested or restarted.
+4) Tracebacks in results/*/logs: none.

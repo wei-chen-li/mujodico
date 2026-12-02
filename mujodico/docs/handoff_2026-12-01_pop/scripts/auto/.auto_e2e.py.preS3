@@ -1,0 +1,194 @@
+"""End-to-end automated pipeline, one code path for every task (HANDOFF_general_pipeline.md section 3).
+  scene -> kinematics -> LP prior (GPU block IPM, HiGHS fallback) -> conditional variables -> whole-grasp robot schedules ->
+  environment schedules from the nominal path's geometry -> mode-fixed abstract model (IPOPT, exact Hessian) -> KSEED-style
+  transfer (IK on every slot, force feed-forward, tracking ILC) -> honest rollout, dt/2 check.
+  python auto_e2e.py <Task:seed> [--label L] [--cand 32] [--try 6] [--top 2]
+"""
+import os, sys, json, time, argparse
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+import numpy as np
+import plan as PL, lp as L, abstract as AB
+import xfer_tool  # noqa: F401  (doc script paths)
+from scene import Scene, load_task
+from kin import Kin
+
+SWITCH_JITTER = (0, 1)   # environment switch-knot variants tried per robot schedule (setting)
+GAP_ON = 1e-3            # support counted as touching on the nominal path below this gap (m)
+SLIDE_MIN = 1e-3         # support point displacement per knot above which an on-support slides (m)
+ACCEPT_VIOL = 1e-2      # accept an abstract plan whose largest scaled constraint violation is below this (setting)
+NLP_ITERS = int(os.environ.get('AUTO_NLP_ITERS', '1000'))        # IPOPT iteration cap for the abstract model (setting)
+MAX_DELAY = float(os.environ.get('AUTO_DELAY', '0.0'))   # arrival rule: hold object motion until planned contacts are made (feedback on servo lag)
+ILC_PASSES = int(os.environ.get('AUTO_ILC', '3'))
+FPOS_PASSES = int(os.environ.get('AUTO_FPOS', '2'))   # guarded final-position correction passes (setting)
+PACE = os.environ.get('AUTO_PACE_E2E', '0') == '1'   # servo-speed knot retiming in the transfer (setting under test)
+INTERLEAVE = int(os.environ.get('AUTO_INTERLEAVE', '2'))   # step 7 rounds (setting; default since 2026-12-02 08:10)
+INTERLEAVE_TOL = 0.005   # m: re-plan only if the solved object path left the nominal one by more than this
+FPOS_MAX = 0.05     # largest accepted correction (m)        # tracking ILC passes
+
+
+def nominal_path(S, AM, B, cand, way):
+    """rest until the robot's scheduled contacts close (+ SETTLE), then follow the object-level path to the goal
+    (orientation interpolated by path fraction)."""
+    from scipy.spatial.transform import Rotation, Slerp
+    import objpath
+    o = AM.o; N = cand.shape[0]; kl = PL.for_sequence(B, cand)['k_lift']
+    R0 = Rotation.from_quat(np.roll(o['start'][3:], -1)); Rg = Rotation.from_quat(np.roll(o['goal'][3:], -1)); sl = Slerp([0, 1], Rotation.concatenate([R0, Rg]))
+    pos = objpath.resample(way, N + 1 - kl); out = []
+    for k in range(N + 1):
+        if k <= kl: out.append((np.array(o['start'][:3]), R0.as_matrix()))
+        else:
+            f = (k - kl) / max(N - kl, 1); out.append((pos[k - kl], sl([f]).as_matrix()[0]))
+    return out
+
+
+def env_schedules(S, AM, B, cand, path):
+    """environment modes from the nominal object path: on where the support's gap is closed, slide where its point
+    moves while on."""
+    N = cand.shape[0]; out = []
+    gaps = np.zeros((N, len(AM.sup))); disp = np.zeros((N, len(AM.sup)))
+    for k in range(N):
+        P, R = path[k + 1]; P0, R0 = path[k]
+        for s_, sp in enumerate(AM.sup):
+            pw = P + R @ sp['p']; gaps[k, s_] = float(AM.f_env(pw)[0]); disp[k, s_] = np.linalg.norm(pw - (P0 + R0 @ sp['p']))
+    on0 = gaps <= GAP_ON
+    for j in SWITCH_JITTER:
+        on = on0.copy()
+        if j:   # delay every off-switch by j knots (keep the support j knots longer)
+            for s_ in range(on.shape[1]):
+                idx = np.nonzero(on0[:, s_])[0]
+                if len(idx) and idx[-1] < N - 1: on[idx[-1] + 1:min(N, idx[-1] + 1 + j), s_] = True
+        slide = on & (disp > SLIDE_MIN)
+        out.append(dict(on=on, slide=slide, jitter=j))
+    return out
+
+
+def transfer(S, AM, IKs, B, on, sol, sim_true, metric, fine=2):
+    import bench_tasks as T
+    m = S.m; N = on.shape[0]; k_lift = int(np.argmax(on.any(1))) + 1
+    Bc = dict(B); Bc['k_lift'] = k_lift; Bc['rest'] = [False] * N; cand = np.where(on, 0, len(B['R']))
+    def run(corr):
+        # corr: final-position correction, applied to the object path and every slot core from the first contact knot,
+        # ramped linearly to the full value at the last knot (rigid shift of the planned motion)
+        w = np.clip((np.arange(N + 1) - k_lift) / max(N - k_lift, 1), 0, 1)
+        path = [(sol['obj_p'][k] + w[k] * corr, sol['obj_R'][k]) for k in range(N + 1)]
+        x = IKs.q0[IKs.qadr].copy(); X = [x.copy()]; cps = {}; errs = []
+        for k in range(1, N + 1):
+            P, R = path[k]; tg = {}
+            for i, g in enumerate(AM.slots):
+                c = sol['cores'][k, i] + w[k] * corr
+                if on[k - 1, i]:
+                    dv, gv = AM.f_obj(c, P, R); n = np.array(gv).ravel(); n /= np.linalg.norm(n)
+                    tg[g] = c - PL.SQ_GEO * n; cps[(k - 1, i)] = (R.T @ (c - AM.rad[g] * n - P), R.T @ n)
+                else: tg[g] = c
+            x, e = IKs.solve(x, (P, R), tg, []); X.append(x.copy()); errs.append(e)
+            if os.environ.get('AUTO_TRACE') == '1':   # non-slot robot geoms that can touch the object: distance in the planned configuration
+                import mujoco
+                og = S.objects[0]['geoms']; ft = np.zeros(6)
+                ns = [g for g in range(m.ngeom) if m.geom_bodyid[g] in S.robot and g not in AM.slots and any((m.geom_contype[g] & m.geom_conaffinity[o]) or (m.geom_contype[o] & m.geom_conaffinity[g]) for o in og)]
+                if ns: print('TRACE knot', k, 'non-slot robot geom - object mm', [round(1e3 * min(mujoco.mj_geomDistance(IKs.m, IKs.d, g, o, 0.2, ft) for o in og), 1) for g in ns], flush=True)
+        X = np.array(X); Bk = Bc
+        if PACE:   # retime knots so no joint moves faster than its servo tracks (plan.knot_times, model-derived); total time fixed
+            Bk = dict(Bc); Bk['tk'], _ = PL.knot_times(X, PL.joint_speed_limits(S, IKs), S.task.horizon * S.m.opt.timestep)
+        us, Xs, info = PL.rollout_plan(S, Bk, IKs, X, cand, None, cps, path, sim_true, metric, forces=sol['forces'], max_delay=MAX_DELAY, passes=ILC_PASSES)
+        return us, Xs, errs
+    corr = np.zeros(3); us, Xs, errs = run(corr); fin0 = float(metric(S.task, Xs[-1])); oa = S.objects[0]['qadr']; npos = 0
+    for it in range(FPOS_PASSES):   # guarded final-position correction: keep only if the judge's metric improves
+        if fin0 < 0.01 or not np.isfinite(Xs[-1]).all(): break
+        c2 = corr + (S.objects[0]['goal'][:3] - Xs[-1, oa:oa + 3])
+        if np.linalg.norm(c2) > FPOS_MAX: break
+        us2, Xs2, errs2 = run(c2); f2 = float(metric(S.task, Xs2[-1]))
+        if not f2 < fin0: break
+        corr, us, Xs, errs, fin0, npos = c2, us2, Xs2, errs2, f2, it + 1
+    fin = float(metric(S.task, Xs[-1])); out = dict(final=fin, ok=fin < 0.01, ik_err_max=float(max(errs)), fpos=npos)
+    if os.environ.get('AUTO_TRACE') == '1':
+        import mujoco
+        d = mujoco.MjData(m); ft = np.zeros(6); oa = S.objects[0]['qadr']; Tt = np.arange(len(Xs)) * m.opt.timestep; dtk = Tt[-1] / N
+        print('TRACE ik err per knot (mm)', np.round(1e3 * np.array(errs), 1).tolist(), flush=True)
+        for k in range(0, len(Xs), max(1, len(Xs) // 15)):
+            d.qpos[:] = Xs[k, :m.nq]; mujoco.mj_kinematics(m, d); kn = min(int(Tt[k] / dtk), N)
+            dist = [round(1e3 * min(mujoco.mj_geomDistance(m, d, g, e, 0.1, ft) for e in S.objects[0]['geoms']), 1) for g in AM.slots]
+            dev = [round(1e3 * float(np.linalg.norm(sol['cores'][kn, i] - d.geom_xpos[g])), 1) for i, g in enumerate(AM.slots)]
+            print('TRACE dxyz slot0 mm', np.round(1e3 * (d.geom_xpos[AM.slots[0]] - sol['cores'][kn, 0]), 1).tolist(), 'slot2', np.round(1e3 * (d.geom_xpos[AM.slots[2]] - sol['cores'][kn, 2]), 1).tolist()); print(f'TRACE t {Tt[k]:.2f} knot {kn:2d} cube {np.round(Xs[k, oa:oa + 3], 3).tolist()} plan {np.round(sol["obj_p"][kn], 3).tolist()} | slot-cube mm {dist} | slot vs plan mm {dev}', flush=True)
+    if out['ok'] and fine:
+        nm = type(S.task).__name__; fname = nm + f'F{fine}T'
+        if fname not in T.TASKS:
+            if hasattr(T.TASKS[nm], 'DT'): xfer_tool.fine_alg(nm, fine)
+            else:
+                import pace_tasks; pace_tasks.fine_tc(nm, fine)
+        Xf = np.asarray(sim_true(T.TASKS[fname](S.seed), np.repeat(us, fine, 0)))[::fine]; out['final_fine'] = float(metric(S.task, Xf[-1]))
+    return us, out
+
+
+def main():
+    ap = argparse.ArgumentParser(); ap.add_argument('task'); ap.add_argument('--label', default='E2E'); ap.add_argument('--cand', type=int, default=32)
+    ap.add_argument('--try', dest='ntry', type=int, default=6); ap.add_argument('--shard', default='', help='i/n: this process handles statically feasible candidates of rank i mod n (merge with merge_shards.py)'); ap.add_argument('--top', type=int, default=2); ap.add_argument('--K', type=int, default=12)
+    a = ap.parse_args()
+    import tgate_patch, truestep_patch; tgate_patch.enable(0.5e-3, 'true'); truestep_patch.enable()
+    from simtools import sim_true, metric
+    nm, _, sd = a.task.partition(':'); seed = int(sd or 0); t0 = time.time()
+    S = Scene(load_task(nm, seed)); S.seed = seed; K_ = Kin(S, 2000); B = L.build(S, K_, Kreg=a.K); AM = AB.AbstractModel(S, K_); IKs = PL.IK(S, K_)
+    m = S.m; T = S.task.horizon * m.opt.timestep
+    import objpath; t_p = time.time(); way, way_info = objpath.plan(S, AM); print('object path:', way_info, f'{time.time() - t_p:.1f} s', flush=True)
+    cache = os.path.join(PL.RES_DIR, f'lp_{nm}_{seed}_K{a.K}.npz'); t1 = time.time()
+    if os.path.exists(cache): prior = np.load(cache)['a']
+    else:
+        r = None
+        try:
+            import lp_ipm; r = lp_ipm.solve_decomposed_ipm(B); r = r if r.get('status') == 'ok' else None
+        except Exception as e: print('LP: IPM failed, HiGHS fallback:', repr(e)[:100], flush=True)
+        if r is None: r = L.solve_decomposed(B)
+        prior = r['a']; np.savez(cache, a=prior, slack=r['slack'])
+    t_lp = time.time() - t1; joint = L.joint_at_stage(B)
+    C = PL.sample_grasps(B, prior, np.random.default_rng(seed), a.cand, joint=joint)
+    scored = sorted(((PL.mode_fixed(PL.for_sequence(B, c), c), c) for c in C),
+                    key=lambda z: z[0][1] + PL.LATE_W * PL.for_sequence(B, z[1])['k_lift'] + PL.SPREAD_W * PL.closing_spread(B, z[1]))
+    sh_i, sh_n = (int(a.shard.split('/')[0]), int(a.shard.split('/')[1])) if a.shard else (0, 1)
+    rows = []; best = None; Pn = len(B['R']); ntried = 0; n_static_rej = [0]; seen_free = set()
+    for (rmf, sl), c in scored:
+        if ntried >= a.ntry or (not a.shard and sum(1 for r_ in rows if r_.get('nlp_ok') and not r_.get('round')) >= a.top): break
+        on = c < Pn
+        pts = np.array([B['R'][c[-1, i]]['c_body'] if c[-1, i] < Pn else np.zeros(3) for i in range(c.shape[1])])
+        nrm = np.array([B['R'][c[-1, i]]['n'] if c[-1, i] < Pn else np.zeros(3) for i in range(c.shape[1])])
+        ok_g, gp, gr, gc = AM.static_grasp(on[-1], nrm)      # exact single-knot grasp check in the abstract model
+        if not ok_g:   # region assignment is a hint: retry with contacts anywhere on the object (same slots)
+            ok_g, gp, gr, gc = AM.static_grasp(on[-1], nrm, ncos=-1.0)
+            if not ok_g or tuple(on[-1]) in seen_free: n_static_rej[0] += 1; continue
+            seen_free.add(tuple(on[-1]))
+        rank = ntried; ntried += 1
+        if a.shard and rank % sh_n != sh_i: continue          # another shard handles this candidate
+        npath = nominal_path(S, AM, B, c, way)
+        for env in env_schedules(S, AM, B, c, npath):
+            t2 = time.time(); sol = AM.solve(on, T, pts=pts, nrm=nrm, env=env, grasp0=(gp, gr, gc), max_iter=NLP_ITERS, objp0=[p_ for p_, _ in npath])
+            vmax = max(sol.get('viol_by_group', {0: 0}).values()); nlp_ok = sol['status'] == 'Solve_Succeeded' or vmax < ACCEPT_VIOL
+            sols = [(sol, vmax, nlp_ok, env, 0)]; cur = npath
+            for rnd in range(1, INTERLEAVE + 1):   # step 7: the solved object path becomes the nominal path; schedules re-derived, re-solved
+                ps, _, _, pe, _ = sols[-1]
+                dev = max(float(np.linalg.norm(ps['obj_p'][k] - cur[k][0])) for k in range(len(cur)))
+                if dev < INTERLEAVE_TOL: break
+                cur = [(ps['obj_p'][k], ps['obj_R'][k]) for k in range(len(cur))]
+                env2 = next((e_ for e_ in env_schedules(S, AM, B, c, cur) if e_['jitter'] == pe['jitter']), pe)
+                try: sol2 = AM.solve(on, T, pts=pts, nrm=nrm, env=env2, grasp0=(gp, gr, gc), max_iter=NLP_ITERS, objp0=[p_ for p_, _ in cur])
+                except RuntimeError as e_: print('INTERLEAVE round', rnd, 'schedule infeasible to build:', repr(e_)[:80], flush=True); break   # e.g. a knot with neither support nor contact
+                v2 = max(sol2.get('viol_by_group', {0: 0}).values()); sols.append((sol2, v2, sol2['status'] == 'Solve_Succeeded' or v2 < ACCEPT_VIOL, env2, rnd))
+            for sol, vmax, nlp_ok, env, rnd in sols:   # every round's plan goes to the transfer; the rollout decides
+                row = dict(label=a.label, task=nm, seed=seed, grasp=[int(v) for v in c[-1]], jitter=env['jitter'], round=rnd, viol_groups={k_: v_ for k_, v_ in sol.get('viol_by_group', {}).items() if v_ > 1e-3}, robot_on=[[int(v) for v in r_] for r_ in on.T], env_on=[[int(v) for v in r_] for r_ in env['on'].T], nlp=sol['status'], nlp_iters=sol['iters'],
+                           nlp_s=round(time.time() - t2, 1), nlp_viol=vmax, nlp_ok=bool(nlp_ok), plan_goal_err=float(np.linalg.norm(sol['obj_p'][-1] - S.objects[0]['goal'][:3])), base_rot_max=float(np.linalg.norm(sol['base_rv'], axis=1).max()), f_robot=[round(float(np.linalg.norm(v)), 3) for kk, v in sorted(sol['forces'].items(), key=str)][:12])
+                if nlp_ok:
+                    us, res = transfer(S, AM, IKs, B, on, sol, sim_true, metric); row.update(res)
+                    row['key'] = (max(res['final'], res.get('final_fine', res['final'])) if res['ok'] else 10 + res['final'])
+                    if best is None or row['key'] < best[0]['key']: best = (row, us)
+                row['cand_rank'] = rank
+                if a.shard and nlp_ok:
+                    os.makedirs(os.path.join(PL.RES_DIR, 'shards'), exist_ok=True)
+                    np.savez(os.path.join(PL.RES_DIR, 'shards', f"{a.label}_{nm}_{seed}_r{rank}_j{env['jitter']}_d{rnd}.npz"), us=us)
+                rows.append(row); print('ROW', json.dumps(row, default=float), flush=True)
+    summ = dict(label=a.label, task=nm, seed=seed, summary=not a.shard, shard_summary=a.shard or None, lp_s=round(t_lp, 1), wall=round(time.time() - t0, 1), n_tried=ntried, n_static_rejected=n_static_rej[0],
+                n_nlp_ok=sum(1 for r_ in rows if r_.get('nlp_ok')), final=best[0]['final'] if best else None,
+                ok=bool(best and best[0]['ok']), robust=bool(best and best[0]['ok'] and best[0].get('final_fine', 9) < 0.01))
+    if best is not None and not a.shard: np.savez(os.path.join(PL.RES_DIR, f'{a.label}_{nm}_{seed}.npz'), us=best[1])
+    with open(os.path.join(PL.RES_DIR, 'bench.jsonl'), 'a') as fh:
+        for r_ in rows + [summ]: fh.write(json.dumps(r_, default=float) + '\n')
+    print('SUMMARY', json.dumps(summ, default=float), flush=True)
+
+
+if __name__ == '__main__': main()

@@ -1,0 +1,15 @@
+chain object object: dofs ['object_slide_x', 'object_slide_y'] damping [5.0, 5.0]; robot joints ['pusher_slide_x', 'pusher_slide_y']; slots ['pusher_geom'] mu [0.0]; planar [0.0, 0.0, 1.0]; patches 89; FK err 0.0e+00; actuators [('pusher_vel_x', 'vel', 100.0), ('pusher_vel_y', 'vel', 100.0)]
+regions [([0.056, 0.057, 0.0], [0.7, 0.71, 0.0]), ([-0.08, -0.008, 0.0], [-0.99, -0.1, 0.0]), ([-0.066, 0.045, 0.0], [-0.83, 0.56, 0.0]), ([0.044, -0.067, 0.0], [0.55, -0.84, 0.0]), ([-0.01, -0.079, 0.0], [-0.12, -0.99, 0.0]), ([-0.055, -0.057, 0.0], [-0.7, -0.72, 0.0]), ([-0.011, 0.079, 0.0], [-0.14, 0.99, 0.0]), ([0.079, -0.01, 0.0], [0.99, -0.13, 0.0])]
+reach (earliest knot per slot x region) [[7, 3, 4, 3, 2, 2, 6, 5]]
+LP prior 0.1 s, slack per knot [0.0, 0.0, 0.0, 2.32, 0.93, 0.18, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+64 schedules sampled; best mode-fixed slacks [9.457, 9.8, 10.143, 10.143, 10.143, 10.143]
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+ROW {"label": "S3B", "task": "PushSphere2d", "seed": 3, "rank": 0, "sched": [[8, 8, 8, 8, 8, 7, 7, 8, 8, 8, 8, 8, 0, 0, 0]], "lp_score": 9.4565, "nlp": "Solve_Succeeded", "nlp_iters": 11, "nlp_viol": 8.213302227222385e-08, "nlp_slack": 0.0001, "viol_groups": {}, "nlp_ok": true, "plan_goal": 0.0008054013325127052, "nlp_s": 2.0, "approx": false, "final": 0.0030618104190450334, "ok": true, "log": [["p0", 0.0165], ["ilc", 0.0031]], "n_rollouts": 2, "xfer_s": 6.5, "key": 0.0030618104190450334}
+ROW {"label": "S3B", "task": "PushSphere2d", "seed": 3, "rank": 1, "sched": [[8, 8, 8, 8, 8, 7, 8, 8, 8, 8, 8, 0, 0, 0, 8]], "lp_score": 9.7998, "nlp": "Solve_Succeeded", "nlp_iters": 25, "nlp_viol": 2.795069303784814e-08, "nlp_slack": 0.0001, "viol_groups": {}, "nlp_ok": true, "plan_goal": 9.842166559364816e-05, "nlp_s": 2.3, "approx": false, "final": 0.002022031823878997, "ok": true, "log": [["p0", 0.0048], ["ilc", 0.002]], "n_rollouts": 2, "xfer_s": 0.0, "key": 0.002022031823878997}
+SUMMARY {"label": "S3B", "task": "PushSphere2d", "seed": 3, "summary": true, "N": 15, "lp_s": 0.1, "reach_s": 1.7, "wall": 18.9, "n_tried": 2, "n_nlp_ok": 2, "final": 0.002022031823878997, "final_fine": 0.002097474650957936, "ok": true, "robust": true, "n_rollouts": 4}

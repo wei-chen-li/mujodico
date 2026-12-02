@@ -1,0 +1,31 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeStackSymHHeavy100'}
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7] (kp [600.0, 600.0, 600.0, 10.0, 10.0, 10.0, 400.0, 400.0], kv/kp [0.1, 0.1, 0.1, 0.08, 0.08, 0.08, 0.1, 0.1])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7] (kp [600.0, 600.0, 600.0, 10.0, 10.0, 10.0, 400.0, 400.0], kv/kp [0.1, 0.1, 0.1, 0.08, 0.08, 0.08, 0.1, 0.1])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7] (kp [600.0, 600.0, 600.0, 10.0, 10.0, 10.0, 400.0, 400.0], kv/kp [0.1, 0.1, 0.1, 0.08, 0.08, 0.08, 0.1, 0.1])
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+fcap_patch: 4 robot-object contacts capped at 0.5 N (planning model marker 2)
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7] (kp [600.0, 600.0, 600.0, 10.0, 10.0, 10.0, 400.0, 400.0], kv/kp [0.1, 0.1, 0.1, 0.08, 0.08, 0.08, 0.1, 0.1])
+BLUR_SCHED: 1:320:100 early model margin 0.010000002000000001
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 55.3633, 55.3633] acq [0.278, 0.278, 1.119, 0.098, 0.098, 0.024, 5.536, 5.536]
+TRACE (2, 0.1, 0, 120.25148, 0.38161, 0.38053, 0.03, 90000.0)
+TRACE (4, 0.1, 0, 120.19682, 0.38552, 0.38053, 0.25, 810000.0)
+TRACE (6, 0.1, 0, 120.16157, 0.38872, 0.38053, 0.5, 1000000.0)
+TRACE (8, 0.1, 0, 120.14244, 0.38864, 0.38053, 1.0, 250000.0)
+TRACE (10, 0.1, 0, 120.12607, 0.3886, 0.38053, 0.25, 1000000.0)
+TRACE (19, 0.1, 0, 120.25148, 0.38161, 0.38053, 0.03, 90000.0)
+TRACE (21, 0.1, 0, 120.19682, 0.38552, 0.38053, 0.25, 810000.0)
+TRACE (23, 0.1, 0, 120.16157, 0.38872, 0.38053, 0.5, 1000000.0)
+TRACE (25, 0.1, 0, 120.14244, 0.38864, 0.38053, 1.0, 250000.0)
+TRACE (27, 0.1, 0, 120.12607, 0.3886, 0.38053, 0.25, 1000000.0)
+TRACE (38, 0.01, 1, 258.77246, 0.38126, 0.38053, 0.03, 1000000.0)
+TRACE (40, 0.01, 1, 258.58045, 0.38237, 0.38053, 0.1, 1000000.0)
+TRACE (42, 0.01, 1, 258.01833, 0.38218, 0.38053, 1.0, 250000.0)
+TRACE (44, 0.01, 1, 257.90197, 0.38096, 0.38053, 0.25, 1000000.0)
+TRACE (46, 0.01, 1, 257.88796, 0.38253, 0.38053, 0.1, 1000000.0)
+LPEC_MAXR: skip LPEC rounds (best 0.3805 > 0.2)
+{"select_key": null, "task": "GripperCubeStackSymH", "label": "SHK1", "seed": 18, "metric_T": 0.37966674997706684, "held_sel": 5, "true_goal": 0.3805299821970724, "true_ok": false, "it": 52, "ip_its": 182, "its_ok": null, "t_ok": null, "reason": "exhausted", "handoff": "cap", "time": 974.5331526082009, "diag": {"sig": 0.001, "mu": 0.001, "boosts": 2, "plan_goal_sigmin": 0.37942405501357673, "plan_goal_sig": 0.37942405501357673, "term_cost": 2.529575020646487, "barrier": 10.545801439141616, "true_vs_plan_state_gap": 0.004061988271640449}, "timing": {"ip": 725.539, "lin": 29.173, "bwd": 3.803, "fwd": 122.719, "true": 90.916, "xfer": 0.037, "ro": 0.0, "n_bwd": 203, "n_ls": 201}, "events": [["from-us", 0.3805, 1.0, [0.0, 0.002348964822428261, 0.005516894208999034, 11.034645065250182, 27.377426799077085]], ["handoff-cap", 21, 0.1, 0], ["converged-boost", 11, 1], ["converged-boost", 12, 2], ["converged-sharpen", 13, 0.010000000000000002], ["converged-sharpen", 14, 0.0010000000000000002], ["cycle-cap", 15, 19], ["cycle-cap", 16, 19], ["vcycle-cap", 17, 21, 1.0, 0.3805, 0.3805], ["converged-boost", 28, 1], ["converged-boost", 29, 2], ["converged-sharpen", 30, 0.010000000000000002], ["converged-sharpen", 31, 0.0010000000000000002], ["vcycle-cap", 32, 20, 0.1, 0.3805, 0.3805], ["converged-boost", 33, 2], ["converged-sharpen", 34, 0.010000000000000002], ["converged-sharpen", 35, 0.0010000000000000002], ["vcycle-cap", 36, 3, 0.01, 0.3805, 0.3805], ["converged-boost", 48, 2], ["converged-sharpen", 49, 0.001], ["vcycle-cap", 50, 79, 0.001, 0.3805, 0.3805], ["converged-boost", 51, 2]], "cycles": 4, "fine_cycles": 2, "cyc_log": [{"cyc": 1, "it": 17, "sig": 1.0, "its": 21, "hand": "cap", "start": 0.3805299821970724, "after_ip": 0.3805299821970724, "jc": 0, "accs": [0.0, 0.002, 0.006, 11.035, 27.377]}, {"cyc": 2, "it": 32, "sig": 0.1, "its": 20, "hand": "cap", "start": 0.3805299821970724, "after_ip": 0.3805299821970724, "jc": 1, "accs": [0.0, 0.002, 0.006, 11.035, 27.377]}, {"cyc": 3, "it": 36, "sig": 0.01, "its": 3, "hand": "cap", "start": 0.3805299821970724, "after_ip": 0.3805299821970724, "jc": 2, "accs": [0.0, 0.002, 0.006, 11.035, 27.377]}, {"cyc": 4, "it": 50, "sig": 0.001, "its": 79, "hand": "cap", "start": 0.3805299821970724, "after_ip": 0.3805299821970724, "jc": 3, "accs": [0.0, 0.002, 0.006, 11.035, 27.377]}], "lpec": [], "r_round0": 0.3805299821970724, "robust": null}

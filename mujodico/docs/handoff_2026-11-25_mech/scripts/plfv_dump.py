@@ -2,6 +2,7 @@
 registers bench_tasks in benchmark_ippas._EXTRA_TASKS, then executes lfddp_v.py as __main__.
 usage: [FFM=0.05] plfv.py <Task> <a:b> <label> <out.jsonl> [lfddp_v flags]   (FFM: planning far-field margin, default 0.01)"""
 import os, sys, runpy
+_EXPORT0 = os.environ.get('IPPAS_EXPORT')   # 2026-11-30 EXPORT_PATCHED=1: restored after the patches (export_salt.py)
 MECH = os.path.dirname(os.path.abspath(__file__))
 HERE = os.path.join(MECH, '..', '..', 'handoff_2026-11-23_bench', 'scripts')
 sys.path.insert(0, HERE)
@@ -18,6 +19,8 @@ elif os.environ.get('LFV') == 'dumprs':   # 2026-11-27 diag item 5: dumprp + --r
   LF = os.path.join(MECH, 'lfddp_v_dump_rs.py')
 elif os.environ.get('LFV') == 'dumpold':   # the instrumented copy BEFORE the patience flags (U-A1 regression reference)
   LF = os.path.join(MECH, '..', 'results', 'lfddp_v_dump_pre_patience.py.bak')
+elif os.environ.get('LFV') == 'dumpfric':   # 2026-12-01 (liftstack): dumprp with forces sliced as w[:, nu:nu+ncf] (FRIC_RHO, fric_patch.py)
+  LF = os.path.join(MECH, '..', '..', 'handoff_2026-11-30_liftstack', 'scripts', 'lfddp_v_dump_fric.py')
 elif os.environ.get('LFV') == 'next':   # staged edit of the bench copy (smoke tests before it replaces lfddp_v_bench.py)
   LF = os.path.join(HERE, 'lfddp_v_bench_next.py')
 sys.argv = [os.path.abspath(LF)] + sys.argv[1:]
@@ -73,6 +76,11 @@ if float(os.environ.get('ICE_MU', '0') or 0) > 0:   # environment-recessive expl
   sys.path.insert(0, MECH)
   import ice_patch
   ice_patch.apply()
+if int(os.environ.get('LIFT_SUB', '0') or 0) > 1:   # 2026-11-30 (pace): sub-stepped lifted planning model (sub_patch.py)
+  os.environ['IPPAS_EXPORT'] = ''
+  sys.path.insert(0, os.path.join(HERE, '..', '..', 'handoff_2026-11-29_pace', 'scripts'))
+  import sub_patch
+  sub_patch.apply()
 import bench_tasks  # noqa: registers the tasks
 sys.path.insert(0, MECH)
 import mech_tasks  # noqa: 2026-11-25 mechanism variants
@@ -84,6 +92,10 @@ sys.path.insert(0, os.path.join(MECH, '..', '..', 'handoff_2026-11-28_r3', 'scri
 import r3_tasks  # noqa: 2026-11-28 round-3 variants (sticky planning models)
 sys.path.insert(0, os.path.join(MECH, '..', '..', 'handoff_2026-11-29_local', 'scripts'))
 import loc_tasks  # noqa: 2026-11-29 local session variants (anisotropic planning objects)
+sys.path.insert(0, os.path.join(MECH, '..', '..', 'handoff_2026-11-29_pace', 'scripts'))
+import pace_tasks  # noqa: 2026-11-29 PACE session problem-setup variants (fixed B, platform, shelf goal, friction, mass)
+sys.path.insert(0, os.path.join(MECH, '..', '..', 'handoff_2026-11-29_tools', 'scripts'))
+import tool_tasks  # noqa: 2026-11-29 Allegro tool-task held / heavy / lift variants (bar-recipe transfer)
 if float(os.environ.get('FCAP', '0') or 0) > 0:   # 2026-11-28: force-capped robot-object contacts in (staged) planning models
   os.environ['IPPAS_EXPORT'] = ''
   import fcap_patch
@@ -117,4 +129,28 @@ if os.environ.get('FFM'):   # planning-model far-field margin override (process-
   import reloc_lms
   reloc_lms.LMS_KW['far_field_margin'] = float(os.environ['FFM'])
   print('far_field_margin override:', reloc_lms.LMS_KW['far_field_margin'], flush=True)
+if os.environ.get('TGATE') or os.environ.get('TRUE_STEP') or float(os.environ.get('FRIC_RHO', '0') or 0) > 0:   # 2026-12-01 (handoff_2026-11-30_liftstack, NOTES.md): opt-in law validity fixes
+  # TGATE=<m_t mm>: no friction direction across a gap (pyramidal edges -> normal rows beyond m_t; true AND planning law)
+  # TRUE_STEP=sap: the true step integrates SAP's own velocity instead of re-applying efc_force (no judge-only readout jumps)
+  os.environ['IPPAS_EXPORT'] = ''
+  sys.path.insert(0, os.path.join(MECH, '..', '..', 'handoff_2026-11-30_liftstack', 'scripts'))
+  if os.environ.get('TGATE'):
+    import tgate_patch
+    tgate_patch.enable(float(os.environ['TGATE']) * 1e-3)
+    print('TGATE: friction gated beyond', os.environ['TGATE'], 'mm', flush=True)
+  if os.environ.get('TRUE_STEP') == 'sap':
+    import truestep_patch
+    truestep_patch.enable()
+    print('TRUE_STEP: SAP-velocity true step', flush=True)
+  if float(os.environ.get('FRIC_RHO', '0') or 0) > 0:   # FRIC: bounded friction redistribution in the lifted-IP explorations
+    assert os.environ.get('LFV') == 'dumpfric', 'FRIC_RHO needs LFV=dumpfric (driver slices w[:, nu:nu+ncf])'
+    sys.path.insert(0, os.path.join(MECH, '..', '..', 'handoff_2026-11-22', 'scripts'))   # ippas_resume / hs_export (start padding)
+    import fric_patch
+    fric_patch.enable()
+    print('FRIC: rho', fric_patch.RHO, 'scope', fric_patch.SCOPE, flush=True)
+if os.environ.get('EXPORT_PATCHED') == '1':   # 2026-11-30 (handoff_2026-11-30_speed): export cache ON for patched runs, key salted
+  # with the patch/task module sources, flags and env (opt-in; unset = unchanged behaviour)
+  sys.path.insert(0, os.path.join(MECH, '..', '..', 'handoff_2026-11-30_speed', 'scripts'))
+  import export_salt
+  export_salt.apply(LF, _EXPORT0)
 runpy.run_path(os.path.abspath(LF), run_name='__main__')

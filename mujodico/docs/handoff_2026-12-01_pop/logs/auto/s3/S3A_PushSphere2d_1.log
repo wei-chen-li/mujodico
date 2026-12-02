@@ -1,0 +1,14 @@
+chain object object: dofs ['object_slide_x', 'object_slide_y'] damping [5.0, 5.0]; robot joints ['pusher_slide_x', 'pusher_slide_y']; slots ['pusher_geom'] mu [0.0]; planar [0.0, 0.0, 1.0]; patches 89; FK err 0.0e+00; actuators [('pusher_vel_x', 'vel', 100.0), ('pusher_vel_y', 'vel', 100.0)]
+regions [([0.056, 0.057, 0.0], [0.7, 0.71, 0.0]), ([-0.08, -0.008, 0.0], [-0.99, -0.1, 0.0]), ([-0.066, 0.045, 0.0], [-0.83, 0.56, 0.0]), ([0.044, -0.067, 0.0], [0.55, -0.84, 0.0]), ([-0.01, -0.079, 0.0], [-0.12, -0.99, 0.0]), ([-0.055, -0.057, 0.0], [-0.7, -0.72, 0.0]), ([-0.011, 0.079, 0.0], [-0.14, 0.99, 0.0]), ([0.079, -0.01, 0.0], [0.99, -0.13, 0.0])]
+reach (earliest knot per slot x region) [[8, 5, 7, 4, 4, 4, 7, 7]]
+LP prior 0.1 s, slack per knot [0.0, 0.0, 0.0, 0.0, 0.0, 5.99, 2.4, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+64 schedules sampled; best mode-fixed slacks [17.951, 19.869, 19.869, 19.869, 19.869, 21.788]
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+ROW {"label": "S3A", "task": "PushSphere2d", "seed": 1, "rank": 0, "sched": [[8, 8, 8, 8, 8, 8, 8, 8, 0, 0, 0, 0, 0, 8, 8]], "lp_score": 17.9507, "nlp": "Solve_Succeeded", "nlp_iters": 13, "nlp_viol": 9.995388565442465e-09, "nlp_slack": 0.0001, "viol_groups": {}, "nlp_ok": true, "plan_goal": 4.08438356015915e-06, "nlp_s": 5.2, "approx": false, "final": 0.0018492094702875885, "ok": true, "log": [["p0", 0.0162], ["ilc", 0.0051], ["ilc", 0.0333], ["ilc", 0.0793], ["replan", 3, 0.013], ["replan", 6, 0.0089], ["replan", 9, 0.0018]], "replans": 1, "n_rollouts": 7, "xfer_s": 8.5, "key": 0.0018492094702875885}
+SUMMARY {"label": "S3A", "task": "PushSphere2d", "seed": 1, "summary": true, "N": 15, "lp_s": 0.1, "reach_s": 54.8, "wall": 81.2, "n_tried": 1, "n_nlp_ok": 1, "final": 0.0018492094702875885, "final_fine": 0.0016389001396765637, "ok": true, "robust": true, "n_rollouts": 7}

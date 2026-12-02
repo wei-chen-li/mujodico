@@ -1,0 +1,10 @@
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/pop_round.py", line 259, in <module>
+    if __name__ == '__main__': main()
+                               ~~~~^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/pop_round.py", line 207, in main
+    z = np.load(a.traj); X0, U0 = z['X_round'], z['U_round']; MM = z['MM'] if 'MM' in z.files else None
+  File "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/lib/python3.13/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'results/e2/plm_N15_s19_round.npz'

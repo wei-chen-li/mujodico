@@ -1,0 +1,6 @@
+0 r FingersSphere2dRandomizedHardLong 0:24 Rc_s3 e13 --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --stop-tol 0.003
+0 t FingersSphere2dRandomizedHardLong 0:24 Tc_s3 e13 --roll-cpu 1 --stop-tol 0.003
+0 r FingersSphere2dRandomizedHardLong 0:24 Rc_gn e13 --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --hess-after 0,0,0
+0 t FingersSphere2dRandomizedHardLong 0:24 Tc_gn e13 --roll-cpu 1 --hess-after 0,0,0
+0 r FingersSphere2dRandomizedHardLong 0:24 Rc_k10 e13 --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10
+0 r FingersSphere2dRandomizedHardLong 0:24 Rc_k10s3 e13 --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003

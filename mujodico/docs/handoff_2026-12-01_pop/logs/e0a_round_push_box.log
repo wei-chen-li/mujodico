@@ -1,0 +1,20 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-01-2026 11:04:19
+Job ID:    7459243
+User ID:   gchou3
+Account:   gtisc
+Job name:  bash
+Partition: ice-cpu
+QOS:       
+---------------------------------------
+base: 10 candidates, best 12.066526462550206 (sample4) t=14s
+round 0: 29 nbrs, best 12.02924 t=29s
+round 1: 27 nbrs, best 12.02078 t=45s
+round 2: 29 nbrs, best 12.01976 t=60s
+round 3: 28 nbrs, best 12.01878 t=78s
+round 4: 29 nbrs, best 12.01859 t=91s
+round 5: 31 nbrs, best 12.01823 t=110s
+RESULT {"model": "push_box", "N": 30, "traj": "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/results/e0/push_box_N30_round.npz", "n_eval": 183, "total_s": 110.64181344164535, "best_mode_cost": 12.018234584007361, "best_tag": "ls5_tail", "best_modes": "113111111311133333333322221000", "best_terr": 0.0025985516556922585, "free_polish_cost": 12.018234666319893, "free_polish_viol": 9.964216118873992e-10, "free_polish_s": 0.9048079242929816, "final_cost": 12.018234584007361, "final_feasible": true, "final_viol": 9.983329718465939e-10, "final_terr": 0.0025985516556922585, "final_modes": "113111111311133333333322221000"}
+	Command being timed: ".venv/bin/python contact_modes.py --model push_box --N 30 --traj /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/results/e0/push_box_N30_round.npz --workers 8 --budget 300 --out /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/results/e0/push_box_N30_modes.json"
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 1:51.55
+	Maximum resident set size (kbytes): 164992

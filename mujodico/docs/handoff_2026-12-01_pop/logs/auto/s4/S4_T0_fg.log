@@ -1,0 +1,34 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-02-2026 09:09:39
+Job ID:    7481682
+User ID:   gchou3
+Account:   gtisc
+Job name:  bash
+Partition: ice-cpu
+QOS:       
+---------------------------------------
+bodies: pen(free, tool, 25 g), pin0(slide, target, 5 g), pin1(slide, target, 5 g), pin2(slide, target, 5 g), pin3(slide, target, 5 g), pin4(slide, target, 5 g)
+env candidates: tool sup0 table, tool sup1 table (2)
+body-body candidates: pin0:pin0_head-pen:pen_tip mu 0.00, pin1:pin1_head-pen:pen_tip mu 0.00, pin2:pin2_head-pen:pen_tip mu 0.00, pin3:pin3_head-pen:pen_tip mu 0.00, pin4:pin4_head-pen:pen_tip mu 0.00
+  pin0: damping [1.], range [array([-0.012,  0.002])], gravcomp 1.0
+  pin1: damping [1.], range [array([-0.012,  0.002])], gravcomp 1.0
+  pin2: damping [1.], range [array([-0.012,  0.002])], gravcomp 1.0
+  pin3: damping [1.], range [array([-0.012,  0.002])], gravcomp 1.0
+  pin4: damping [1.], range [array([-0.012,  0.002])], gravcomp 1.0
+rest metric 0.466
+tool object path: straight
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+cand 1 lead 2: kl 3, windows {5: (5, 6), 4: (7, 8), 1: (9, 9), 2: (10, 11), 3: (12, 13)}, tool-guess residual cost {6: np.float64(0.0065), 7: np.float64(0.0081), 8: np.float64(0.0), 9: np.float64(0.0), 10: np.float64(0.0), 11: np.float64(0.0), 12: np.float64(0.0), 13: np.float64(0.0), 14: np.float64(0.0)}
+ROW {"label": "S4_T0", "task": "AllegroPenBoardT20H", "seed": 0, "grasp": [4, 3, 4, 3], "lead": 2, "round": 0, "windows": {"pin4": [5, 6], "pin3": [7, 8], "pin0": [9, 9], "pin1": [10, 11], "pin2": [12, 13]}, "viol_groups": {}, "nlp": "Solve_Succeeded", "nlp_iters": 218, "nlp_s": 61.5, "nlp_viol": 0.0, "nlp_ok": true, "plan_metric": 0.002300602491098684, "base_rot_max": 0.006233640023219715, "f_bb": {"pin4:pin4_head-pen:pen_tip@5": 0.0002, "pin4:pin4_head-pen:pen_tip@6": 0.0239, "pin3:pin3_head-pen:pen_tip@7": 0.0066, "pin3:pin3_head-pen:pen_tip@8": 0.0189, "pin0:pin0_head-pen:pen_tip@9": 0.0312, "pin1:pin1_head-pen:pen_tip@10": 0.0002, "pin1:pin1_head-pen:pen_tip@11": 0.0304, "pin2:pin2_head-pen:pen_tip@12": 0.0086, "pin2:pin2_head-pen:pen_tip@13": 0.0096}, "final": 3.5211915959305533, "ok": false, "ik_err_max": 1.692315350974084e-05, "fpos": 0, "key": 13.521191595930553}
+ROW {"label": "S4_T0", "task": "AllegroPenBoardT20H", "seed": 0, "grasp": [4, 3, 4, 3], "lead": 2, "round": 1, "windows": {"pin4": [5, 6], "pin3": [7, 8], "pin0": [9, 9], "pin1": [10, 11], "pin2": [12, 13]}, "viol_groups": {}, "nlp": "Solve_Succeeded", "nlp_iters": 112, "nlp_s": 54.8, "nlp_viol": 0.0, "nlp_ok": true, "plan_metric": 0.0022702949128219577, "base_rot_max": 0.00612996396006107, "f_bb": {"pin4:pin4_head-pen:pen_tip@5": 0.0002, "pin4:pin4_head-pen:pen_tip@6": 0.024, "pin3:pin3_head-pen:pen_tip@7": 0.0079, "pin3:pin3_head-pen:pen_tip@8": 0.0184, "pin0:pin0_head-pen:pen_tip@9": 0.032, "pin1:pin1_head-pen:pen_tip@10": 0.0002, "pin1:pin1_head-pen:pen_tip@11": 0.0304, "pin2:pin2_head-pen:pen_tip@12": 0.0089, "pin2:pin2_head-pen:pen_tip@13": 0.0092}, "final": 5.196798278846591, "ok": false, "ik_err_max": 1.6772724251394627e-05, "fpos": 0, "key": 15.196798278846591}
+cand 1 lead 4: kl 3, windows {5: (7, 7), 4: (8, 9), 1: (10, 10), 2: (11, 12), 3: (13, 13)}, tool-guess residual cost {8: np.float64(0.0237), 9: np.float64(0.0), 10: np.float64(0.0003), 11: np.float64(0.0), 12: np.float64(0.0), 13: np.float64(0.0), 14: np.float64(0.0)}
+srun: forcing job termination
+srun: Job step aborted: Waiting up to 32 seconds for job step to finish.
+[2026-12-02T09:16:47.335] error: *** STEP 7481682.12 ON atl1-1-02-010-3-2 CANCELLED AT 2026-12-02T09:16:47 DUE to SIGNAL Killed ***
+srun: error: atl1-1-02-010-3-2: task 0: Killed

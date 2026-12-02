@@ -1,0 +1,17 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeStackSymHHeavy100'}
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7] (kp [600.0, 600.0, 600.0, 10.0, 10.0, 10.0, 400.0, 400.0], kv/kp [0.1, 0.1, 0.1, 0.08, 0.08, 0.08, 0.1, 0.1])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7] (kp [600.0, 600.0, 600.0, 10.0, 10.0, 10.0, 400.0, 400.0], kv/kp [0.1, 0.1, 0.1, 0.08, 0.08, 0.08, 0.1, 0.1])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7] (kp [600.0, 600.0, 600.0, 10.0, 10.0, 10.0, 400.0, 400.0], kv/kp [0.1, 0.1, 0.1, 0.08, 0.08, 0.08, 0.1, 0.1])
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+fcap_patch: 4 robot-object contacts capped at 0.5 N (planning model marker 2)
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7] (kp [600.0, 600.0, 600.0, 10.0, 10.0, 10.0, 400.0, 400.0], kv/kp [0.1, 0.1, 0.1, 0.08, 0.08, 0.08, 0.1, 0.1])
+BLUR_SCHED: 1:320:100 early model margin 0.010000002000000001
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 55.3633, 55.3633] acq [0.278, 0.278, 1.119, 0.098, 0.098, 0.024, 5.536, 5.536]
+TRACE (2, 1.0, 1, 309.62575, 0.41848, 0.36575, 0.03, 9000.0)
+TRACE (4, 1.0, 1, 306.44564, 0.42307, 0.36575, 0.03, 1000000.0)
+TRACE (6, 1.0, 1, 304.44604, 0.42394, 0.36575, 0.03, 1000000.0)

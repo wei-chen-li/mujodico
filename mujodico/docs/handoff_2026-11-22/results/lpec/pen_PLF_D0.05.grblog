@@ -1,0 +1,83 @@
+
+Gurobi 13.0.3 (linux64, gurobi_cl) logging started Sun Nov 22 20:27:58 2026
+
+Set parameter Username
+Set parameter LicenseID to value 2867255
+Set parameter TimeLimit to value 300
+Set parameter LogFile to value "mujodico/docs/handoff_2026-11-22/results/lpec/pen_PLF_D0.05.grblog"
+Using license file /home/gchou/gurobi.lic
+Academic license - for non-commercial use only - expires 2027-09-23
+
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.3 LTS")
+Copyright (c) 2026, Gurobi Optimization, LLC
+
+Warning: mps file contains small (< 1e-13) coefficients, ignored
+Read MPS format model from file mujodico/docs/handoff_2026-11-22/results/lpec/pen_PLF_D0.05.mps
+Reading time = 0.08 seconds
+LPEC: 13126 rows, 16350 columns, 363369 nonzeros
+
+Using Gurobi shared library /opt/gurobi1303/linux64/lib/libgurobi.so.13.0.3
+
+CPU model: Intel(R) Core(TM) Ultra 7 265KF, instruction set [SSE2|AVX|AVX2]
+Thread count: 20 physical cores, 20 logical processors, using up to 20 threads
+
+Non-default parameters:
+TimeLimit  300
+
+Optimize a model with 13126 rows, 16350 columns and 363369 nonzeros (Min)
+Model fingerprint: 0x9773ade7
+Model has 4604 linear objective coefficients
+Variable types: 16329 continuous, 21 integer (0 binary)
+Coefficient statistics:
+  Matrix range     [1e-13, 2e+03]
+  Objective range  [8e-12, 6e+02]
+  Bounds range     [2e-03, 5e+01]
+  RHS range        [3e-29, 5e-02]
+Warning: Model contains large matrix coefficient range
+         Consider reformulating model or setting NumericFocus parameter
+         to avoid numerical issues.
+
+Presolve removed 1677 rows and 2522 columns
+Presolve time: 0.35s
+Presolved: 11449 rows, 13828 columns, 311187 nonzeros
+Variable types: 13807 continuous, 21 integer (21 binary)
+Deterministic concurrent LP optimizer: primal and dual simplex
+Showing primal log only...
+
+Warning: Markowitz tolerance tightened to 0.25
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   15648   -3.0972546e+02   6.487300e+03   1.060682e+10      5s
+   19115   -2.6474800e+01   0.000000e+00   0.000000e+00      6s
+Concurrent spin time: 0.13s
+
+Solved with primal simplex
+   19131   -2.6474797e+01   0.000000e+00   0.000000e+00      6s
+
+Extra simplex iterations after uncrush: 16
+
+Root relaxation: objective -2.647480e+01, 19131 iterations, 5.77 seconds (17.18 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0  -26.47480    0    6          -  -26.47480      -     -    6s
+H    0     0                     -17.1241410  -26.47480  54.6%     -    6s
+H    0     0                     -18.5773873  -26.47480  42.5%     -    7s
+H    0     0                     -19.5441614  -26.47480  35.5%     -    7s
+H    0     0                     -21.5584278  -26.47480  22.8%     -    7s
+
+Explored 1 nodes (19131 simplex iterations) in 8.11 seconds (20.53 work units)
+Thread count was 20 (of 20 available processors)
+
+Solution count 4: -21.5584 -19.5442 -18.5774 -17.1241 
+No other solutions better than -21.5584
+
+Optimal solution found (tolerance 1.00e-04)
+Warning: max constraint violation (3.3439e-06) exceeds tolerance
+Best objective -2.155842780138e+01, best bound -2.155842780138e+01, gap 0.0000%
+
+Wrote result file 'mujodico/docs/handoff_2026-11-22/results/lpec/pen_PLF_D0.05.sol'
+

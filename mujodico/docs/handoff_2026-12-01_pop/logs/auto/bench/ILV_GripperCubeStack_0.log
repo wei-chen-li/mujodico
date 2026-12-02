@@ -1,0 +1,30 @@
+object path: A* 3 waypoints 7.7 s
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/auto_e2e.py", line 187, in <module>
+    if __name__ == '__main__': main()
+                               ^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/auto_e2e.py", line 167, in main
+    sol2 = AM.solve(on, T, pts=pts, nrm=nrm, env=env2, grasp0=(gp, gr, gc), max_iter=NLP_ITERS, objp0=[p_ for p_, _ in cur])
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/abstract.py", line 250, in solve
+    tag('balance F', ftot / mg == 0); tag('balance T', tq / (mg * 0.05) == 0)
+    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/abstract.py", line 186, in tag
+    n0 = opti.ng; _sub(c); self._tags.append((name, n0, opti.ng))
+                  ^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/casadi/casadi.py", line 68509, in subject_to
+    ret = self._subject_to(*args)
+          ^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/casadi/casadi.py", line 66638, in _subject_to
+    return _casadi.Opti__subject_to(self, *args)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+RuntimeError: Error in Opti::subject_to [OptiNode] at .../casadi/core/optistack.cpp:126:
+.../casadi/core/optistack_internal.cpp:1217: Assertion "!g.is_constant()" failed:
+You passed a constant to `subject_to`. You need a symbol to form a constraint.

@@ -1,0 +1,93 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-29-2026 13:57:41
+Job ID:    7411356
+User ID:   gchou3
+Account:   gtisc
+Job name:  p29_c
+Partition: ice-cpu
+QOS:       coe-ice
+---------------------------------------
+SHK0 GripperCubeStackSymH 27 miss 0.3766 exhausted cyc 4 its 2599 t 4975.8
+solved 0 / 1
+chain s27 SHK0 ok=0 v=0.3765571382443759
+SHK0 GripperCubeStackSymH 2 miss 0.3793 exhausted cyc 4 its 3573 t 6276.0
+solved 0 / 1
+chain s2 SHK0 ok=0 v=0.3793149286202564
+SHK1 GripperCubeStackSymH 27 miss 0.3658 exhausted cyc 4 its 487 t 1295.2
+solved 0 / 1
+chain s27 SHK1 ok=0 v=0.3657547297874225
+Terminated
+Terminated
+solved 0 / 0
+solved 0 / 0
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/lib64/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/usr/lib64/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/usr/lib64/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+chain s2 SHK1 ok= v=
+SHK0 GripperCubeStackSymH 14 miss 0.3664 exhausted cyc 4 its 3909 t 7429.4
+solved 0 / 1
+chain s14 SHK0 ok=0 v=0.3664402069080471
+Terminated
+solved 0 / 0
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/lib64/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/usr/lib64/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/usr/lib64/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+chain s14 SHK1 ok= v=
+SHK0 GripperCubeStackSymH 21 miss 0.68 exhausted cyc 7 its 5355 t 7718.7
+solved 0 / 1
+chain s21 SHK0 ok=0 v=0.6799648716869728
+Terminated
+solved 0 / 0
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/lib64/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/usr/lib64/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/usr/lib64/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+chain s21 SHK1 ok= v=
+SHK0 GripperCubeStackSymH 8 miss 0.4998 exhausted cyc 8 its 5309 t 8259.9
+solved 0 / 1
+chain s8 SHK0 ok=0 v=0.4997936422996818
+Terminated
+solved 0 / 0
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/lib64/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/usr/lib64/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/usr/lib64/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+chain s8 SHK1 ok= v=
+FBA GripperCapsuleStackFBH 4 miss 1.5156 exhausted cyc 4 its 4032 t 4698.0
+FBA GripperCapsuleStackFBH 5 miss 2.7018 exhausted cyc 4 its 2893 t 2904.5
+FBA GripperCapsuleStackFBH 6 miss 3.2022 exhausted cyc 8 its 2055 t 1552.2
+solved 0 / 3
+---------------------------------------
+Begin Slurm Epilog: Nov-29-2026 16:32:55
+Job ID:        7411356
+User ID:       gchou3
+Account:       gtisc
+Job name:      p29_c
+Resources:     cpu=24,mem=170G,node=1
+Rsrc Used:     cput=2-14:05:36,vmem=0,walltime=02:35:14,mem=85318216K,energy_used=0
+Partition:     ice-cpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-007-28-2
+---------------------------------------

@@ -1,0 +1,11 @@
+EFFORT rho [1.1317, 1.0, 1.0, 1.0, 1.1317, 1.0, 1.0, 1.0, 1.1317, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0] acq [0.113, 0.031, 0.028, 0.029, 0.113, 0.031, 0.028, 0.029, 0.113, 0.031, 0.028, 0.029, 0.078, 0.015, 0.03, 0.028]
+E1127 10:12:05.262734  612737 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_call for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1127 10:12:25.909254  612326 slow_operation_alarm.cc:140] The operation took 2m20.646587467s
+
+********************************
+[Compiling module jit_call for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+{"select_key": null, "task": "AllegroPen", "label": "GJp1", "seed": 0, "true_goal": 0.0029025425411622814, "true_ok": true, "it": 312, "ip_its": 240, "its_ok": 492, "t_ok": 738.8213358973153, "reason": "done", "handoff": "cap", "time": 760.113582266029, "diag": {"sig": 0.010000000000000002, "mu": 0.0001, "boosts": 2, "plan_goal_sigmin": 0.002910094983692108, "plan_goal_sig": 0.003003499365794173, "term_cost": 0.11640379934768431, "barrier": 0.6077261540256365, "true_vs_plan_state_gap": 0.0027496315233179747}, "timing": {"ip": 458.911, "lin": 101.304, "bwd": 7.983, "fwd": 107.799, "true": 67.84, "xfer": 2.715, "ro": 0.0, "n_bwd": 343, "n_ls": 341}, "events": [["handoff-cap", 160, 1.0, 1], ["handoff-from", "itersim"], ["stall-boost", 222, 2], ["mistrust-sharpen", 232, 0.1], ["vcycle-cap", 250, 80, 1.0, 0.0107, 0.0107], ["stall-sharpen", 272, 0.010000000000000002], ["converged-boost", 285, 1], ["converged-boost", 300, 2]], "cycles": 1, "fine_cycles": 0, "cyc_log": [{"cyc": 1, "it": 250, "sig": 1.0, "its": 80, "hand": "cap", "start": 0.010728119582494585, "after_ip": 0.010728119582494585, "jc": 0, "accs": [0.0, 0.065, 0.051, 48.47, 179.554]}], "lpec": [], "r_round0": 0.0029025425411622814, "robust": null}

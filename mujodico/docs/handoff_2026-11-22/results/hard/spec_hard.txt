@@ -1,0 +1,15 @@
+0 r AllegroPen 0:1 F5 hard --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.1 --kmin 2
+0 p AllegroPen 0:1 PIP4F hard --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+0 l AllegroPen 0:1 PLF hard --mu0 1e-3 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent
+0 r AllegroJar 0:5 F5 hard --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.1 --kmin 2
+0 p AllegroJar 0:5 PIP4F hard --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+0 l AllegroJar 0:5 PLF hard --mu0 1e-3 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent
+0 r AllegroJarC 0:5 F5 hard --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.1 --kmin 2
+0 p AllegroJarC 0:5 PIP4F hard --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+0 l AllegroJarC 0:5 PLF hard --mu0 1e-3 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent
+0 r PushT2d 0:6 F5 hard --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.1 --kmin 2 --project lqr
+0 p PushT2d 0:6 PIP4F hard --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3 --readout lqr
+0 l PushT2d 0:6 PLF hard --mu0 1e-2 --ip-mu 0.1 --ip-mumin 0.1 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true --lin-dev cpu
+0 r PushT2dHard 0:6 F5 hard --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.1 --kmin 2 --project lqr
+0 p PushT2dHard 0:6 PIP4F hard --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3 --readout lqr
+0 l PushT2dHard 0:6 PLF hard --mu0 1e-2 --ip-mu 0.1 --ip-mumin 0.1 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true --lin-dev cpu

@@ -1,0 +1,29 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-01-2026 15:52:33
+Job ID:    7465438
+User ID:   gchou3
+Account:   gtisc
+Job name:  bash
+Partition: ice-cpu
+QOS:       
+---------------------------------------
+skip supp_A (taken)
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/geo/merge_prior.py", line 16, in <module>
+    np.savez_compressed(f'{a.out}_s{s}_round.npz', X_round=X, U_round=Uc)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/lib/python3.13/site-packages/numpy/lib/_npyio_impl.py", line 753, in savez_compressed
+    _savez(file, args, kwds, True, allow_pickle=allow_pickle)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/lib/python3.13/site-packages/numpy/lib/_npyio_impl.py", line 779, in _savez
+    zipf = zipfile_factory(file, mode="w", compression=compression)
+  File "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/lib/python3.13/site-packages/numpy/lib/_npyio_impl.py", line 112, in zipfile_factory
+    return zipfile.ZipFile(file, *args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hice1/gchou3/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/zipfile/__init__.py", line 1383, in __init__
+    self.fp = io.open(file, filemode)
+              ~~~~~~~^^^^^^^^^^^^^^^^
+OSError: [Errno 122] Disk quota exceeded: 'results/geo/e0c_map_A_s0_round.npz'
+skip mrg_A (taken)
+skip sa1d_A (taken)
+skip sa1d_Y (taken)

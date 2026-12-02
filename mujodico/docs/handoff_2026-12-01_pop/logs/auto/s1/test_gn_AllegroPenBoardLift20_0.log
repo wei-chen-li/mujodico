@@ -1,0 +1,54 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-02-2026 09:22:45
+Job ID:    7481675
+User ID:   gchou3
+Account:   gtisc
+Job name:  bash
+Partition: coe-gpu
+QOS:       
+---------------------------------------
+specs 8 device cuda:0
+  ALPAS call 1: batch 8 (8 active), converged 0/8, t 88.4s
+  ALPAS call 2: batch 8 (8 active), converged 0/8, t 88.6s
+  ALPAS call 3: batch 8 (8 active), converged 0/8, t 88.8s
+  ALPAS call 4: batch 8 (8 active), converged 0/8, t 89.1s
+  ALPAS call 5: batch 8 (8 active), converged 0/8, t 89.3s
+  ALPAS call 6: batch 8 (8 active), converged 0/8, t 89.5s
+  ALPAS call 7: batch 8 (8 active), converged 0/8, t 89.7s
+  ALPAS call 8: batch 8 (8 active), converged 0/8, t 90.0s
+  ALPAS call 9: batch 8 (8 active), converged 0/8, t 90.2s
+  ALPAS call 10: batch 8 (8 active), converged 0/8, t 90.4s
+  ALPAS call 11: batch 8 (8 active), converged 0/8, t 90.7s
+  ALPAS call 12: batch 8 (8 active), converged 0/8, t 91.0s
+batch 0: 104.0s
+[0] ALPAS ALPAS_Max_Iter it 600 pinf 1.2e-01 f 1.0708 vmax 6.57e-02 goal 0.0000 | IPOPT Solve_Succee it 729 66s vmax 0.00e+00 goal 0.0000
+     worst [('balance T', 0.06571), ('speed obj rot', 0.01166), ('slot-env', 0.00333)]
+[1] ALPAS ALPAS_Max_Iter it 600 pinf 1.1e-04 f 0.0142 vmax 7.00e-05 goal 0.0000 | IPOPT Solve_Succee it 154 23s vmax 0.00e+00 goal 0.0000
+     worst [('balance T', 7e-05), ('contact stick', 4e-05), ('contact', 1e-05)]
+[2] ALPAS ALPAS_Max_Iter it 600 pinf 7.9e-05 f 0.0129 vmax 6.00e-05 goal 0.0000 | IPOPT Maximum_Iter it 1000 85s vmax 8.81e-03 goal 0.0000
+     worst [('balance T', 6e-05), ('slot-env', 1e-05), ('fn_min', 1e-05)]
+[3] ALPAS ALPAS_Max_Iter it 600 pinf 5.4e-05 f 0.0138 vmax 4.00e-05 goal 0.0000 | IPOPT Solve_Succee it 307 42s vmax 0.00e+00 goal 0.0000
+     worst [('balance T', 4e-05), ('contact', 1e-05), ('env contact', 0.0)]
+[4] ALPAS ALPAS_Max_Iter it 600 pinf 2.1e-04 f 0.0133 vmax 1.20e-04 goal 0.0000 | IPOPT Solve_Succee it 37 16s vmax 0.00e+00 goal 0.0000
+     worst [('balance T', 0.00012), ('contact stick', 5e-05), ('clear', 3e-05)]
+[5] ALPAS ALPAS_Max_Iter it 600 pinf 4.8e-04 f 0.0146 vmax 4.80e-04 goal 0.0000 | IPOPT Solve_Succee it 321 43s vmax 0.00e+00 goal 0.0000
+     worst [('balance T', 0.00048), ('speed obj rot', 0.00027), ('env stick', 0.00025)]
+[6] ALPAS ALPAS_Max_Iter it 600 pinf 1.1e-03 f 0.0144 vmax 3.00e-04 goal 0.0000 | IPOPT Solve_Succee it 610 71s vmax 1.00e-05 goal 0.0000
+     worst [('balance T', 0.0003), ('env clear', 0.00018), ('contact stick', 0.00017)]
+[7] ALPAS ALPAS_Max_Iter it 600 pinf 7.4e-05 f 0.0190 vmax 3.00e-05 goal 0.0000 | IPOPT Maximum_Iter it 1000 144s vmax 4.14e+00 goal 0.2057
+     worst [('balance T', 3e-05), ('env stick', 2e-05), ('contact', 1e-05)]
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+[0] FINETUNE Solve_Succeeded it 59 12.5s vmax 0.00e+00 goal 0.0000
+[1] FINETUNE Solve_Succeeded it 276 23.6s vmax 1.00e-05 goal 0.0000
+[2] FINETUNE Solve_Succeeded it 40 11.4s vmax 1.00e-05 goal 0.0000
+[3] FINETUNE Solve_Succeeded it 156 17.2s vmax 0.00e+00 goal 0.0000
+[4] FINETUNE Solve_Succeeded it 870 52.2s vmax 1.00e-05 goal 0.0000
+[5] FINETUNE Solve_Succeeded it 543 36.5s vmax 0.00e+00 goal 0.0000
+[6] FINETUNE Solve_Succeeded it 831 49.7s vmax 0.00e+00 goal 0.0000
+[7] FINETUNE Solve_Succeeded it 438 31.3s vmax 0.00e+00 goal 0.0000

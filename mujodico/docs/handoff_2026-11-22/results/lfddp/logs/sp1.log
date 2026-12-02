@@ -1,0 +1,9 @@
+17:32:20 START p FingersSphere2dRandomizedHardLong 0:24 P4wr --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+17:34:13 END P4wr FingersSphere2dRandomizedHardLong rc=0 ok 23/24 its_med 52 t_med 2.21 t_tot 107
+17:34:13 START p FingersSphere2dRandomizedHardLong 0:24 P4wrg --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3 --gn-after 1
+17:36:13 END P4wrg FingersSphere2dRandomizedHardLong rc=0 ok 24/24 its_med 80 t_med 2.38 t_tot 113
+17:36:13 START l FingersSphere2dRandomizedHardLong 0:24 PLc3 --mu0 1e-3 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent --alphas 1,0.3,0.1
+17:39:33 END PLc3 FingersSphere2dRandomizedHardLong rc=0 ok 24/24 its_med 51 t_med 4.93 t_tot 190
+17:39:33 START l FingersSphere2dRandomizedHardLong 0:24 PLct --mu0 1e-3 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true
+17:44:47 END PLct FingersSphere2dRandomizedHardLong rc=0 ok 21/24 its_med 116 t_med 9.78 t_tot 305
+17:44:47 QUEUE DONE /home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/results/lfddp/spec_sp1.txt

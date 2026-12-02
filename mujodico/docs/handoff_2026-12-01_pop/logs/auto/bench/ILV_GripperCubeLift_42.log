@@ -1,0 +1,13 @@
+object path: straight 0.0 s
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+INTERLEAVE rounds 2 ok True viol 0.0
+ROW {"label": "ILV", "task": "GripperCubeLift", "seed": 42, "grasp": [3, 8, 2, 4], "jitter": 0, "viol_groups": {}, "robot_on": [[0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]], "env_on": [[1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0]], "nlp": "Solve_Succeeded", "nlp_iters": 224, "nlp_s": 250.8, "nlp_viol": 0.0, "nlp_ok": true, "plan_goal_err": 2.8768051951443637e-06, "base_rot_max": 0.0028170918077350124, "f_robot": [0.528, 0.519, 0.519, 0.528, 0.527, 0.519, 0.519, 0.527, 0.526, 0.519, 0.519, 0.526], "final": 0.0061298477199700895, "ok": true, "ik_err_max": 1.3770919497133143e-05, "fpos": 1, "final_fine": 0.005104314728804441, "key": 0.0061298477199700895}
+INTERLEAVE rounds 2 ok True viol 0.0024
+ROW {"label": "ILV", "task": "GripperCubeLift", "seed": 42, "grasp": [3, 8, 2, 4], "jitter": 1, "viol_groups": {"env contact": 0.00244}, "robot_on": [[0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1], [0, 0, 0, 0, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1, 1]], "env_on": [[1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0], [1, 1, 1, 1, 1, 0, 0, 0, 0, 0, 0, 0, 0, 0, 0]], "nlp": "Infeasible_Problem_Detected", "nlp_iters": 228, "nlp_s": 243.8, "nlp_viol": 0.00244, "nlp_ok": true, "plan_goal_err": 0.14899617622118191, "base_rot_max": 0.8443118801633315, "f_robot": [0.836, 0.889, 0.754, 0.698, 0.798, 0.848, 0.742, 0.67, 0.814, 0.798, 0.721, 0.658], "final": 1.2310098230636006, "ok": false, "ik_err_max": 1.2730080386460577e-05, "fpos": 0, "key": 11.231009823063602}
+SUMMARY {"label": "ILV", "task": "GripperCubeLift", "seed": 42, "summary": true, "lp_s": 0.0, "wall": 636.3, "n_tried": 1, "n_static_rejected": 1, "n_nlp_ok": 2, "final": 0.0061298477199700895, "ok": true, "robust": true}

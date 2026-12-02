@@ -1,0 +1,116 @@
+%=====================================================================
+\section{Hyperparameters, flags, and configuration labels}
+\label{app:hyper}
+%=====================================================================
+
+\Cref{tab:hyper} lists every setting of the method with its value and the command-line flag or environment variable of the experiment drivers (\texttt{lfddp\_v.py}, \texttt{lfddp\_v\_bench\_next.py}, \texttt{lfddp\_v\_dump\_rp.py}/\texttt{\_rs.py}, \texttt{plfv\_dump.py}), so that the paper's symbols can be traced to the logs. \Cref{tab:labels} maps the descriptive names of the main text to the labels of the result rows.
+
+\begin{table}[h]
+\centering
+\caption{Settings, values, and driver flags.}
+\label{tab:hyper}
+\small
+\begin{tabularx}{\linewidth}{@{}l>{\raggedright\arraybackslash}X>{\raggedright\arraybackslash}p{2.4cm}>{\raggedright\arraybackslash}p{5.6cm}@{}}
+\toprule
+Symbol & Meaning & Value & Flag / variable \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Common}} \\
+$C$ & exploration cap (refinement explorations, cycles) & 80 & \texttt{--warm-ip 80} \\
+-- & LM regularization tied to accepted step & on & \texttt{--lm 1} \\
+$\eta$, dwell & ratio test, dwell & 0.25, 10 & \texttt{--mistrust 1 --dwell 10} \\
+-- & parallel line search & 5 step sizes & \texttt{--par-ls 1} \\
+-- & LFDDP verification period & every 2nd accepted & \texttt{--ro-every 2} \\
+-- & explorations at the current model & 2 & \texttt{--cycle 2} \\
+$\mu_0$ & LFDDP barrier (hands, grippers / pushers) & $10^{-3}$ / $10^{-2}$ & \texttt{--mu0} \\
+$\mu$ & IP barrier (pushers, knob) & 0.1 & \texttt{--ip-mu --ip-mumin} \\
+$\sigma_0$ & coarsest level (knob) & 1 (10) & \texttt{--sig0} \\
+$V$ & fidelity-cycle budget & 10 & \texttt{--vcycle 10} \\
+-- & iterations per cycle & 400 & \texttt{--v-budget 400} \\
+-- & verification in cycle explorations & LQR closed loop & \texttt{--ip-readout lqr} \\
+-- & level rule; reset & trust region; always & \texttt{--v-level tr --v-reset always} \\
+-- & sufficient-decrease stall & on & \texttt{--prog-stall 1} \\
+-- & start of a cycle exploration & auto & \texttt{--v-restart auto} \\
+$h$ & curvature in cycle explorations & 0 & \texttt{--ip-hess-cycle 0} \\
+$R_L$ & LPEC round budget & 6 & \texttt{--lpec 6} \\
+-- & structured QP; lazy parallel radii & on; 3 & \texttt{--lpec-solver fast --lpec-par 3 --lpec-par-lazy 1} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Discovery phase}} \\
+-- & response guard & on & \texttt{--ip-guard 1} \\
+$C_1$ & discovery cap & 160 (330) & \texttt{--ip-cap-first} \\
+$\tau_g$ & response threshold & 0.3 & \texttt{--ip-guard-tau 0.3} \\
+-- & warm start without response & last iterate / simulated / plan-best & \texttt{--handoff-from auto/autosim/autobest} \\
+$N_{\mathrm{rp}}$ & re-projections & 8 & \texttt{--ip-reproject 8} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Discovery-stage perturbations}} \\
+$W$ & normal blend in stage 1; LFDDP/LPEC true & 1 & \texttt{BLUR\_SCHED=1:320:100 ROUND\_SPLIT=1 ROUND\_G=0.001} \\
+-- & blend mode (\cref{eq:ncore,eq:ncorep}) & core, torque-consistent & \texttt{ROUND\_MODE=ncorep} \\
+$K_1$, $N_2$ & stage-1 limit, stage-2 limit & 320, 100 & \texttt{BLUR\_SCHED} \\
+$s_m$ & planning mass scale, stage 1 only & 0.3 & \texttt{PLAN\_MODEL=GripperCubeLiftM03 PLAN\_STAGE=2} \\
+$s_I$ & planning inertia scale, stage 1 only & 10 & \texttt{PLAN\_INERTIA=10 PLAN\_STAGE=2} \\
+-- & mass ramp (stage models, lengths) & $100\times$:160, $10\times$:100 & \texttt{RAMP\_MODEL=A,B RAMP\_N} \\
+-- & stage 2 from simulation & on & \texttt{STAGE2\_SIM=1} \\
+$a_{\max}$; $a_{\min}$ & effort band; actuators & 0.1 (jaws 6, 7); 0.3 (thumb 18--21) & \texttt{--effort-amax 0.1 --effort-act 6,7}; \texttt{--effort-amin 0.3 --effort-act 18,19,20,21} \\
+$\bar F$ & robot--object force cap in stage 1 (explored) & 0.5\,N & \texttt{FCAP=0.5 FCAP\_STAGE=2} \\
+\midrule
+\multicolumn{4}{@{}l}{\emph{Held goals and stage-switch fixes}} \\
+$K_H$ & held selection window & 5 & \texttt{HELD\_SEL=5} \\
+$c_{\mathrm{r}}$ & robot-at-rest hold; held metric with robot rest & at-rest weights $\times 40 \times s$ & \texttt{HOLD\_ROBOT=s HELD\_ROBOT=1} \\
+$w_{\mathrm{s}}$, $F_{\mathrm{d}}$ & servo-force deadband (explored) & $10^{-3}$, 3\,N, wrist translations & \texttt{SLACK\_W SLACK\_F SLACK\_ACT} \\
+-- & exclude restoration iterates from plan-best pool & on for stiff models & \texttt{PB\_CLEAN=1} \\
+-- & retry stage-2 start with zeroed contact variables & on for stiff models & \texttt{STAGE2\_FIX=1} \\
+-- & stage-2 source: last stage-1 iterate & immovable objects & \texttt{STAGE2\_SRC=last} \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[h]
+\centering
+\caption{Traceability: descriptive names in the text and labels in the result rows.}
+\label{tab:labels}
+\small
+\begin{tabularx}{\linewidth}{@{}lX@{}}
+\toprule
+Name in the text & Labels \\
+\midrule
+One-sided (PLF); + cycles; + cycles + LPEC & PLF; V13; V14 / V15 \\
+Regression-set configurations (\cref{tab:gate}) & GA2 (reference), GN1, GN2 (consistent warm start), GJ (all-actuator effort floor) \\
+Capsule configurations (\cref{tab:capsule}) & V15 (stall rule), A$^\ast$ (response guard), PJ (jaw band), PA (all actuators) \\
+Two-stage blend (S2) & S2 / FS2 (unseen seeds) \\
+S2 + jaw band; + torque-consistent point & FJ; FPJ \\
+Light-cube configuration; ours (full) & FPJM; FPJMR \\
+Effort floor on all actuators with light cube & FPAM \\
+Inertia variant; in every model & FJI2; FJIa \\
+Leave stage 1 on plan response & FQ1 \\
+Modifiers of ours (full) & FPJMRL, FPJMRI, FPRMP, FP5R, FJI2R \\
+Diagnostic study rows (\cref{tab:census}) & GW1, CJ01, CI10, CM03, CP, CPJ, CPM, CPJM, CA01, CNC/CCP, CT1/CT01, CT0 \\
+Held cube lift & FPJMR (plain), FPJMRH (held objective), FHS (held selection), FHR2 (+ robot rest) \\
+Stack from a grasp & G2B, G2Sym, G2SB, G2SSB, G2Mu, G2SI5/G2SI10/G2I5, G2SR, G2All, G2HS, G2HR, G2SHR \\
+Full stack & KPJMR etc.\ (0/120), KHV, KHC, KHCK, KHLR, KHR, KSHR, KHSHR; diagnostics CS\_KSS5(P/F), CS\_KHCLF, CS\_KHRLF, CS\_KHCLFY \\
+Allegro bar & ABa, ABb, ABS, ABSK, ABSC05/2/02, ABSCK05, ABSC05L, ABSR (ramp), ABSRH/ABSRHH, ABRR, ABRRL, ABF, ABFR, ABSRS (deadband), ABSRE (thumb band), ABSRSE, ABRRS, ABRRSE \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+%=====================================================================
+\section{Definitions used in the analyses}
+\label{app:defs}
+%=====================================================================
+
+\paragraph{Two-sided pre-grasp.} See \cref{def:pregrasp}. The opposition is the negated inner product of the two pads' unit true normals.
+
+\paragraph{Jaw collapse.} Both jaw openings are below 10\,mm at the last feasible iterate.
+
+\paragraph{Warm start classes on stacking and carrying.} PUSH: object A ends at table height after sliding; CARRY: A is held by both jaws while airborne for several consecutive steps; FLICK: A is launched by one jaw in the last steps and is airborne at $t = T$; NONE: A is not moved. We classify by whether A is held while airborne, not by its maximum height.
+
+\paragraph{Held and transient.} A solution at $T$ is held if its held metric is below $\etas$; we additionally re-execute the plan with its last command held after $T$ and report persistence (the goal error after the extension) where tested.
+
+\paragraph{Approach sector.} $\varphi = 180^\circ + \operatorname{atan2}(y_A, x_A) - \psi_A$, with $(x_A, y_A)$ the cube's position relative to the wrist start and $\psi_A$ its yaw. Sector boundaries at $213.7^\circ$ and $241^\circ$.
+
+\paragraph{Statistics.} Two-sided Fisher exact tests on $2 \times 2$ tables of solved/unsolved counts. Comparisons are on the same seeds unless stated.
+
+%=====================================================================
+\section{Reproducibility notes}
+\label{app:repro}
+%=====================================================================
+
+\note{To be expanded.} Result tables are generated from stored rows: regression rows in \texttt{handoff\_2026-11-22/results/vcycle/gateO.jsonl}; multi-stroke rows in \texttt{handoff\_2026-11-22/results/vcycle}; cube and capsule rows in \texttt{handoff\_2026-11-25\_mech/results/\{pa,rg,se,cx,nx\}}; held-goal, Allegro, and stacking rows of 2026-11-28 in \texttt{handoff\_2026-11-28\_fixes/results/\{cpu,gpu,cpu2,gpu2\}} and \texttt{handoff\_2026-11-28\_r3/results/\{cpu,gpu,local\}}; the analyses of the Allegro dead zone and the stacking misses in \texttt{handoff\_2026-11-28\_r3/scripts/analysis}. Figures are produced by \texttt{paper\_draft\_2026-11-29/scripts} (\texttt{render\_all.py}: true-law rollouts of stored plans; \texttt{fig\_iterates.py}: discovery iterates from the diagnostic dumps; \texttt{fig\_plots.py}: perturbations and result charts, the smoothed law evaluated with the implementation's own function). The discovery-stage perturbations and held-goal selection exist only in the dump drivers (\texttt{LFV=dumprp}/\texttt{dumprs}); the effort band, response guard, and consistent warm start are also in the bench driver (\texttt{LFV=next}). \note{The Allegro ramp runs also set \texttt{FFM=0.05}; its meaning should be documented from the driver.}

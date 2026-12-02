@@ -1,0 +1,11 @@
+19:48:33 START l PushT2d 0:6 PLFmu --mu0 1e-2 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true --lin-dev cpu
+19:49:36 END PLFmu PushT2d rc=0 ok 2/6 its_med 90 t_med 3.16 t_tot 55
+19:49:36 START l PushT2dHard 0:6 PLFmu --mu0 1e-2 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true --lin-dev cpu
+19:50:47 END PLFmu PushT2dHard rc=0 ok 1/6 its_med 83 t_med 6.17 t_tot 63
+19:50:47 START r PushT2dHardLong 0:6 F5 --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.1 --kmin 2 --project lqr
+19:52:36 END F5 PushT2dHardLong rc=0 ok 1/6 its_med 152 t_med 2.89 t_tot 104
+19:52:37 START p PushT2dHardLong 0:6 PIP4F --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3 --readout lqr
+19:54:32 END PIP4F PushT2dHardLong rc=0 ok 2/6 its_med 195 t_med 5.36 t_tot 108
+19:54:32 START l PushT2dHardLong 0:6 PLFmu --mu0 1e-2 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true --lin-dev cpu
+19:56:42 END PLFmu PushT2dHardLong rc=0 ok 0/6 its_med 98 t_med 6.17 t_tot 123
+19:56:42 QUEUE DONE /home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/results/hard/spec_t2.txt

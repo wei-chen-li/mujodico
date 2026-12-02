@@ -1,0 +1,29 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-02-2026 09:58:08
+Job ID:    7481677
+User ID:   gchou3
+Account:   gtisc
+Job name:  bash
+Partition: coe-gpu
+QOS:       
+---------------------------------------
+== GripperCubeLift: 40 seeds, 24 to compute (16 already cached)
+  scene/kin/build 20.0s; solver warm-up 39.2s in parallel (est 46 LPs -> nb=64, ok), waited 42.3s more
+  GripperCubeLift:71 NOT written (status ok, max err 4.1e-02) -> plan.py uses HiGHS
+  seeds 56..79: 24 seeds, 46 new LPs, prep 0.1s, solve 39.9s (2 retried), 40.1s total
+  GripperCubeLift: scene/kin/build 20.0s (pool), LP total 82.4s
+== AllegroPenBoardLift20: 20 seeds, 0 to compute (20 already cached)
+== AllegroScrewdriverLift20H: 20 seeds, 0 to compute (20 already cached)
+== AllegroBrushSweepLift20: 20 seeds, 16 to compute (4 already cached)
+  scene/kin/build 12.2s; solver warm-up 18.6s in parallel (est 3 LPs -> nb=4, ok), waited 19.2s more
+  seeds 4..19: 16 seeds, 3 new LPs, prep 0.1s, solve 0.4s (0 retried), 0.5s total
+  AllegroBrushSweepLift20: scene/kin/build 12.2s (pool), LP total 19.7s
+== AllegroSpatulaFlipLift20: 20 seeds, 16 to compute (4 already cached)
+  scene/kin/build 9.9s; solver warm-up 37.8s in parallel (est 19 LPs -> nb=32, ok), waited 38.6s more
+  seeds 4..19: 16 seeds, 19 new LPs, prep 0.1s, solve 1.0s (0 retried), 1.1s total
+  AllegroSpatulaFlipLift20: scene/kin/build 9.9s (pool), LP total 39.7s
+== GripperCubeStack: 20 seeds, 12 to compute (8 already cached)
+  scene/kin/build 6.6s; solver warm-up 28.7s in parallel (est 16 LPs -> nb=16, ok), waited 28.3s more
+  seeds 8..19: 12 seeds, 10 new LPs, prep 0.1s, solve 1.0s (0 retried), 1.1s total
+  GripperCubeStack: scene/kin/build 6.6s (pool), LP total 29.4s
+done in 220.4s: {'written': 67, 'skipped': 72, 'failed': 1}

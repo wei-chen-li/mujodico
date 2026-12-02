@@ -1,0 +1,81 @@
+
+Gurobi 13.0.3 (linux64) logging started Mon Nov 23 03:07:10 2026
+
+Set parameter LogFile to value "/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/results/vcycle/pvl/DETL/r2_D0.05.grblog"
+Set parameter Method to value 2
+Set parameter NumericFocus to value 1
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.3 LTS")
+
+CPU model: Intel(R) Core(TM) Ultra 7 265KF, instruction set [SSE2|AVX|AVX2]
+Thread count: 20 physical cores, 20 logical processors, using up to 20 threads
+
+Non-default parameters:
+TimeLimit  300
+Method  2
+DualReductions  0
+LogToConsole  0
+NumericFocus  1
+
+Optimize a model with 13342 rows, 16530 columns and 390652 nonzeros (Min)
+Model fingerprint: 0xd3d8f4fa
+Model has 4604 linear objective coefficients
+Model has 13440 quadratic objective terms
+Coefficient statistics:
+  Matrix range     [1e-09, 5e+03]
+  Objective range  [8e-12, 3e+02]
+  QObjective range [1e-08, 8e+03]
+  Bounds range     [2e-06, 5e+01]
+  RHS range        [7e-21, 5e-02]
+Warning: Model contains large matrix coefficient range
+Warning: Model contains large quadratic objective coefficient range
+
+Presolve removed 287 rows and 232 columns
+Presolve time: 0.03s
+Presolved: 13055 rows, 16334 columns, 387385 nonzeros
+Presolved model has 13392 quadratic objective terms
+Ordering time: 0.01s
+
+Barrier statistics:
+ Free vars  : 597
+ AA' NZ     : 5.549e+05
+ Factor NZ  : 7.613e+05 (roughly 20 MB of memory)
+ Factor Ops : 4.730e+07 (less than 1 second per iteration)
+ Threads    : 20
+
+                  Objective                Residual
+Iter       Primal          Dual         Primal    Dual     Compl     Time
+   0   3.29671347e+09 -3.31004271e+09  5.51e+03 6.92e+02  8.80e+05     0s
+   1   6.80349624e+06 -2.77647580e+07  2.41e+02 3.02e+01  3.92e+04     0s
+   2   6.16736623e+04 -1.68200361e+07  2.20e+01 2.77e+00  3.98e+03     0s
+   3   2.84614783e+03 -7.69038198e+06  3.86e+00 4.85e-01  8.89e+02     0s
+   4   6.04607981e+02 -2.06525531e+06  8.45e-01 1.06e-01  2.05e+02     0s
+   5   3.00964578e+02 -6.96551689e+05  2.16e-01 2.71e-02  5.81e+01     0s
+   6   1.15521333e+02 -2.41756739e+05  4.86e-02 6.10e-03  1.55e+01     0s
+   7   6.36440727e+01 -1.51712058e+05  2.43e-02 3.05e-03  8.86e+00     0s
+   8   2.77672198e+01 -5.56216973e+04  5.99e-03 7.52e-04  2.73e+00     0s
+   9   1.80151790e+01 -4.02516626e+04  3.48e-03 4.38e-04  1.92e+00     0s
+  10   1.62946623e+01 -3.83183356e+04  3.22e-03 4.04e-04  1.82e+00     0s
+  11   9.96216473e+00 -2.45517895e+04  1.70e-03 2.13e-04  1.11e+00     0s
+  12   6.77966629e+00 -2.02916324e+04  1.23e-03 1.55e-04  8.97e-01     0s
+  13   2.77897208e+00 -1.52130682e+04  5.03e-04 6.32e-05  6.05e-01     0s
+  14   3.36360119e-01 -3.33375500e+03  6.95e-05 8.72e-06  1.11e-01     0s
+  15  -2.23720884e+00 -9.36442770e+02  8.11e-06 1.02e-06  2.89e-02     0s
+  16  -4.61755219e+00 -3.52757437e+02  2.29e-06 2.87e-07  1.07e-02     0s
+  17  -6.78232271e+00 -1.51485951e+02  3.06e-07 3.84e-08  4.43e-03     0s
+  18  -7.61053422e+00 -1.03201363e+02  1.13e-07 1.89e-08  2.93e-03     0s
+  19  -8.20846316e+00 -7.11195021e+01  1.90e-08 5.80e-09  1.93e-03     0s
+  20  -8.83593632e+00 -3.49820248e+01  7.67e-09 1.19e-09  8.00e-04     0s
+  21  -9.31103334e+00 -1.92691467e+01  2.08e-09 3.39e-09  3.05e-04     0s
+  22  -9.50365795e+00 -1.53090869e+01  1.05e-09 4.75e-10  1.78e-04     0s
+  23  -9.65414370e+00 -1.23662490e+01  7.27e-10 1.50e-09  8.30e-05     0s
+  24  -9.75711993e+00 -1.04194729e+01  5.96e-10 1.57e-09  2.03e-05     0s
+  25  -9.79570435e+00 -9.90050894e+00  5.00e-10 6.13e-09  3.21e-06     0s
+  26  -9.80236089e+00 -9.83419352e+00  3.34e-09 3.79e-09  9.74e-07     0s
+  27  -9.80444928e+00 -9.80798940e+00  1.54e-09 2.01e-09  1.08e-07     0s
+  28  -9.80472979e+00 -9.80488513e+00  1.46e-09 4.69e-09  4.74e-09     0s
+  29  -9.80468431e+00 -9.80474554e+00  1.09e-07 8.44e-09  2.79e-11     0s
+  30  -9.80468261e+00 -9.80474493e+00  6.23e-08 5.58e-09  1.60e-12     1s
+
+Barrier solved model in 30 iterations and 0.50 seconds (0.66 work units)
+Optimal objective -9.80468261e+00
+

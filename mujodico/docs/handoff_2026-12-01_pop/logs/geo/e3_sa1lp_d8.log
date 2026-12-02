@@ -1,0 +1,22 @@
+ROW {"lp": "sa1", "status": "ok", "lp_s": 217.055762227159, "reach": [[4, 4, 4, 4, 4, 3, 3, 3, 4, 4, 4, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 2, 2], [7, 7, 7, 7, 7, 7, 6, 6, 4, 4, 4, 3, 3, 3, 3, 3, 4, 4, 4, 4, 4, 5, 5, 5]], "kind": "straight", "t0": 0, "slack": 5.886000000000001, "slack_steps": 3, "nvar": 113922, "ncon": 263604, "obj": 612.7999999999998, "metric": "inf", "mix": 0.0, "seed": 0, "model": "gen_pinch", "N": 15, "kw": {"dmax": 0.03, "pad_dz": 0.02, "subdiv": 8}, "gamma": 0.1, "wall": 217.5076170200482, "prior_argmax": ["262624555555555555", "252525151515151515151515151515"]}
+ROW {"lp": "sa1", "status": "ok", "lp_s": 214.99551084032282, "reach": [[5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3], [8, 8, 8, 8, 8, 7, 7, 7, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6]], "kind": "straight", "t0": 0, "slack": 7.848000000000001, "slack_steps": 4, "nvar": 113922, "ncon": 263604, "obj": 807.0000000000001, "metric": "inf", "mix": 0.0, "seed": 1, "model": "gen_pinch", "N": 15, "kw": {"dmax": 0.03, "pad_dz": 0.02, "subdiv": 8}, "gamma": 0.1, "wall": 215.41416068887338, "prior_argmax": ["2626262477777777777", "252525251414141414141414141414"]}
+ROW {"lp": "sa1", "status": "ok", "lp_s": 215.29014670290053, "reach": [[5, 5, 5, 5, 4, 4, 4, 4, 4, 4, 4, 3, 3, 3, 3, 3, 2, 2, 2, 2, 2, 2, 3, 3], [8, 8, 8, 8, 8, 7, 7, 7, 4, 4, 4, 4, 4, 4, 4, 4, 4, 5, 5, 5, 5, 5, 6, 6]], "kind": "straight", "t0": 0, "slack": 7.848000000000001, "slack_steps": 4, "nvar": 113922, "ncon": 263604, "obj": 807.0000000000001, "metric": "inf", "mix": 0.0, "seed": 2, "model": "gen_pinch", "N": 15, "kw": {"dmax": 0.03, "pad_dz": 0.02, "subdiv": 8}, "gamma": 0.1, "wall": 215.7089980021119, "prior_argmax": ["2626262477777777777", "252525251414141414141414141414"]}
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/geo/wrench_lp.py", line 496, in <module>
+    if __name__ == '__main__': main()
+                               ~~~~^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/geo/wrench_lp.py", line 489, in main
+    np.savez_compressed(f'{a.out}_s{s}_round.npz', X_round=X, U_round=U)
+    ~~~~~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/lib/python3.13/site-packages/numpy/lib/_npyio_impl.py", line 753, in savez_compressed
+    _savez(file, args, kwds, True, allow_pickle=allow_pickle)
+    ~~~~~~^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/lib/python3.13/site-packages/numpy/lib/_npyio_impl.py", line 779, in _savez
+    zipf = zipfile_factory(file, mode="w", compression=compression)
+  File "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/lib/python3.13/site-packages/numpy/lib/_npyio_impl.py", line 112, in zipfile_factory
+    return zipfile.ZipFile(file, *args, **kwargs)
+           ~~~~~~~~~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/home/hice1/gchou3/.local/share/uv/python/cpython-3.13.11-linux-x86_64-gnu/lib/python3.13/zipfile/__init__.py", line 1383, in __init__
+    self.fp = io.open(file, filemode)
+              ~~~~~~~^^^^^^^^^^^^^^^^
+OSError: [Errno 122] Disk quota exceeded: 'results/geo/e3_sa1lp_d8_s3_round.npz'

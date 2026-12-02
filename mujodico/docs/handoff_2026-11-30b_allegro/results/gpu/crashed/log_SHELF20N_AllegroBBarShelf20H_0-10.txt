@@ -1,0 +1,57 @@
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'AllegroBBarShelf20HHeavy100'}
+far_field_margin override: 0.05
+EXPORT_PATCHED: export cache ON (default dir), salt 03e4b1993a74 over 24 docs modules, flags ['AllegroBBarShelf20H', '--warm', 'pip', '--warm-ip', '80', '--lm', '1', '--mistrust', '1', '--dwell', '10', '--par-ls', '1', '--ro-every', '2', '--cycle', '2', '--mu0', '1e-3', '--vcycle', '10', '--v-budget', '400', '--v-guard', '3', '--ip-readout', 'lqr', '--v-level', 'tr', '--v-reset', 'always', '--prog-stall', '1', '--v-bud-cycle', '1', '--v-restart', 'auto', '--ip-hess-cycle', '0', '--lpec', '6', '--lpec-solver', 'fast', '--lpec-par', '3', '--lpec-par-lazy', '1', '--ip-guard', '1', '--ip-cap-first', '170', '--handoff-from', 'auto'], 101 env vars
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 3.890 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] (kp [400.0, 400.0, 400.0, 8.0, 8.0, 8.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0], kv/kp [0.1, 0.1, 0.1, 0.075, 0.075, 0.075, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 3.890 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] (kp [400.0, 400.0, 400.0, 8.0, 8.0, 8.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0], kv/kp [0.1, 0.1, 0.1, 0.075, 0.075, 0.075, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 3.890 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] (kp [400.0, 400.0, 400.0, 8.0, 8.0, 8.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0], kv/kp [0.1, 0.1, 0.1, 0.075, 0.075, 0.075, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0])
+BLUR_SCHED: 1:160:100 early model margin 0.050000002
+support patch: middle-stage model AllegroBBarShelf20HHeavy10
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 3.890 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] (kp [400.0, 400.0, 400.0, 8.0, 8.0, 8.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0], kv/kp [0.1, 0.1, 0.1, 0.075, 0.075, 0.075, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0])
+RAMP: middle model AllegroBBarShelf20HHeavy10 for 100 its, margin 0.050000003
+VGUARD: free bodies 1, |xy| <= 0.5 m, z <= 0.5 m, speed <= 3.0 m/s, penalty 10.0
+E1130 10:07:02.212833  561326 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_call for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 10:07:09.308966  558149 slow_operation_alarm.cc:140] The operation took 2m7.096221723s
+
+********************************
+[Compiling module jit_call for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+W1130 10:07:30.145332  558149 bfc_allocator.cc:598] Allocator (GPU_0_bfc) ran out of memory trying to allocate 7.00GiB (rounded to 7513160960) from the lower end requested by op 
+If this is caused by memory fragmentation, the environment variable 'TF_GPU_ALLOCATOR=cuda_malloc_async' may improve the situation.
+Current allocation summary follows.
+W1130 10:07:30.146802  558149 bfc_allocator.cc:609] *************************__________________________________________________________________________*
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/plfv_dump.py", line 130, in <module>
+    runpy.run_path(os.path.abspath(LF), run_name='__main__')
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rs.py", line 1575, in <module>
+    best = run_round(U_from, False)
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rs.py", line 1179, in run_round
+    Sip, handoff, ip_its = explore(U, X, C, sig0, 0, ip_cap_first if ip_cap_first > 0 else warm_ip,
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rs.py", line 944, in explore
+    it_ip = it_off + int(Sip.it)
+                     ^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/jax/_src/array.py", line 299, in __int__
+    return self._value.__int__()
+           ^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/jax/_src/profiler.py", line 420, in wrapper
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/jax/_src/array.py", line 637, in _value
+    npy_value, did_copy = self._single_device_array_to_np_array_did_copy()
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: RESOURCE_EXHAUSTED: Out of memory while trying to allocate 7.00GiB with allocator GPU_0_bfc on device 0. [tf-allocator-allocation-error=''] [executable_name='jit_call']

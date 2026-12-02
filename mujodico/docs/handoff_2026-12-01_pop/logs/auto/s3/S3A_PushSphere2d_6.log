@@ -1,0 +1,14 @@
+chain object object: dofs ['object_slide_x', 'object_slide_y'] damping [5.0, 5.0]; robot joints ['pusher_slide_x', 'pusher_slide_y']; slots ['pusher_geom'] mu [0.0]; planar [0.0, 0.0, 1.0]; patches 89; FK err 0.0e+00; actuators [('pusher_vel_x', 'vel', 100.0), ('pusher_vel_y', 'vel', 100.0)]
+regions [([0.056, 0.057, 0.0], [0.7, 0.71, 0.0]), ([-0.08, -0.008, 0.0], [-0.99, -0.1, 0.0]), ([-0.066, 0.045, 0.0], [-0.83, 0.56, 0.0]), ([0.044, -0.067, 0.0], [0.55, -0.84, 0.0]), ([-0.01, -0.079, 0.0], [-0.12, -0.99, 0.0]), ([-0.055, -0.057, 0.0], [-0.7, -0.72, 0.0]), ([-0.011, 0.079, 0.0], [-0.14, 0.99, 0.0]), ([0.079, -0.01, 0.0], [0.99, -0.13, 0.0])]
+reach (earliest knot per slot x region) [[7, 3, 4, 4, 3, 3, 6, 8]]
+LP prior 0.1 s, slack per knot [0.0, 0.0, 0.0, 0.0, 3.96, 1.58, 0.37, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+64 schedules sampled; best mode-fixed slacks [14.288, 15.067, 15.664, 15.664, 15.664, 15.846]
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+ROW {"label": "S3A", "task": "PushSphere2d", "seed": 6, "rank": 0, "sched": [[8, 8, 8, 8, 8, 8, 8, 8, 8, 8, 0, 0, 0, 0, 8]], "lp_score": 14.2877, "nlp": "Solve_Succeeded", "nlp_iters": 12, "nlp_viol": 9.981507141654244e-09, "nlp_slack": 0.0001, "viol_groups": {}, "nlp_ok": true, "plan_goal": 9.713960141167073e-05, "nlp_s": 7.1, "approx": false, "final": 0.0023360706298106606, "ok": true, "log": [["p0", 0.0045], ["ilc", 0.0023], ["ilc", 0.031], ["ilc", 0.0348]], "replans": 0, "n_rollouts": 4, "xfer_s": 7.8, "key": 0.0023360706298106606}
+SUMMARY {"label": "S3A", "task": "PushSphere2d", "seed": 6, "summary": true, "N": 15, "lp_s": 0.1, "reach_s": 50.8, "wall": 80.2, "n_tried": 1, "n_nlp_ok": 1, "final": 0.0023360706298106606, "final_fine": 0.0022437792985859906, "ok": true, "robust": true, "n_rollouts": 4}

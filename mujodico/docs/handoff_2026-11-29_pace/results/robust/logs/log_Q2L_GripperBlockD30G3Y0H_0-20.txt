@@ -1,0 +1,73 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperBlockD30G3Y0HM03'}
+EXPORT_PATCHED: export cache ON (default dir), salt 20b80b5110a0 over 23 docs modules, flags ['GripperBlockD30G3Y0H', '--warm', 'pip', '--warm-ip', '80', '--lm', '1', '--mistrust', '1', '--dwell', '10', '--par-ls', '1', '--ro-every', '2', '--cycle', '2', '--mu0', '1e-3', '--vcycle', '10', '--v-budget', '400', '--v-guard', '3', '--ip-readout', 'lqr', '--v-level', 'tr', '--v-reset', 'always', '--prog-stall', '1', '--v-bud-cycle', '1', '--v-restart', 'auto', '--ip-hess-cycle', '0', '--lpec', '6', '--lpec-solver', 'fast', '--lpec-par', '3', '--lpec-par-lazy', '1', '--ip-guard', '1', '--ip-cap-first', '330', '--ip-guard-tau', '0.3', '--handoff-from', 'autobest', '--effort-amax', '0.1', '--effort-act', '6,7', '--ip-reproject', '8'], 107 env vars
+smooth patch: {'SMOOTH_FORM': 'joint', 'SMOOTH_KAPPA': 0.0, 'SMOOTH_JV': 0.0, 'SMOOTH_OV': 10.0, 'SMOOTH_VMAX': 0.3, 'n_joint_vel': 8, 'n_objects': 2}
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+smooth patch: {'SMOOTH_FORM': 'joint', 'SMOOTH_KAPPA': 0.0, 'SMOOTH_JV': 0.0, 'SMOOTH_OV': 10.0, 'SMOOTH_VMAX': 0.3, 'n_joint_vel': 8, 'n_objects': 2}
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+smooth patch: {'SMOOTH_FORM': 'joint', 'SMOOTH_KAPPA': 0.0, 'SMOOTH_JV': 0.0, 'SMOOTH_OV': 10.0, 'SMOOTH_VMAX': 0.3, 'n_joint_vel': 8, 'n_objects': 2}
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+smooth patch: {'SMOOTH_FORM': 'joint', 'SMOOTH_KAPPA': 0.0, 'SMOOTH_JV': 0.0, 'SMOOTH_OV': 10.0, 'SMOOTH_VMAX': 0.3, 'n_joint_vel': 8, 'n_objects': 2}
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+BLUR_SCHED: 1:320:100 early model margin 0.010000002000000001
+smooth patch: {'SMOOTH_FORM': 'joint', 'SMOOTH_KAPPA': 0.0, 'SMOOTH_JV': 0.0, 'SMOOTH_OV': 10.0, 'SMOOTH_VMAX': 0.3, 'n_joint_vel': 8, 'n_objects': 2}
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.362 s), weight 1/6 each
+JUDGE_FINE: dt 0.05 -> 0.025, horizon 90 -> 180
+VGUARD: free bodies 2, |xy| <= 0.5 m, z <= 0.5 m, speed <= 3.0 m/s, penalty 10.0
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 55.3633, 55.3633] acq [0.278, 0.278, 1.119, 0.098, 0.098, 0.024, 5.536, 5.536]
+E1130 02:35:38.026597 2241047 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_call for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 02:38:32.704537 2240199 slow_operation_alarm.cc:140] The operation took 4m54.682840006s
+
+********************************
+[Compiling module jit_call for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+TRACE (2, 1.0, 1, 453989.77243, 17.42484, 3.3951, 0.5, 2.5)
+TRACE (4, 1.0, 1, 413243.904, 26.06347, 3.3951, 0.5, 750.0)
+TRACE (6, 1.0, 1, 201713.91747, 18.41583, 3.3951, 1.0, 187.5)
+TRACE (8, 1.0, 1, 169102.293, 17.48328, 3.3951, 0.1, 4687.5)
+TRACE (10, 1.0, 1, 152256.62946, 21.45367, 3.3951, 0.1, 46875.0)
+TRACE (12, 1.0, 1, 145801.56253, 20.75175, 3.3951, 0.1, 468750.0)
+TRACE (14, 1.0, 1, 140624.42795, 27.31436, 3.3951, 0.5, 1000000.0)
+TRACE (16, 1.0, 2, 13689.74432, 3.37718, 3.37718, 0.03, 8999.999999999998)
+TRACE (18, 1.0, 2, 13423.18166, 3.32938, 3.32938, 1.0, 67499.99999999999)
+TRACE (20, 1.0, 2, 13192.19789, 4.16472, 3.32938, 0.1, 168749.99999999997)
+TRACE (22, 1.0, 2, 12990.4002, 4.10238, 3.32938, 0.25, 126562.49999999997)
+TRACE (24, 1.0, 2, 12855.76253, 4.46709, 3.32938, 0.25, 379687.4999999999)
+TRACE (26, 1.0, 2, 12821.53274, 3.22104, 3.22104, 0.5, 379687.4999999999)
+TRACE (28, 1.0, 2, 11782.97679, 3.95454, 3.22104, 1.0, 23730.468749999993)
+TRACE (30, 0.1, 2, 12691.49226, 3.37868, 3.22104, 0.1, 30000.0)
+TRACE (32, 0.1, 2, 9942.75727, 2.84447, 2.84447, 0.25, 270000.0)
+TRACE (34, 0.1, 2, 8596.45796, 2.63045, 2.63045, 0.5, 810000.0)
+TRACE (36, 0.1, 2, 7872.95854, 2.63676, 2.63045, 0.25, 1000000.0)
+TRACE (38, 0.1, 2, 7744.718, 2.62782, 2.62782, 0.03, 1000000.0)
+TRACE (40, 0.1, 2, 7619.11166, 2.67272, 2.62782, 0.03, 1000000.0)
+TRACE (42, 0.1, 2, 7549.96422, 3.86819, 2.62782, 0.03, 1000000.0)
+TRACE (44, 0.1, 2, 7405.69077, 2.6021, 2.6021, 0.1, 1000000.0)
+TRACE (46, 0.1, 2, 7277.60082, 2.71013, 2.6021, 0.03, 1000000.0)
+TRACE (48, 0.1, 2, 7020.31087, 3.05094, 2.6021, 0.5, 1000000.0)
+TRACE (54, 0.1, 0, 603.71807, 2.87512, 2.6021, 0.03, 900.0)
+TRACE (56, 0.1, 0, 554.26115, 5.32486, 2.6021, 0.25, 27000.0)
+TRACE (58, 0.1, 0, 475.03098, 4.7131, 2.6021, 1.0, 202500.0)
+TRACE (60, 0.1, 0, 452.18822, 4.55242, 2.6021, 1.0, 12656.25)
+TRACE (62, 0.1, 0, 450.68073, 7.3103, 2.6021, 0.03, 1000000.0)
+TRACE (64, 0.1, 0, 450.15202, 5.79946, 2.6021, 1.0, 62500.0)
+TRACE (66, 0.1, 0, 447.52803, 8.38806, 2.6021, 1.0, 15625.0)
+TRACE (68, 0.1, 0, 445.48651, 4.88962, 2.6021, 0.25, 1000000.0)
+TRACE (70, 0.1, 0, 443.64163, 11.12041, 2.6021, 1.0, 62500.0)
+TRACE (72, 0.1, 0, 442.41694, 13.20679, 2.6021, 1.0, 15625.0)
+TRACE (78, 0.010000000000000002, 0, 536.86451, 3.25226, 2.6021, 0.1, 30000.0)
+TRACE (80, 0.010000000000000002, 0, 529.99529, 6.25513, 2.6021, 0.03, 225000.0)
+TRACE (82, 0.010000000000000002, 0, 493.36272, 5.14616, 2.6021, 0.5, 675000.0)
+TRACE (84, 0.010000000000000002, 0, 466.04366, 4.35434, 2.6021, 0.25, 506250.0)
+TRACE (86, 0.010000000000000002, 0, 462.27039, 4.53144, 2.6021, 1.0, 126562.5)
+TRACE (88, 0.010000000000000002, 0, 460.26812, 4.83138, 2.6021, 0.1, 316406.25)
+TRACE (90, 0.010000000000000002, 0, 457.68982, 4.19238, 2.6021, 0.25, 237304.6875)
+TRACE (92, 0.010000000000000002, 0, 455.89815, 6.084, 2.6021, 0.25, 177978.515625)
+TRACE (94, 0.010000000000000002, 0, 451.49656, 5.06506, 2.6021, 1.0, 11123.6572265625)
+TRACE (96, 0.010000000000000002, 0, 440.4544, 5.87197, 2.6021, 0.25, 8342.742919921875)
+TRACE (99, 0.010000000000000002, 2, 7185.07857, 16.48583, 2.6021, 0.03, 90000.0)
+TRACE (101, 0.010000000000000002, 2, 6200.09393, 10.48727, 2.6021, 0.1, 900000.0)

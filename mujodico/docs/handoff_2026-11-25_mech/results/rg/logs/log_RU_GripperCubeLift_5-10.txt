@@ -1,0 +1,4 @@
+round patch: {'ROUND_G': 1.5, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncore'}
+reg_patch applied: {'REG_Q': 0.0001, 'REG_V': 0.0001, 'REG_U': 1.0, 'REG_F': 0.0001, 'REG_ANG': 0.05}
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+reg_patch: nx 42 nw 72 | s_x qpos/qvel 0.0001 0.0001 | s_u [1.0, 1.0, 1.0, 0.0025, 0.0025, 0.0025, 1.0, 1.0] | s_cf 0.0001

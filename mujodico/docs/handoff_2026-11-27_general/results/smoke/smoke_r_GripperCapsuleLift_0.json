@@ -1,0 +1,63 @@
+{
+  "label": "smoke_r",
+  "task": "GripperCapsuleLift",
+  "seed": 0,
+  "configuration": {
+    "task": "GripperCapsuleLift",
+    "seed": 0,
+    "label": "smoke_r",
+    "out": "mujodico/docs/handoff_2026-11-27_general/results/smoke",
+    "goal": "fixed",
+    "restore": 1,
+    "radius": 1.0,
+    "reach": 0.0,
+    "cap": 1.0,
+    "adaptive": 0,
+    "exact": 1,
+    "iters": 2,
+    "stages": 8,
+    "chunk": 1,
+    "full_law": 1,
+    "smoke": true
+  },
+  "initial_metric": 0.6384902623492026,
+  "history": [
+    {
+      "stage": 0,
+      "iteration": 1,
+      "status": "0",
+      "mode": 0,
+      "sigma": 1.0,
+      "reach_weight": 0.0,
+      "allowance": 0.009,
+      "plan_metric": 0.6300455097579876,
+      "true_metric": 0.6384908158123255,
+      "replay_mismatch": 0.0116179605624602,
+      "residuals": {
+        "eq": 9.690490858187129e-08,
+        "dyn": 9.441409769998135e-08,
+        "physical_dyn": 9.441409769998135e-08,
+        "inequality": 0.6210455102815455,
+        "auxiliary": 0.0,
+        "initial": 0.0
+      },
+      "elapsed": 316.2267988519743
+    },
+    {
+      "event": "stage-end",
+      "stage": 0,
+      "target": 0.0,
+      "accepted": false,
+      "restorations": 0,
+      "observed_entries": 0,
+      "observed_returns": 0
+    }
+  ],
+  "true_goal": 0.6384902623492026,
+  "true_ok": false,
+  "iterations": 1,
+  "restorations": 0,
+  "time": 316.2276392960921,
+  "final_continuation": 0.0,
+  "final_allowance": 0.009
+}

@@ -1,0 +1,54 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-02-2026 09:22:45
+Job ID:    7481675
+User ID:   gchou3
+Account:   gtisc
+Job name:  bash
+Partition: coe-gpu
+QOS:       
+---------------------------------------
+specs 8 device cuda:0
+  ALPAS call 1: batch 8 (8 active), converged 0/8, t 92.2s
+  ALPAS call 2: batch 8 (8 active), converged 0/8, t 92.4s
+  ALPAS call 3: batch 8 (8 active), converged 0/8, t 92.6s
+  ALPAS call 4: batch 8 (8 active), converged 0/8, t 92.9s
+  ALPAS call 5: batch 8 (8 active), converged 0/8, t 93.1s
+  ALPAS call 6: batch 8 (8 active), converged 0/8, t 93.3s
+  ALPAS call 7: batch 8 (8 active), converged 0/8, t 93.6s
+  ALPAS call 8: batch 8 (8 active), converged 0/8, t 93.8s
+  ALPAS call 9: batch 8 (8 active), converged 0/8, t 94.0s
+  ALPAS call 10: batch 8 (8 active), converged 0/8, t 94.3s
+  ALPAS call 11: batch 8 (8 active), converged 0/8, t 94.5s
+  ALPAS call 12: batch 8 (8 active), converged 0/8, t 94.7s
+batch 0: 108.7s
+[0] ALPAS ALPAS_Max_Iter it 600 pinf 1.2e-01 f 21.5668 vmax 6.04e-02 goal 0.0000 | IPOPT Maximum_Iter it 1000 114s vmax 2.21e-02 goal 0.0047
+     worst [('balance T', 0.06037), ('speed base rot', 0.01623), ('fn_min', 0.01487)]
+[1] ALPAS ALPAS_Max_Iter it 600 pinf 1.5e-01 f 16.9515 vmax 6.90e-02 goal 0.0000 | IPOPT Restoration_ it 438 80s vmax 9.67e+00 goal 0.1741
+     worst [('fn_min', 0.06898), ('balance T', 0.06103), ('speed base rot', 0.02952)]
+[2] ALPAS ALPAS_Max_Iter it 600 pinf 5.2e-05 f 1.3383 vmax 2.00e-05 goal 0.0000 | IPOPT Solve_Succee it 55 22s vmax 0.00e+00 goal 0.0000
+     worst [('rigid', 2e-05), ('contact', 2e-05), ('balance T', 2e-05)]
+[3] ALPAS ALPAS_NaN it 600 pinf nan f nan vmax 1.00e+09 goal 0.0000 | IPOPT Solve_Succee it 188 36s vmax 0.00e+00 goal 0.0000
+     worst [('rigid', 1000000000.0), ('contact', 1000000000.0), ('env contact', 1000000000.0)]
+[4] ALPAS ALPAS_Max_Iter it 600 pinf 2.7e-02 f 31.7263 vmax 2.48e-02 goal 0.0002 | IPOPT Solve_Succee it 51 21s vmax 0.00e+00 goal 0.0000
+     worst [('balance T', 0.02482), ('fn_min', 0.01742), ('speed base rot', 0.01165)]
+[5] ALPAS ALPAS_Max_Iter it 600 pinf 6.5e-02 f 12.0830 vmax 6.48e-02 goal 0.0000 | IPOPT Solve_Succee it 50 21s vmax 0.00e+00 goal 0.0000
+     worst [('balance T', 0.06478), ('speed base rot', 0.01178), ('env contact', 0.00159)]
+[6] ALPAS ALPAS_Max_Iter it 600 pinf 1.1e+00 f 46.6175 vmax 3.04e-01 goal 0.0000 | IPOPT Infeasible_P it 714 111s vmax 2.05e-03 goal 0.0920
+     worst [('balance T', 0.30447), ('fn_min', 0.22903), ('speed base rot', 0.03017)]
+[7] ALPAS ALPAS_Max_Iter it 600 pinf 2.1e-01 f 39.1668 vmax 1.15e-01 goal 0.0000 | IPOPT Infeasible_P it 546 90s vmax 3.89e-03 goal 0.0989
+     worst [('balance T', 0.11492), ('speed base rot', 0.05204), ('fn_min', 0.03903)]
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+[0] FINETUNE Maximum_Iterations_Exceeded it 1000 82.3s vmax 1.01e-01 goal 0.1628
+[1] FINETUNE Maximum_Iterations_Exceeded it 1000 69.7s vmax 1.41e-02 goal 0.0000
+[2] FINETUNE Solve_Succeeded it 42 14.8s vmax 0.00e+00 goal 0.0000
+[3] FINETUNE Solve_Succeeded it 188 24.2s vmax 0.00e+00 goal 0.0000
+[4] FINETUNE Maximum_Iterations_Exceeded it 1000 81.2s vmax 2.32e+00 goal 0.1494
+[5] FINETUNE Infeasible_Problem_Detected it 404 41.3s vmax 2.23e-03 goal 0.0612
+[6] FINETUNE Infeasible_Problem_Detected it 600 49.5s vmax 1.15e-02 goal 0.0619
+[7] FINETUNE Restoration_Failed it 266 36.3s vmax 1.34e+01 goal 0.1647

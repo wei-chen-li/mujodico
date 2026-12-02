@@ -1,0 +1,62 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-25-2026 10:18:56
+Job ID:    7317267
+User ID:   gchou3
+Account:   gtisc
+Job name:  bash
+Partition: ice-cpu
+QOS:       
+---------------------------------------
+/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/scripts/robust_judge.py:63: DeprecationWarning: backend and device argument on jit is deprecated. You can use `jax.device_put(..., jax.local_devices(backend="cpu")[0])` on the inputs to the jitted function to get the same behavior.
+  _CACHE[key] = (jax.jit(roll, device=cpu), jax.jit(metrics, device=cpu))
+GripperCubeLift s0: max|robust(0) - sim_true| = 0
+GripperCubeLift s1: max|robust(0) - sim_true| = 0
+GripperCapsuleLift s0: max|robust(0) - sim_true| = 0
+GripperCapsuleLift s1: max|robust(0) - sim_true| = 0
+/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/scripts/robust_judge.py:63: DeprecationWarning: backend and device argument on jit is deprecated. You can use `jax.device_put(..., jax.local_devices(backend="cpu")[0])` on the inputs to the jitted function to get the same behavior.
+  _CACHE[key] = (jax.jit(roll, device=cpu), jax.jit(metrics, device=cpu))
+{"task": "GripperCubeLift", "seed": 0, "alpha": 0.05, "rho": 1.0, "worst": 0.00025268138063298573, "metrics": [0.00024, 0.00024, 0.00024, 0.00024, 0.00025, 0.00022]}
+{"task": "GripperCubeLift", "seed": 0, "alpha": 0.1, "rho": 1.0, "worst": 0.00027562578906803356, "metrics": [0.00024, 0.00024, 0.00024, 0.00025, 0.00028, 0.00021]}
+{"task": "GripperCubeLift", "seed": 0, "alpha": 0.2, "rho": 1.0, "worst": 0.00032501538358506915, "metrics": [0.00026, 0.00026, 0.00027, 0.00027, 0.00033, 0.00018]}
+{"task": "GripperCubeLift", "seed": 0, "alpha": 0.3, "rho": 1.0, "worst": 0.00038375023353945246, "metrics": [0.00029, 0.00029, 0.00031, 0.00031, 0.00038, 0.00015]}
+{"task": "GripperCubeLift", "seed": 0, "alpha": 0.5, "rho": 1.0, "worst": 0.0005152402879388618, "metrics": [0.00041, 0.00042, 0.00045, 0.00046, 0.00052, 0.00012]}
+{"task": "GripperCubeLift", "seed": 1, "alpha": 0.05, "rho": 1.0, "worst": 0.0002526682036107241, "metrics": [0.00024, 0.00024, 0.00024, 0.00024, 0.00025, 0.00022]}
+{"task": "GripperCubeLift", "seed": 1, "alpha": 0.1, "rho": 1.0, "worst": 0.00027566223387711134, "metrics": [0.00024, 0.00024, 0.00025, 0.00024, 0.00028, 0.00021]}
+{"task": "GripperCubeLift", "seed": 1, "alpha": 0.2, "rho": 1.0, "worst": 0.0003250518951730904, "metrics": [0.00026, 0.00026, 0.00027, 0.00027, 0.00033, 0.00018]}
+{"task": "GripperCubeLift", "seed": 1, "alpha": 0.3, "rho": 1.0, "worst": 0.000383787003492149, "metrics": [0.00029, 0.00029, 0.00032, 0.00031, 0.00038, 0.00015]}
+{"task": "GripperCubeLift", "seed": 1, "alpha": 0.5, "rho": 1.0, "worst": 0.0005035761189250521, "metrics": [0.00041, 0.0004, 0.00046, 0.00045, 0.0005, 0.00012]}
+{"task": "GripperCubeLift", "seed": 2, "alpha": 0.05, "rho": 1.0, "worst": 0.00025262761124819275, "metrics": [0.00024, 0.00024, 0.00024, 0.00024, 0.00025, 0.00022]}
+{"task": "GripperCubeLift", "seed": 2, "alpha": 0.1, "rho": 1.0, "worst": 0.00027563755166154166, "metrics": [0.00024, 0.00024, 0.00025, 0.00025, 0.00028, 0.00021]}
+{"task": "GripperCubeLift", "seed": 2, "alpha": 0.2, "rho": 1.0, "worst": 0.00032502716322808695, "metrics": [0.00026, 0.00026, 0.00027, 0.00027, 0.00033, 0.00018]}
+{"task": "GripperCubeLift", "seed": 2, "alpha": 0.3, "rho": 1.0, "worst": 0.00038376239022681386, "metrics": [0.00028, 0.00029, 0.00032, 0.00032, 0.00038, 0.00015]}
+{"task": "GripperCubeLift", "seed": 2, "alpha": 0.5, "rho": 1.0, "worst": 0.0005152467367205303, "metrics": [0.00041, 0.0004, 0.00046, 0.00046, 0.00052, 0.00012]}
+{"task": "GripperCapsuleLift", "seed": 0, "alpha": 0.05, "rho": 1.0, "worst": 0.00017350566777001234, "metrics": [0.00015, 0.00016, 0.00016, 0.00016, 0.00017, 0.00015]}
+{"task": "GripperCapsuleLift", "seed": 0, "alpha": 0.1, "rho": 1.0, "worst": 0.00018570074758379724, "metrics": [0.00016, 0.00016, 0.00016, 0.00016, 0.00019, 0.00014]}
+{"task": "GripperCapsuleLift", "seed": 0, "alpha": 0.2, "rho": 1.0, "worst": 0.0002149925778724026, "metrics": [0.00019, 0.00018, 0.00019, 0.00019, 0.00021, 0.00012]}
+{"task": "GripperCapsuleLift", "seed": 0, "alpha": 0.3, "rho": 0.3333333333333333, "worst": 4.463841838553197, "metrics": [4.46384, 3.93697, 4.46384, 3.80453, 0.00026, 0.00011]}
+{"task": "GripperCapsuleLift", "seed": 0, "alpha": 0.5, "rho": 0.3333333333333333, "worst": 5.375074090441301, "metrics": [5.37507, 4.20066, 5.37507, 4.23896, 0.00035, 0.00011]}
+{"task": "GripperCapsuleLift", "seed": 1, "alpha": 0.05, "rho": 1.0, "worst": 0.00017351310977232847, "metrics": [0.00015, 0.00016, 0.00016, 0.00016, 0.00017, 0.00015]}
+{"task": "GripperCapsuleLift", "seed": 1, "alpha": 0.1, "rho": 1.0, "worst": 0.00018574782116311978, "metrics": [0.00016, 0.00016, 0.00016, 0.00016, 0.00019, 0.00014]}
+{"task": "GripperCapsuleLift", "seed": 1, "alpha": 0.2, "rho": 1.0, "worst": 0.00021498677373873814, "metrics": [0.00019, 0.00018, 0.00019, 0.00019, 0.00021, 0.00012]}
+{"task": "GripperCapsuleLift", "seed": 1, "alpha": 0.3, "rho": 0.3333333333333333, "worst": 4.934765791784524, "metrics": [4.93477, 3.73705, 4.61792, 4.31646, 0.00025, 0.00011]}
+{"task": "GripperCapsuleLift", "seed": 1, "alpha": 0.5, "rho": 0.3333333333333333, "worst": 5.315163310963609, "metrics": [5.31516, 3.92347, 5.31516, 5.01192, 0.00035, 0.00011]}
+{"task": "GripperCapsuleLift", "seed": 2, "alpha": 0.05, "rho": 1.0, "worst": 0.00017352367315473898, "metrics": [0.00015, 0.00016, 0.00016, 0.00016, 0.00017, 0.00015]}
+{"task": "GripperCapsuleLift", "seed": 2, "alpha": 0.1, "rho": 1.0, "worst": 0.00018384756190228306, "metrics": [0.00016, 0.00016, 0.00016, 0.00016, 0.00018, 0.00014]}
+{"task": "GripperCapsuleLift", "seed": 2, "alpha": 0.2, "rho": 1.0, "worst": 0.00021500965643163545, "metrics": [0.00019, 0.00018, 0.00019, 0.00019, 0.00022, 0.00012]}
+{"task": "GripperCapsuleLift", "seed": 2, "alpha": 0.3, "rho": 0.3333333333333333, "worst": 4.199372078848535, "metrics": [4.19937, 4.03732, 4.19937, 3.95105, 0.00025, 0.00011]}
+{"task": "GripperCapsuleLift", "seed": 2, "alpha": 0.5, "rho": 0.3333333333333333, "worst": 5.21975584991577, "metrics": [5.21976, 4.37652, 5.21976, 4.96, 0.00035, 0.00011]}
+{"task": "GripperCubeStack", "seed": 0, "alpha": 0.05, "rho": 1.0, "worst": 5.571686449973986e-05, "metrics": [1e-05, 1e-05, 6e-05, 5e-05, 0.0, 0.0]}
+{"task": "GripperCubeStack", "seed": 0, "alpha": 0.1, "rho": 1.0, "worst": 7.790167807592303e-05, "metrics": [2e-05, 2e-05, 8e-05, 7e-05, 0.0, 0.0]}
+{"task": "GripperCubeStack", "seed": 0, "alpha": 0.2, "rho": 1.0, "worst": 0.00012541210669066697, "metrics": [7e-05, 7e-05, 0.00013, 0.00012, 0.0, 0.0]}
+{"task": "GripperCubeStack", "seed": 0, "alpha": 0.3, "rho": 1.0, "worst": 0.00018958741565044523, "metrics": [0.00018, 0.00019, 0.00019, 0.00019, 0.0, 0.0]}
+{"task": "GripperCubeStack", "seed": 0, "alpha": 0.5, "rho": 1.0, "worst": 0.0007293755567132356, "metrics": [0.00073, 0.00071, 0.00039, 0.00038, 0.0, 0.0]}
+{"task": "GripperCubeStack", "seed": 1, "alpha": 0.05, "rho": 1.0, "worst": 6.106647269150009e-05, "metrics": [1e-05, 1e-05, 6e-05, 5e-05, 0.0, 0.0]}
+{"task": "GripperCubeStack", "seed": 1, "alpha": 0.1, "rho": 1.0, "worst": 8.536760282288692e-05, "metrics": [3e-05, 2e-05, 9e-05, 8e-05, 0.0, 0.0]}
+{"task": "GripperCubeStack", "seed": 1, "alpha": 0.2, "rho": 1.0, "worst": 0.00014614049494808274, "metrics": [0.0001, 0.0001, 0.00015, 0.00013, 0.0, 0.0]}
+{"task": "GripperCubeStack", "seed": 1, "alpha": 0.3, "rho": 1.0, "worst": 0.00022382277002049733, "metrics": [0.00018, 0.00019, 0.00022, 0.00021, 0.0, 0.0]}
+{"task": "GripperCubeStack", "seed": 1, "alpha": 0.5, "rho": 1.0, "worst": 0.0007086764114794731, "metrics": [0.00071, 0.00066, 0.00049, 0.00047, 0.0, 0.0]}
+{"task": "GripperCubeStack", "seed": 2, "alpha": 0.05, "rho": 1.0, "worst": 5.724630444774578e-05, "metrics": [1e-05, 1e-05, 6e-05, 5e-05, 0.0, 0.0]}
+{"task": "GripperCubeStack", "seed": 2, "alpha": 0.1, "rho": 1.0, "worst": 7.912877731394468e-05, "metrics": [4e-05, 5e-05, 8e-05, 7e-05, 0.0, 0.0]}
+{"task": "GripperCubeStack", "seed": 2, "alpha": 0.2, "rho": 1.0, "worst": 0.0001316316534028385, "metrics": [0.00013, 0.00012, 0.00013, 0.00013, 0.0, 0.0]}
+{"task": "GripperCubeStack", "seed": 2, "alpha": 0.3, "rho": 1.0, "worst": 0.00022649303370718955, "metrics": [0.00023, 0.00022, 0.0002, 0.00019, 0.0, 0.0]}
+{"task": "GripperCubeStack", "seed": 2, "alpha": 0.5, "rho": 1.0, "worst": 0.0007023528047424469, "metrics": [0.0007, 0.00068, 0.00042, 0.00041, 0.0, 0.0]}

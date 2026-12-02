@@ -1,0 +1,30 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-02-2026 09:53:22
+Job ID:    7481681
+User ID:   gchou3
+Account:   gtisc
+Job name:  python
+Partition: ice-cpu
+QOS:       
+---------------------------------------
+chain object object: dofs ['object_slide_x', 'object_slide_y', 'object_rotate'] damping [20.0, 20.0, 0.4]; robot joints ['pusher_slide_x', 'pusher_slide_y']; slots ['pusher_geom'] mu [0.0]; planar [0.0, 0.0, 1.0]; patches 92; FK err 1.1e-16; actuators [('pusher_vel_x', 'vel', 10.0), ('pusher_vel_y', 'vel', 10.0)]
+regions [([0.15, -0.005, 0.0], [1.0, 0.0, 0.0]), ([-0.15, 0.045, 0.0], [-1.0, 0.0, 0.0]), ([-0.15, -0.055, 0.0], [-1.0, 0.0, 0.0]), ([-0.075, -0.08, 0.0], [0.0, -1.0, 0.0]), ([0.075, 0.08, 0.0], [0.0, 1.0, 0.0]), ([-0.075, 0.08, 0.0], [0.0, 1.0, 0.0]), ([-0.15, -0.015, 0.0], [-1.0, 0.0, 0.0]), ([0.075, -0.08, 0.0], [0.0, -1.0, 0.0])]
+reach (earliest knot per slot x region) [[7, 3, 2, 3, 6, 5, 2, 5]]
+LP prior 0.2 s, slack per knot [0.0, 0.0, 0.0, 3.81, 1.86, 1.91, 1.23, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0, 0.0]
+64 schedules sampled; best mode-fixed slacks [25.656, 26.745, 28.095, 28.409, 29.329, 29.351]
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+ROW {"label": "S3dev", "task": "PushBox2d", "seed": 2, "rank": 0, "sched": [[8, 8, 8, 8, 8, 8, 8, 0, 0, 0, 0, 0, 0, 0, 0, 8, 8, 8, 8, 8]], "lp_score": 25.6559, "nlp": "Solve_Succeeded", "nlp_iters": 148, "nlp_viol": 9.999059351339934e-09, "nlp_slack": 0.0005, "viol_groups": {}, "nlp_ok": true, "plan_goal": 0.018148192319236763, "nlp_s": 4.6, "approx": false, "final": 0.2053364059422091, "ok": false, "log": [["p0", 0.2861], ["ilc", 0.2053]], "n_rollouts": 2, "xfer_s": 12.8, "key": 0.2053364059422091}
+ROW {"label": "S3dev", "task": "PushBox2d", "seed": 2, "rank": 1, "sched": [[8, 8, 8, 8, 8, 8, 8, 0, 0, 0, 0, 0, 0, 0, 8, 8, 8, 8, 8, 8]], "lp_score": 26.7452, "nlp": "Solve_Succeeded", "nlp_iters": 515, "nlp_viol": 9.998873666539065e-09, "nlp_slack": 0.001, "viol_groups": {}, "nlp_ok": true, "plan_goal": 0.044527178039833346, "nlp_s": 7.5, "approx": false, "final": 0.0375773487433529, "ok": false, "log": [["p0", 0.0376], ["ilc", 0.1513]], "n_rollouts": 2, "xfer_s": 0.0, "key": 0.0375773487433529}
+ROW {"label": "S3dev", "task": "PushBox2d", "seed": 2, "rank": 2, "sched": [[8, 8, 8, 8, 8, 8, 8, 8, 0, 0, 0, 0, 0, 0, 8, 8, 8, 8, 8, 8]], "lp_score": 28.095, "nlp": "Maximum_Iterations_Exceeded", "nlp_iters": 800, "nlp_viol": 1.4793721327542169, "nlp_slack": 0.0001, "viol_groups": {"balance": 1.479372, "ctrl": 0.001359, "contact": 0.007055}, "nlp_ok": false, "plan_goal": 0.0005643726494702399, "nlp_s": 9.1, "approx": false}
+ROW {"label": "S3dev", "task": "PushBox2d", "seed": 2, "rank": 3, "sched": [[8, 8, 8, 3, 3, 8, 8, 8, 8, 8, 8, 0, 0, 0, 0, 0, 0, 8, 8, 8]], "lp_score": 28.4089, "nlp": "Maximum_Iterations_Exceeded", "nlp_iters": 800, "nlp_viol": 1.6713935065667973, "nlp_slack": 0.0003, "viol_groups": {"balance": 1.671394, "ctrl": 0.101349, "contact": 0.019374, "normal": 0.146694}, "nlp_ok": false, "plan_goal": 0.01773788349969999, "nlp_s": 9.4, "approx": false}
+ROW {"label": "S3dev", "task": "PushBox2d", "seed": 2, "rank": 4, "sched": [[8, 8, 8, 8, 8, 8, 8, 0, 0, 0, 0, 8, 8, 8, 8, 8, 8, 8, 4, 8]], "lp_score": 29.3293, "nlp": "Solve_Succeeded", "nlp_iters": 10, "nlp_viol": 2.7171028014333354e-14, "nlp_slack": 0.0009, "viol_groups": {}, "nlp_ok": true, "plan_goal": 0.04998164141462759, "nlp_s": 3.6, "approx": false, "final": 0.19667265742418222, "ok": false, "log": [["p0", 0.2265], ["ilc", 0.1967]], "n_rollouts": 2, "xfer_s": 0.0, "key": 0.19667265742418222}
+ROW {"label": "S3dev", "task": "PushBox2d", "seed": 2, "rank": 5, "sched": [[8, 8, 8, 3, 8, 8, 8, 8, 8, 8, 0, 0, 0, 0, 0, 8, 8, 8, 8, 8]], "lp_score": 29.351, "nlp": "Maximum_Iterations_Exceeded", "nlp_iters": 800, "nlp_viol": 2.6042891137844717, "nlp_slack": 0.0004, "viol_groups": {"balance": 2.604289, "ctrl": 0.220223, "contact": 0.031682}, "nlp_ok": false, "plan_goal": 0.011678532140130208, "nlp_s": 10.3, "approx": false}
+ROW {"label": "S3dev", "task": "PushBox2d", "seed": 2, "rank": 1, "stage": "mpc", "start": 0.0376, "final": 0.012212964692416773, "ok": false, "log": [["mpc", 8, 0.0164], ["mpc", 10, 0.0122], ["mpc", 12, 0.0124], ["mpc", 14, 0.0124], ["mpc", 16, 0.0124], ["mpc", 18, 0.0124]], "n_rollouts": 6, "mpc_s": 2.5}
+ROW {"label": "S3dev", "task": "PushBox2d", "seed": 2, "rank": 4, "stage": "mpc", "start": 0.1967, "final": 0.19667265742418222, "ok": false, "log": [["mpc", 8, 0.2184], ["mpc", 10, 0.2835], ["mpc", 12, 0.2358], ["mpc", 14, 0.2361], ["mpc", 16, 0.2361], ["mpc", 18, 0.2256]], "n_rollouts": 6, "mpc_s": 2.6}
+SUMMARY {"label": "S3dev", "task": "PushBox2d", "seed": 2, "summary": true, "N": 20, "lp_s": 0.2, "reach_s": 2.2, "wall": 76.2, "n_tried": 8, "n_nlp_ok": 3, "final": 0.012212964692416773, "final_fine": 0.013563468402984372, "ok": false, "robust": false, "n_rollouts": 18}

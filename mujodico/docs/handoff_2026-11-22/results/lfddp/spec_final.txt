@@ -1,0 +1,32 @@
+0 l FingersSphere2dRandomizedHardLong 0:24 PLFa final --mu0 1e-3 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent
+0 l FingersSphere2dRandomized 0:24 PLFa final --mu0 1e-3 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent
+0 l PushSphere2d 0:10 PLFa final --mu0 1e-2 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent --lin-dev cpu
+0 l PushSphere2dHard 0:10 PLFa final --mu0 1e-2 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent --lin-dev cpu
+0 l AllegroBallTableHard 0:10 PLFa final --mu0 1e-3 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent
+0 l PushMultiSphere2d 0:6 PLFa final --mu0 1e-2 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent --lin-dev cpu
+0 l PushBox2d 0:6 PLFa final --mu0 1e-2 --ip-mu 0.1 --ip-mumin 0.1 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true --lin-dev cpu
+0 l PushSquareKnobTable 0:20 PLFa final --sig0 10 --mu0 1e-2 --ip-mu 0.1 --ip-mumin 0.1 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent --lin-dev cpu
+0 p FingersSphere2dRandomizedHardLong 0:24 PIP4Fa final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+0 p FingersSphere2dRandomized 0:24 PIP4Fa final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+0 p PushSphere2d 0:10 PIP4Fa final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+0 p PushSphere2dHard 0:10 PIP4Fa final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+0 p AllegroBallTableHard 0:10 PIP4Fa final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+0 p PushMultiSphere2d 0:6 PIP4Fa final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+0 p PushBox2d 0:6 PIP4Fa final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3 --readout lqr
+0 p PushSquareKnobTable 0:20 PIP4Fa final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3 --sig0 10 --mu 0.1 --mu-min 0.1 --readout lqr
+0 l FingersSphere2dRandomizedHardLong 0:24 PLFb final --mu0 1e-3 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent
+0 l FingersSphere2dRandomized 0:24 PLFb final --mu0 1e-3 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent
+0 l PushSphere2d 0:10 PLFb final --mu0 1e-2 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent --lin-dev cpu
+0 l PushSphere2dHard 0:10 PLFb final --mu0 1e-2 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent --lin-dev cpu
+0 l AllegroBallTableHard 0:10 PLFb final --mu0 1e-3 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent
+0 l PushMultiSphere2d 0:6 PLFb final --mu0 1e-2 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent --lin-dev cpu
+0 l PushBox2d 0:6 PLFb final --mu0 1e-2 --ip-mu 0.1 --ip-mumin 0.1 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true --lin-dev cpu
+0 l PushSquareKnobTable 0:20 PLFb final --sig0 10 --mu0 1e-2 --ip-mu 0.1 --ip-mumin 0.1 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from incumbent --lin-dev cpu
+0 p FingersSphere2dRandomizedHardLong 0:24 PIP4Fb final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+0 p FingersSphere2dRandomized 0:24 PIP4Fb final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+0 p PushSphere2d 0:10 PIP4Fb final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+0 p PushSphere2dHard 0:10 PIP4Fb final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+0 p AllegroBallTableHard 0:10 PIP4Fb final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+0 p PushMultiSphere2d 0:6 PIP4Fb final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3
+0 p PushBox2d 0:6 PIP4Fb final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3 --readout lqr
+0 p PushSquareKnobTable 0:20 PIP4Fb final --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3 --sig0 10 --mu 0.1 --mu-min 0.1 --readout lqr

@@ -1,0 +1,250 @@
+%=====================================================================
+\section{Preliminaries and Problem Statement}
+\label{sec:prelim}
+%=====================================================================
+
+\Cref{tab:symbols} collects the symbols used throughout. We follow the notation of \cite{li2027lifted} where possible. Vectors are columns; $\|y\|_W^2 = y^\top W y$; $(y)_+ = \max(y, 0)$ elementwise; $\unit(y) = y / \|y\|$; $\clip(y, a, b)$ clips elementwise; $\Pi_\U$ is the Euclidean projection onto the box $\U$.
+
+\begin{table}[p]
+\centering
+\caption{Symbols. Values in the last column are the defaults used in all experiments unless a section says otherwise.}
+\label{tab:symbols}
+\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Symbol & Meaning & Value \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{System}} \\
+$q \in \mathcal{Q}$, $v \in \R^{n_v}$, $x = (q, v)$ & generalized coordinates (incl.\ unit quaternions), velocities, state & \\
+$u \in \U \subset \R^{n_u}$ & control (position-servo targets), actuator box $\U = [\underline u, \bar u]$ & \\
+$t = 0, \dots, T$; $\delta t$ & time index and horizon; timestep & task \\
+$U = (u_0, \dots, u_{T-1})$, $X = (x_0, \dots, x_T)$ & control sequence; state trajectory & \\
+$\hat x_0$, $x_g$ & initial state; goal state & task \\
+$M_e(q)$ & mass matrix augmented by the actuators' linearized stiffness and damping & \\
+$v^\ast(x, u)$ & free-motion (contact-free) next velocity & \\
+$\C = \{1, \dots, n_c\}$ & candidate contact pairs (fixed list per task) & $n_c \le 16$ \\
+$\phi_i(q)$; $\mathbf n_i(q)$; $J_i(q)$ & gap (signed distance), contact normal, contact Jacobian of pair $i$ & \\
+$\gamma_i \in \R^{n_e}_{\ge 0}$; $\nu_i(\gamma_i)$ & pyramid-edge impulses of pair $i$; its normal impulse $\nu_i = \mathbf 1^\top \gamma_i$ & \\
+$\lambda^{\mathrm{nc}}$ & impulses of non-contact constraints (joint limits, equalities, friction loss) & \\
+$\Lambda_t = (\gamma_t, \lambda^{\mathrm{nc}}_t)$ & all lifted constraint impulses at step $t$ & \\
+$\fint(x, u, \Lambda)$ & state transition given impulses (\cref{eq:dyn}) & \\
+\multicolumn{3}{@{}l}{\emph{Contact law and models}} \\
+$k$, $d$, $\mu_f$ & contact stiffness, Hunt--Crossley dissipation, friction coefficient & per geom \\
+$\epsilon \ge 0$; $\epsref$; $\sigma = \epsilon/\epsref$ & contact smoothing; task's nominal smoothing; smoothing \emph{level} & $\epsref = 0.002$ (gripper) \\
+$\rho_a(\cdot)$ & smoothed rectifier of width $a$ (\cref{eq:rho}) & \\
+$\tau(\sigma)$; $s_\sigma(\phi)$; $m$ & lookahead; velocity weight; far-field margin (\cref{eq:tau,eq:s}) & $m = 1$\,cm \\
+$\Phi_\sigma(x, u)$ & impulses of the convex constraint solve at level $\sigma$ & \\
+$\Sigma = \{\sigma_0, \sigma_0/10, \dots, \smin\}$ & smoothing ladder & $\sigma_0 = 1$, $\smin = 10^{-3}$ \\
+$f_\sigma$, $\ftrue$ & smoothed one-step dynamics; true (unsmoothed, all-constraint) one-step dynamics & \\
+$\M$, $\tilde \M$ & the task's true model; a perturbed discovery-stage planning model (\cref{sec:homotopy}) & \\
+$X^\sigma(U)$, $X^{\mathrm{true}}(U)$ & rollouts of $U$ from $\hat x_0$ under $f_\sigma$ and $\ftrue$ & \\
+\multicolumn{3}{@{}l}{\emph{Cost and metric}} \\
+$\ell, \ell_T$; $Q, Q_f, R$; $u_{\mathrm{ref}}$ & stage and terminal costs; weights; control reference & task \\
+$Q_m$ & metric weight (pose weights plus at-rest velocity weights) & task \\
+$e(x)$ & goal error of a state (\cref{eq:err}) & \\
+$r(U)$; $r_H(U)$ & true goal error of $U$ (\cref{eq:true_goal}); held true goal error (\cref{eq:held}) & \\
+$c_{\mathrm{r}}$; $\mathcal{A}$ & robot-at-rest weight in the held metric; actuated joints (\cref{eq:held_rest}) & task \\
+$J_\sigma(U)$; $p$ & plan goal error of $U$ at level $\sigma$; plan goal error of an iterate (its own terminal state) & \\
+$\inc$, $\rinc = r(\inc)$ & incumbent (best verified controls so far) and its true goal error & \\
+$\etas$; $\etastop$ & success tolerance; stopping tolerance & $0.01$; $0.003$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\begin{table}[p]
+\centering
+\caption*{\Cref{tab:symbols} (continued).}
+\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Symbol & Meaning & Value \\
+\midrule
+\multicolumn{3}{@{}l}{\emph{Solvers and model management}} \\
+$\mu$ & barrier weight on lifted contact impulses (contact attraction) & $10^{-3}$ (hands, grippers) \\
+$h \in [0, 1]$ & weight of the dynamics curvature in the IP Hessian (\cref{eq:hess}) & 1; 0 in cycles \\
+$\delta_w$ & IP inertia correction & \\
+$b \in \{0, 1, 2\}$ & terminal-weight boost: terminal weight $10^b Q_f$ & \\
+$\kappa$ & accuracy fraction (\cref{eq:acc}) & $0.25$ \\
+$\tau_d$; $\eta$ & sufficient-decrease fraction; ratio-test fraction & $0.05$; $0.25$ \\
+$\tau_g$ & response threshold of the discovery phase (\cref{eq:response}) & $0.3$ \\
+$S$; $C$; $C_1$ & stall patience; cap of an exploration; cap of the discovery phase & $20$; $80$; $160$ ($330$) \\
+$m_{\mathrm{v}}$ & verification period of an exploration (IP iterations) & $5$ \\
+$c$; $j$; $\sigma_c$ & cycle index; consecutive unproductive cycles; level of cycle $c$ & \\
+$V$; $R_L$ & budgets on fidelity cycles; on LPEC rounds & $10$; $6$ \\
+$K_t$; $\tilde Q, \tilde R, \tilde P$ & time-varying LQR gains of a closed-loop verification; their weights & \\
+$\B$; $\Delta$ & biactive set; LPEC trust radius & $\Delta_0 = 0.05$ \\
+\multicolumn{3}{@{}l}{\emph{Discovery-stage model perturbations}} \\
+$s_m$; $s_I$ & mass scale; rotational-inertia scale of the object in $\tilde\M$ & $0.3$; $1$ \\
+$(s_m^{(1)}, K^{(1)}), (s_m^{(2)}, K^{(2)}), \dots$ & mass ramp: stage scales and iteration lengths & e.g.\ $(100, 160), (10, 100)$ \\
+$a_j$; $[a_{\min}, a_{\max}]$ & acquisition ratio of actuator $j$ (\cref{eq:acq}); effort band & $a_{\max} = 0.1$; $a_{\min} = 0.3$ \\
+$w_{\mathrm{s}}$, $F_{\mathrm{d}}$ & weight and deadband of the servo-force cost (\cref{eq:slack}; explored option) & $10^{-3}$, 3\,N \\
+$\bar F$ & cap on robot--object normal force in $\tilde\M$ (explored option) & 0.5\,N \\
+$K_1$; $N_2$ & iteration limits of discovery stage 1 (on $\tilde\M$) and stage 2 (on $\M$) & $320$; $100$ \\
+$W$; $\mathbf h_{\mathrm{core}}$ & normal-blend weight; half-sizes of the box's core (\cref{eq:ncore}) & $1$ \\
+$N_{\mathrm{rp}}$ & maximum number of re-projections (\cref{sec:reproject}) & $8$ \\
+$K_H$ & held-goal window (steps) & $5$ \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\subsection{Dynamics and constraint forces}
+\label{sec:dyn}
+
+We consider a multibody system with state $x = (q, v)$ and control $u \in \U$, simulated with MuJoCo-style time stepping in a JAX implementation (MJX) that we have extended with differentiable, smoothed contact. Given the impulses $\Lambda$ of all constraints at a step (contacts and non-contact constraints), the state transition is the semi-implicit Euler step
+\begin{equation}
+\label{eq:dyn}
+v^+ = v^\ast(x, u) + M_e(q)^{-1} \Big( \textstyle\sum_{i \in \C} J_i(q)^\top \gamma_i + J_{\mathrm{nc}}(q)^\top \lambda^{\mathrm{nc}} \Big), \qquad q^+ = q \oplus \delta t\, v^+, \qquad x^+ = \fint(x, u, \Lambda),
+\end{equation}
+where $v^\ast$ is the free-motion velocity, $M_e$ is the mass matrix augmented by the linearized stiffness and damping of the position servos, $J_i$ maps velocities to the pyramid-edge directions of contact $i$, $J_{\mathrm{nc}}$ is the Jacobian of the non-contact constraints, and $\oplus$ integrates both vector and quaternion coordinates. In words, the impulses change the velocity, and the new velocity moves the configuration. Note that $\fint$ is affine in $\Lambda$: the impulses enter only through $J^\top \Lambda$.
+
+\paragraph{The constraint solve.} The impulses are determined by the constraint solver. At each step, the next velocity $v^+$ is the unique minimizer of a strongly convex problem (a SAP-type formulation),
+\begin{equation}
+\label{eq:sap}
+v^+ = \arg\min_{v} \; \tfrac12 \|v - v^\ast\|_{M_e}^2 + \textstyle\sum_{i} P_i\big(J_i(q) v;\, \phi_i(q), \epsilon\big) + P_{\mathrm{nc}}\big(J_{\mathrm{nc}}(q) v\big),
+\end{equation}
+whose optimality condition is \cref{eq:dyn} with $\gamma_i = -\nabla P_i(J_i v^+)$, i.e., each impulse is a function of the corresponding constraint velocity through a constitutive relation \cite{li2027lifted}. The problem is convex whenever each constitutive relation is monotone, $-\partial \gamma_i / \partial (J_i v) \succeq 0$. We write the resulting map as
+\begin{equation}
+\label{eq:Phi}
+\Lambda = \Phi_\sigma(x, u),
+\end{equation}
+where $\sigma$ is the smoothing level (\cref{sec:law}); its sensitivities are obtained by implicit differentiation of the optimality condition of \cref{eq:sap}.
+
+\subsection{The smoothed contact law}
+\label{sec:law}
+
+For the normal direction we use the Hunt--Crossley law. For a contact with current gap $\phi$ and next-step normal velocity $v_n = \mathbf n^\top J v^+$, the unsmoothed law is
+\begin{equation}
+\label{eq:hc_true}
+\nu = \delta t\, k\, \relu{-\phi - \delta t\, v_n}\, \relu{1 - d\, v_n}.
+\end{equation}
+In words, the normal impulse is proportional to the penetration predicted one step ahead and is reduced when the bodies separate quickly. The tangential impulse is a regularized Coulomb law inside the pyramidal friction cone of coefficient $\mu_f$. The law \cref{eq:hc_true} is zero, with zero derivatives, whenever the predicted gap is positive, so it gives an optimizer no information about contacts that are not yet active.
+
+We therefore plan with a smoothed law. Let $\rho_a$ be the smoothed rectifier of width $a \ge 0$,
+\begin{equation}
+\label{eq:rho}
+\rho_a(y) = \begin{cases} y, & y > a/2, \\[2pt] \dfrac{a^2}{4(a - y)}, & y \le a/2, \end{cases}
+\end{equation}
+which is continuously differentiable, nondecreasing, positive for $a > 0$, decays like $a^2/(4|y|)$ as $y \to -\infty$, and equals $(y)_+$ for $a = 0$. With the smoothing $\epsilon = \sigma \epsref$, the smoothed normal law is
+\begin{equation}
+\label{eq:hc_smooth}
+\nu^\sigma = \delta t\, k\; \rho_{a_\sigma}\!\big(-\phi - (\delta t + \tau(\sigma))\, s_\sigma(\phi)\, v_n\big)\; \relu{1 - d\, s_\sigma(\phi)\, v_n}, \qquad a_\sigma = \sqrt{\frac{4 \sigma \epsref\, (\delta t + \tau(\sigma))}{k\, \delta t}},
+\end{equation}
+with the lookahead and the velocity weight
+\begin{gather}
+\label{eq:tau}
+\tau(\sigma) = \delta t\, \min(1, \sigma), \\
+\label{eq:s}
+s_\sigma(\phi) = 1 - \min(1, \sigma)\, \big(1 - \beta(\phi/m)\big), \qquad \beta(r) = 1 - 3c^2 + 2c^3, \quad c = \clip(r, 0, 1).
+\end{gather}
+\note{Check against the implementation: the reference level at which $\tau = \delta t$ is reached ($\epsilon_{\mathrm{ref}}$ of the 2026-11-17 write-up) and $\epsref$ here; we wrote both as $\sigma = 1$.} In words: (i) the rectifier gets a positive tail, so a contact at a distance produces a small impulse whose derivative points toward contact; (ii) at planning levels the gap is predicted two steps ahead, which starts the force slightly before contact, and this lookahead shrinks continuously to the physical one-step prediction as $\sigma \to 0$; (iii) beyond the margin $m$, the velocity terms are switched off ($\beta$ is a $C^1$ step from 1 in contact to 0 beyond $m$), so the far-field impulse at the planning level,
+\begin{equation}
+\label{eq:farfield}
+\nu^{1} = \frac{\epsref\, (\delta t + \tau)}{\phi + a_1}, \qquad \phi \ge m,
+\end{equation}
+depends on the gap alone and decays like $1/\phi$.
+
+We need (iii) because an approach-velocity-dependent far field lets the optimizer buy force at a distance by moving fast (``ghost'' contacts with speeds of $10^4$\,m/s in our earlier experiments). We additionally bound all velocities, $|v_t| \le \bar v = 5$ (m/s or rad/s). The law has the following properties, which we proved in earlier work and restate because the method relies on them.
+
+\begin{proposition}[Smoothed law]
+\label{prop:law}
+For every $\sigma \ge 0$ and every gap $\phi$: (i) $\nu^\sigma$ is nonincreasing in $v_n$, so \cref{eq:sap} remains convex; (ii) $\nu^0$ equals the unsmoothed law \cref{eq:hc_true}; (iii) $\nu^\sigma$ depends continuously on $\sigma$.
+\end{proposition}
+\begin{proof}
+(i) $s_\sigma(\phi) \in [0, 1]$ does not depend on $v_n$, so both arguments are nonincreasing affine functions of $v_n$, and both factors are nonnegative and nondecreasing in their arguments. (ii) At $\sigma = 0$: $\tau = 0$, $s = 1$, $a_0 = 0$, and $\rho_0 = (\cdot)_+$. (iii) $\tau$, $s_\sigma$, $a_\sigma$ are continuous in $\sigma$, and $\rho_a(y)$ is continuous in $a \ge 0$.
+\end{proof}
+
+Thus a single parameter controls every way in which the planning law differs from the physical one, and lowering it is a continuation toward the physical law rather than toward a different model. \Cref{fig:law} plots the law for the gripper's constants: at $\sigma = 1$ a pad 2\,cm from the cube still exerts a force of order $10^{-1}$\,N, and every decade of $\sigma$ lowers the far field by about a decade.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.48\linewidth]{pert_law.pdf}
+\caption{The smoothed normal law \cref{eq:hc_smooth} at zero approach velocity for the gripper's contact constants (stiffness $k = 1.1 \cdot 10^4$\,N/m, $\delta t = 0.05$\,s, $\epsref = 0.002$, far-field margin $m = 1$\,cm), evaluated with the implementation's own function. Dashed: the unsmoothed law, which is zero at every positive gap. The smoothing level $\sigma$ is the only parameter that separates the planning law from the true law; its far-field tail decays like $1/\phi$ and is what lets the lifted solver move bodies toward contact.}
+\label{fig:law}
+\end{figure}
+
+\subsection{Lifting every constraint force}
+\label{sec:fulllaw}
+
+The original lifted transcription applies only the lifted \emph{contact} impulses in its dynamics; joint limits, equality constraints, and friction loss exist only in the simulator used to check plans. We found that this omission silently invalidated planning on tasks that rely on them: a parallel gripper with jaws coupled by an equality constraint becomes, in the planning model, a gripper with one free sliding jaw, and an Allegro grasp that leans on the thumb-base joint stop has no stop. Scripted witness motions that solve these tasks under the true law (goal error 0.0000--0.002) score 0.18--27 when rolled out under the contact-only planning law (e.g., an Allegro hammer task 27, a screwdriver task 8.1, a pen task 0.216, which equals doing nothing). We therefore lift every constraint impulse: $\Lambda_t = (\gamma_t, \lambda^{\mathrm{nc}}_t)$ is a decision variable, the consistency constraint \cref{eq:lms_cons} covers all of it (one constraint solve per step, with runtime smoothing), and the dynamics \cref{eq:dyn} apply all of it. The new entries are unbounded and carry no barrier. At consistency, the lifted dynamics then coincide with the true dynamics at every level of smoothing for the non-contact constraints; on ten witness motions, lifted and true metrics agree (e.g., 0.0592 vs.\ 0.0591 on a drawer task, 0.0000 vs.\ 0.0000 on the others). On the gripper tasks of \cref{sec:results} we instead use two independently servoed jaws, for which no equality constraint exists and the contact-only law is already exact; we state the lifting here because the method requires it in general.
+
+\subsection{The two fidelities}
+\label{sec:fidelities}
+
+The \emph{surrogate} at level $\sigma$ is the smoothed one-step dynamics
+\begin{equation}
+\label{eq:fsigma}
+f_\sigma(x, u) = \fint\big(x, u, \Phi_\sigma(x, u)\big).
+\end{equation}
+The \emph{true} dynamics $\ftrue(x, u)$ is one step at $\sigma = 0$ in which every constraint force of the constraint solve, contacts and non-contact constraints, is applied, on the task's model $\M$ with its true geometry, masses, and friction. In words, $\ftrue$ is the simulator that we treat as the physical system. Rollouts from $\hat x_0$ are
+\begin{equation}
+\label{eq:rollout}
+X^\sigma(U):\; x_0 = \hat x_0,\; x_{t+1} = f_\sigma(x_t, u_t); \qquad X^{\mathrm{true}}(U):\; x_0 = \hat x_0,\; x_{t+1} = \ftrue(x_t, u_t).
+\end{equation}
+The true rollout is the \emph{verifier}. In \cref{sec:homotopy} we will also plan, during the discovery phase only, against surrogates built on a perturbed model $\tilde\M$; the verifier always uses the true model $\M$.
+
+\subsection{Cost, goal error, and problem statement}
+\label{sec:problem}
+
+The task cost is $\sum_{t=0}^{T-1} \ell(x_t, u_t) + \ell_T(x_T)$ with
+\begin{equation}
+\label{eq:cost}
+\ell(x, u) = \|x - x_g\|_Q^2 + \|u - u_{\mathrm{ref}}\|_R^2, \qquad \ell_T(x) = \|x - x_g\|_{Q_f}^2,
+\end{equation}
+where quaternion blocks use the distance $1 - \langle \mathbf q, \mathbf q_g\rangle^2$ instead of the squared difference. Controls are targets of position servos expressed relative to the start, so $u = 0$ holds the start pose; every solve starts from the all-zero control sequence. We measure the goal error of a state as
+\begin{equation}
+\label{eq:err}
+e(x) = \|x - x_g\|_{Q_m}^2 \quad (\text{quaternion blocks as above}),
+\end{equation}
+where $Q_m$ is the task's metric weight. On all manipulation tasks the goal is \emph{at the pose and at rest}: every joint whose position is scored also receives a velocity weight in $Q_m$ and $Q_f$ (1 per m/s on translational, 0.1 per rad/s on rotational degrees of freedom), but not in the stage weight $Q$. We need the at-rest goal because with a pose-only goal the best plans were throws, with the cube passing the goal height at 0.6--1\,m/s at $t = T$; we keep the velocity weight out of $Q$ because a stage velocity cost made the solver not lift at all. For a control sequence $U$ we define the \emph{true goal error} and the \emph{plan goal error} at level $\sigma$:
+\begin{equation}
+\label{eq:true_goal}
+r(U) = e\big(x^{\mathrm{true}}_T(U)\big), \qquad J_\sigma(U) = e\big(x^\sigma_T(U)\big),
+\end{equation}
+and the \emph{held} true goal error over the last $K_H$ steps:
+\begin{equation}
+\label{eq:held}
+r_H(U) = \max_{t \in \{T - K_H, \dots, T\}} e\big(x^{\mathrm{true}}_t(U)\big).
+\end{equation}
+In words, $r$ asks whether the system is at the goal at the final instant, and $r_H$ asks whether it has been at the goal, and stays there, for the last $K_H$ steps. For tasks in which the robot must also come to rest while holding the object, we use the variant
+\begin{equation}
+\label{eq:held_rest}
+r_{H,\mathrm{r}}(U) = \max_{t \in \{T - K_H, \dots, T\}} \Big( e\big(x^{\mathrm{true}}_t(U)\big) + c_{\mathrm{r}} \textstyle\sum_{j \in \mathcal{A}} \big(\dot q^{\mathrm{true}}_{t,j}\big)^2 \Big),
+\end{equation}
+where $\mathcal{A}$ is the set of actuated joints and $c_{\mathrm{r}}$ the velocity weight of the at-rest goal. In words, a plan is held only if, over the whole window, the object is at the goal and neither the object nor the robot is moving. We need the robot term because, without it, plans on the Allegro bar ended with the wrist still moving at 0.14--0.34\,m/s, so the bar was at the goal only in passing (\cref{sec:held}).
+
+\paragraph{Symmetry-aware goals.} For a cube, a yaw goal is only meaningful modulo $90^\circ$. For the stacking tasks we therefore optionally replace the yaw term of $e$ by its value at the nearest symmetric yaw, $\min_{k \in \{0, 1, 2, 3\}} d(\psi, \psi_g + k\pi/2)$. This is a correction of the task specification, not of the planner; we state for each stacking result which goal it uses.
+
+\begin{problem}[Contact planning under the unsmoothed dynamics]
+\label{prob:true}
+Given $\hat x_0$, $x_g$, and $T$, find $U \in \U^T$ such that $r(U) \le \etas$ (or, for a held task, $r_H(U) \le \etas$, respectively $r_{H,\mathrm{r}}(U) \le \etas$).
+\end{problem}
+
+We emphasize that success is decided by executing $U$ open-loop under $\ftrue$ from $\hat x_0$. A plan whose own terminal state reaches the goal, but whose controls do not, is a failure. We call this open-loop execution the \emph{verification} of $U$.
+
+\subsection{The lifted surrogate problem}
+\label{sec:lms}
+
+We generate proposals by solving, approximately, the lifted problem at a level $\sigma$ on a model $\M$ or $\tilde\M$:
+\begin{problem}[Lifted problem at level $\sigma$]
+\label{prob:lms}
+\begin{subequations}
+\label{eq:lms}
+\begin{align}
+\min_{X, U, \Lambda} \quad & \textstyle\sum_{t=0}^{T-1} \ell(x_t, u_t) + 10^{b}\, \ell_T(x_T) \;-\; \mu \sum_{t=0}^{T-1} \sum_{i \in \C} \sum_{e=1}^{n_e} \log \gamma_{t,i,e} \label{eq:lms_cost}\\
+\text{s.t.} \quad & x_0 = \hat x_0, \qquad x_{t+1} = \fint(x_t, u_t, \Lambda_t), \label{eq:lms_dyn}\\
+& \Lambda_t = \Phi_{\sigma}(x_t, u_t), \label{eq:lms_cons}\\
+& u_t \in \U, \quad \gamma_t \ge 0, \quad |v_t| \le \bar v, \qquad t = 0, \dots, T-1. \label{eq:lms_ineq}
+\end{align}
+\end{subequations}
+\end{problem}
+In contrast to multiple shooting, the transition \cref{eq:lms_dyn} can be satisfied by \emph{any} impulse, and the contact law enters only through the consistency constraint \cref{eq:lms_cons}. We call $\|\Lambda_t - \Phi_\sigma(x_t, u_t)\|_\infty$ the \emph{consistency residual} and $\|\fint(x_t, u_t, \Lambda_t) - x_{t+1}\|_\infty$ the \emph{dynamics defect}. The barrier term keeps the lifted impulses positive. A positive impulse that is consistent with $\Phi_\sigma$ requires a small gap, so the barrier acts as an attraction toward contact, and its weight $\mu$ is a discovery parameter rather than a tolerance. This attraction is per contact pair: it pulls each robot geometry toward its own nearest point of the object, which will matter in \cref{sec:homotopy}.
+
+\subsection{Why lifting discovers contact}
+\label{sec:why_lifting}
+
+The design of the method follows from the mechanism by which \cref{prob:lms} discovers contact, which we established by ablation in earlier work and summarize here. Consider a robot geometry far from an object, so that its gap $\phi$ is large, the smoothed impulse is $\Phi_\sigma \approx 0$, and its derivative $\partial\Phi_\sigma/\partial\phi$ is small but nonzero (\cref{eq:farfield}). Suppose a positive impulse $\gamma_t$ would lower the cost. In \cref{prob:lms} this is allowed temporarily: $\gamma_t$ enters the dynamics, and only the consistency row is violated. The Newton step on that row, $\delta\gamma_t - \nabla\Phi_\sigma\, \delta x_t = -(\gamma_t - \Phi_\sigma)$, requests a state change with
+\begin{equation}
+\label{eq:division}
+\delta \phi \approx \frac{\gamma_t - \Phi_\sigma}{\partial \Phi_\sigma / \partial \phi},
+\end{equation}
+which is large and points toward contact precisely \emph{because} the derivative is small: the far-field derivative is divided by rather than multiplied by. Which way the robot should move along the object is carried by the dynamics: the derivative $\partial (J(q)^\top \gamma)/\partial q$ in the linearization of \cref{eq:lms_dyn} scales with the lifted impulse, not with the smoothing. Two ablations isolate the ingredients: replacing the decaying tail of $\rho_a$ by a compactly supported smoothing freezes the iterates at no contact, and removing the derivative of $J(q)$ from $\fint$ lets the robot approach but not move around the object. The same mechanism explains the method's failure modes. Any term of the law that produces force without contact is exploited (hence the velocity-free far field and the verifier), and the barrier, not the task, can decide which contacts form (hence the per-task-class barrier weights and, in \cref{sec:homotopy}, the effort band).

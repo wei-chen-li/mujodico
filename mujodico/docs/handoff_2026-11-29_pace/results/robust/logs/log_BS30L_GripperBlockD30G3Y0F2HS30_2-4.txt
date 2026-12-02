@@ -1,0 +1,87 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperBlockD30G3Y0F2HM03S30'}
+EXPORT_PATCHED: export cache ON (default dir), salt e2b73c4f5918 over 22 docs modules, flags ['GripperBlockD30G3Y0F2HS30', '--warm', 'pip', '--warm-ip', '80', '--lm', '1', '--mistrust', '1', '--dwell', '10', '--par-ls', '1', '--ro-every', '2', '--cycle', '2', '--mu0', '1e-3', '--vcycle', '10', '--v-budget', '400', '--v-guard', '3', '--ip-readout', 'lqr', '--v-level', 'tr', '--v-reset', 'always', '--prog-stall', '1', '--v-bud-cycle', '1', '--v-restart', 'auto', '--ip-hess-cycle', '0', '--lpec', '6', '--lpec-solver', 'fast', '--lpec-par', '3', '--lpec-par-lazy', '1', '--ip-guard', '1', '--ip-cap-first', '330', '--ip-guard-tau', '0.3', '--handoff-from', 'autobest', '--effort-amax', '0.1', '--effort-act', '6,7', '--ip-reproject', '8'], 104 env vars
+hold_patch: robot-rest weight 1.0; goal held over the last 10 stages (clock qpos 22, t >= 2.738 s), weight 1/11 each
+hold_patch: robot-rest weight 1.0; goal held over the last 10 stages (clock qpos 22, t >= 2.738 s), weight 1/11 each
+hold_patch: robot-rest weight 1.0; goal held over the last 10 stages (clock qpos 22, t >= 2.738 s), weight 1/11 each
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+hold_patch: robot-rest weight 1.0; goal held over the last 10 stages (clock qpos 22, t >= 2.738 s), weight 1/11 each
+BLUR_SCHED: 1:320:100 early model margin 0.010000002000000001
+hold_patch: robot-rest weight 1.0; goal held over the last 10 stages (clock qpos 22, t >= 2.869 s), weight 1/11 each
+JUDGE_FINE: dt 0.025 -> 0.0125, horizon 120 -> 240
+VGUARD: free bodies 2, |xy| <= 0.5 m, z <= 0.5 m, speed <= 3.0 m/s, penalty 10.0
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 110.7266, 110.7266] acq [0.556, 0.556, 2.237, 0.195, 0.195, 0.049, 11.073, 11.073]
+E1130 09:53:00.545512  473805 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_call for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 09:54:50.514692  473510 slow_operation_alarm.cc:140] The operation took 3m49.969246593s
+
+********************************
+[Compiling module jit_call for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+TRACE (9, 1.0, 1, 3012.21277, 3.86587, 3.26245, 0.03, 90.0)
+TRACE (11, 1.0, 1, 2977.99891, 3.77511, 3.26245, 0.25, 8100.0)
+TRACE (13, 1.0, 1, 2948.77961, 3.45196, 3.26245, 0.1, 20250.0)
+TRACE (15, 1.0, 1, 2941.48307, 4.12845, 3.26245, 0.25, 182250.0)
+TRACE (17, 1.0, 1, 2935.66845, 3.7342, 3.26245, 0.25, 136687.5)
+TRACE (19, 1.0, 1, 2935.13552, 3.38789, 3.26245, 1.0, 250000.0)
+TRACE (26, 0.1, 1, 3010.65009, 3.33768, 3.26245, 0.25, 900.0)
+TRACE (28, 0.1, 1, 2984.82365, 3.42948, 3.26245, 1.0, 2250.0)
+TRACE (30, 0.1, 1, 2963.85731, 4.34315, 3.26245, 1.0, 1687.5)
+TRACE (32, 0.1, 1, 2948.48375, 10.60916, 3.26245, 0.5, 506250.0)
+TRACE (34, 0.1, 1, 2873.13437, 7.79943, 3.26245, 0.5, 506250.0)
+TRACE (36, 0.1, 1, 2851.88176, 6.85271, 3.26245, 1.0, 250000.0)
+TRACE (38, 0.1, 1, 2816.79649, 6.34507, 3.26245, 0.5, 250000.0)
+TRACE (40, 0.1, 1, 2808.83029, 5.27702, 3.26245, 0.03, 1000000.0)
+TRACE (42, 0.1, 1, 2805.63685, 6.37011, 3.26245, 0.1, 1000000.0)
+TRACE (44, 0.1, 1, 2775.13636, 11.06104, 3.26245, 1.0, 250000.0)
+TRACE (46, 0.1, 2, 26249.05651, 3.30338, 3.26245, 0.03, 90000.0)
+TRACE (48, 0.1, 2, 26082.57855, 3.34254, 3.26245, 1.0, 225000.0)
+TRACE (50, 0.1, 2, 26002.93881, 3.42673, 3.26245, 0.1, 1000000.0)
+TRACE (52, 0.1, 2, 25969.50098, 3.41008, 3.26245, 0.5, 1000000.0)
+TRACE (54, 0.1, 2, 25932.41667, 3.73496, 3.26245, 0.1, 1000000.0)
+TRACE (56, 0.1, 2, 25897.30969, 3.62771, 3.26245, 0.1, 1000000.0)
+TRACE (58, 0.1, 2, 25846.14699, 3.25571, 3.25571, 0.5, 250000.0)
+TRACE (60, 0.1, 2, 25831.00105, 3.38502, 3.25571, 0.5, 1000000.0)
+TRACE (62, 0.1, 2, 25805.14215, 3.39427, 3.25571, 0.1, 1000000.0)
+TRACE (64, 0.1, 2, 25796.21081, 3.31446, 3.25571, 0.25, 1000000.0)
+LPEC_MAXR: skip LPEC rounds (best 3.2420 > 0.0)
+{"select_key": null, "task": "GripperBlockD30G3Y0F2HS30", "label": "BS30L", "seed": 2, "metric_T": 3.1387610917293327, "vguard": true, "valid": true, "vg_viol": -0.34984821918866477, "judge_fine": 2, "fine_goal": 3.2419522735792605, "held_sel": 10, "true_goal": 3.241952273579272, "true_ok": false, "it": 71, "ip_its": 632, "its_ok": null, "t_ok": null, "reason": "exhausted", "handoff": "cap", "time": 1596.9662996679544, "diag": {"sig": 0.001, "mu": 0.001, "boosts": 2, "plan_goal_sigmin": 3.2046546001718705, "plan_goal_sig": 3.2046546001718705, "term_cost": 23.30578851071976, "barrier": 20.530645970893254, "true_vs_plan_state_gap": 0.45441693684511936}, "timing": {"ip": 1182.405, "lin": 120.682, "bwd": 4.611, "fwd": 180.955, "true": 164.763, "xfer": 0.635, "ro": 0.0, "n_bwd": 219, "n_ls": 219}, "events": [["handoff-cap", 420, 1.0, 1], ["handoff-from", "planbest"], ["converged-boost", 1, 2], ["converged-sharpen", 2, 0.1], ["converged-sharpen", 3, 0.010000000000000002], ["converged-sharpen", 4, 0.0010000000000000002], ["cycle-stall", 5, 20], ["cycle-stall", 6, 20], ["vcycle-cap", 7, 80, 1.0, 3.2624, 3.2624], ["converged-boost", 20, 2], ["converged-sharpen", 21, 0.1], ["converged-sharpen", 22, 0.010000000000000002], ["converged-sharpen", 23, 0.0010000000000000002], ["vcycle-cap", 24, 1, 0.1, 3.2624, 3.2624], ["stall-boost", 44, 2], ["stall-sharpen", 64, 0.010000000000000002], ["converged-sharpen", 65, 0.0010000000000000002], ["vcycle-cap", 66, 56, 0.01, 3.2557, 3.2557], ["converged-boost", 67, 2], ["converged-sharpen", 68, 0.001], ["vcycle-stall", 69, 35, 0.001, 3.2557, 3.242], ["converged-boost", 70, 2]], "cycles": 4, "fine_cycles": 2, "cyc_log": [{"cyc": 1, "it": 7, "sig": 1.0, "its": 80, "hand": "cap", "start": 3.2624460197527414, "after_ip": 3.2624460197527414, "jc": 0, "accs": [0.0, 0.0, 0.003, 0.0, 0.486]}, {"cyc": 2, "it": 24, "sig": 0.1, "its": 1, "hand": "cap", "start": 3.2624460197527414, "after_ip": 3.2624460197527414, "jc": 1, "accs": [0.0, 0.0, 0.003, 0.0, 0.486]}, {"cyc": 3, "it": 66, "sig": 0.01, "its": 56, "hand": "cap", "start": 3.2557087256456345, "after_ip": 3.2557087256456345, "jc": 2, "accs": [0.0, 0.001, 0.002, 0.003, 0.417]}, {"cyc": 4, "it": 69, "sig": 0.001, "its": 35, "hand": "stall", "start": 3.2557087256456345, "after_ip": 3.241952273579272, "jc": 3, "accs": [0.0, 0.001, 0.002, 0.003, 0.417]}], "lpec": [], "r_round0": 3.241952273579272, "robust": null}
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 110.7266, 110.7266] acq [0.556, 0.556, 2.237, 0.195, 0.195, 0.049, 11.073, 11.073]
+TRACE (2, 1.0, 1, 2954.30946, 5.67086, 3.19362, 0.03, 0.009)
+TRACE (4, 1.0, 1, 2897.83036, 13.19876, 3.19362, 0.1, 2699.9999999999995)
+TRACE (6, 1.0, 1, 2809.19101, 4.24626, 3.19362, 0.03, 809999.9999999999)
+TRACE (8, 1.0, 1, 2744.48159, 3.25671, 3.19362, 1.0, 202499.99999999997)
+TRACE (10, 1.0, 1, 2672.10198, 3.42677, 3.19362, 0.03, 1000000.0)
+TRACE (12, 1.0, 1, 2618.62037, 3.39177, 3.19362, 0.1, 1000000.0)
+TRACE (14, 1.0, 1, 2361.17121, 3.05614, 3.05614, 0.5, 250000.0)
+TRACE (16, 1.0, 1, 2293.86138, 3.12062, 3.05614, 1.0, 250000.0)
+TRACE (30, 0.1, 2, 18423.51594, 3.55187, 2.80469, 0.1, 30000.0)
+TRACE (32, 0.1, 2, 14830.54786, 11.70295, 2.80469, 1.0, 75000.0)
+TRACE (34, 0.1, 2, 13954.92446, 2.93698, 2.80469, 0.1, 1000000.0)
+TRACE (36, 0.1, 2, 12635.55196, 3.33477, 2.80469, 0.25, 1000000.0)
+TRACE (38, 0.1, 2, 12209.38084, 3.191, 2.80469, 0.1, 1000000.0)
+TRACE (40, 0.1, 2, 11054.30932, 11.41134, 2.80469, 0.1, 1000000.0)
+TRACE (42, 0.1, 2, 9507.39403, 24.6233, 2.80469, 0.5, 1000000.0)
+TRACE (44, 0.010000000000000002, 2, 19058.82214, 6.67644, 2.80469, 0.03, 90000.0)
+TRACE (46, 0.010000000000000002, 2, 15137.80181, 4.31884, 2.80469, 1.0, 225000.0)
+TRACE (48, 0.010000000000000002, 2, 14627.5011, 4.82929, 2.80469, 0.1, 1000000.0)
+TRACE (50, 0.010000000000000002, 2, 13563.72268, 5.49574, 2.80469, 0.25, 1000000.0)
+TRACE (52, 0.010000000000000002, 2, 11978.46938, 9.61189, 2.80469, 0.25, 1000000.0)
+TRACE (60, 0.1, 1, 2656.11628, 3.6952, 2.69092, 0.03, 90000.0)
+TRACE (62, 0.1, 1, 2155.96609, 3.74758, 2.69092, 0.03, 675000.0)
+TRACE (64, 0.1, 1, 2098.74916, 5.70907, 2.69092, 0.5, 1000000.0)
+TRACE (66, 0.1, 1, 1929.94058, 6.16846, 2.69092, 0.5, 250000.0)
+TRACE (68, 0.1, 1, 1908.93385, 5.75225, 2.69092, 0.5, 1000000.0)
+TRACE (70, 0.1, 1, 1850.33203, 5.64412, 2.69092, 1.0, 250000.0)
+TRACE (72, 0.1, 1, 1822.94516, 4.5517, 2.69092, 1.0, 250000.0)
+TRACE (80, 0.001, 1, 2767.2309, 13.92517, 2.68862, 0.1, 3000.0)
+TRACE (82, 0.001, 1, 2010.95835, 7.71764, 2.68862, 0.03, 270000.0)
+TRACE (84, 0.001, 1, 1842.66475, 11.93326, 2.68862, 0.5, 270000.0)
+TRACE (86, 0.001, 1, 1819.37244, 8.84061, 2.68862, 1.0, 1000000.0)
+TRACE (88, 0.001, 1, 1769.04139, 20.49861, 2.68862, 1.0, 250000.0)
+TRACE (90, 0.001, 1, 1763.78012, 19.81911, 2.68862, 0.1, 1000000.0)
+TRACE (92, 0.001, 1, 1726.83472, 15.73172, 2.68862, 1.0, 250000.0)
+LPEC_MAXR: skip LPEC rounds (best 2.6886 > 0.0)
+{"select_key": null, "task": "GripperBlockD30G3Y0F2HS30", "label": "BS30L", "seed": 3, "metric_T": 1.7330523335029795, "vguard": true, "valid": true, "vg_viol": -0.34971403644691507, "judge_fine": 2, "fine_goal": 2.688622278857003, "held_sel": 10, "true_goal": 2.6886222788569047, "true_ok": false, "it": 93, "ip_its": 700, "its_ok": null, "t_ok": null, "reason": "exhausted", "handoff": "stall", "time": 329.6860269168392, "diag": {"sig": 0.001, "mu": 0.001, "boosts": 2, "plan_goal_sigmin": 2.1705605617243733, "plan_goal_sig": 2.1705605617243733, "term_cost": 13.829951627010209, "barrier": 21.595510590155804, "true_vs_plan_state_gap": 2.620593157434489}, "timing": {"ip": 127.665, "lin": 2.991, "bwd": 3.817, "fwd": 132.779, "true": 97.884, "xfer": 0.757, "ro": 0.0, "n_bwd": 301, "n_ls": 301}, "events": [["handoff-stall", 345, 1.0, 1], ["mistrust-boost", 16, 2], ["converged-sharpen", 17, 0.1], ["converged-sharpen", 18, 0.010000000000000002], ["converged-sharpen", 19, 0.0010000000000000002], ["cycle-stall", 20, 20], ["cycle-stall", 21, 20], ["vcycle-cap", 22, 80, 1.0, 3.0561, 3.0561], ["converged-boost", 23, 2], ["converged-sharpen", 24, 0.1], ["converged-sharpen", 25, 0.010000000000000002], ["converged-sharpen", 26, 0.0010000000000000002], ["vcycle-stall", 27, 50, 0.1, 3.0561, 2.8047], ["converged-boost", 28, 2], ["mistrust-sharpen", 42, 0.010000000000000002], ["mistrust-sharpen", 52, 0.0010000000000000002], ["vcycle-stall", 53, 55, 1.0, 2.8047, 2.7213], ["converged-boost", 54, 2], ["converged-sharpen", 55, 0.1], ["converged-sharpen", 56, 0.010000000000000002], ["converged-sharpen", 57, 0.0010000000000000002], ["vcycle-stall", 58, 25, 0.1, 2.7213, 2.6909], ["mistrust-boost", 72, 2], ["converged-sharpen", 73, 0.010000000000000002], ["converged-sharpen", 74, 0.0010000000000000002], ["vcycle-cap", 75, 80, 0.01, 2.6909, 2.6909], ["converged-boost", 76, 2], ["converged-sharpen", 77, 0.001], ["vcycle-stall", 78, 25, 0.001, 2.6909, 2.6886], ["mistrust-boost", 92, 2]], "cycles": 6, "fine_cycles": 2, "cyc_log": [{"cyc": 1, "it": 22, "sig": 1.0, "its": 80, "hand": "cap", "start": 3.056137487792018, "after_ip": 3.056137487792018, "jc": 0, "accs": [0.0, 0.109, 0.159, 0.071, 9.469]}, {"cyc": 2, "it": 27, "sig": 0.1, "its": 50, "hand": "stall", "start": 3.056137487792018, "after_ip": 2.8046925917813605, "jc": 1, "accs": [0.0, 0.109, 0.159, 0.071, 9.469]}, {"cyc": 3, "it": 53, "sig": 1.0, "its": 55, "hand": "stall", "start": 2.8046925917813605, "after_ip": 2.7213249173883867, "jc": 0, "accs": [0.0, 0.004, 0.009, 24.071, 7.375]}, {"cyc": 4, "it": 58, "sig": 0.1, "its": 25, "hand": "stall", "start": 2.7213249173883867, "after_ip": 2.6909176591283406, "jc": 1, "accs": [0.0, 0.004, 0.003, 0.011, 2.091]}, {"cyc": 5, "it": 75, "sig": 0.01, "its": 80, "hand": "cap", "start": 2.6909176591283406, "after_ip": 2.6909176591283406, "jc": 2, "accs": [0.0, 0.148, 0.036, 1.636, 2.57]}, {"cyc": 6, "it": 78, "sig": 0.001, "its": 25, "hand": "stall", "start": 2.6909176591283406, "after_ip": 2.6886222788569047, "jc": 3, "accs": [0.0, 0.148, 0.036, 1.636, 2.57]}], "lpec": [], "r_round0": 2.6886222788569047, "robust": null}

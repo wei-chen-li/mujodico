@@ -1,0 +1,17 @@
+bodies: spatula(free, tool, 60 g), toast(free, target, 30 g)
+env candidates: toast:toast_m-env, toast:toast_p1-env, toast:toast_p2-env, tool sup0 table, tool sup1 table, tool sup2 table, tool sup3 table (7)
+body-body candidates: toast:toast_l-spatula:sp_blade mu 0.30
+rest metric 2.044464555894567
+tool object path: straight
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+cand 1 lead 2: kl 4, windows {1: (6, 13)}, tool-guess residual cost {7: np.float64(0.0001), 8: np.float64(0.0), 9: np.float64(0.0), 10: np.float64(0.0), 11: np.float64(0.0), 12: np.float64(0.0), 13: np.float64(0.0), 14: np.float64(0.0)}
+ROW {"label": "S4_T1", "task": "AllegroSpatulaFlipT20H", "seed": 0, "grasp": [12, 0, 10, 12], "lead": 2, "round": 0, "windows": {"toast": [6, 13]}, "viol_groups": {"env contact": 0.00338, "env stick": 0.00189, "balance F": 0.00338, "balance T": 0.15709, "contact": 0.03056, "contact stick": 0.04056, "grasp rigid": 0.02134, "env gap": 0.00703, "env comp": 0.02789, "bb contact": 0.11415}, "nlp": "Maximum_Iterations_Exceeded", "nlp_iters": 1000, "nlp_s": 284.2, "nlp_viol": 0.15709, "nlp_ok": false, "plan_metric": 9.780944429617092, "base_rot_max": 1.227235861716398, "f_bb": {"toast:toast_l-spatula:sp_blade@6": 4.9409, "toast:toast_l-spatula:sp_blade@7": 2.5014, "toast:toast_l-spatula:sp_blade@8": 16.5319, "toast:toast_l-spatula:sp_blade@9": 3.0862, "toast:toast_l-spatula:sp_blade@10": 2.5363, "toast:toast_l-spatula:sp_blade@11": 12.8216, "toast:toast_l-spatula:sp_blade@12": 12.6874, "toast:toast_l-spatula:sp_blade@13": 8.7472}}
+cand 1 lead 4: kl 4, windows {1: (8, 13)}, tool-guess residual cost {9: np.float64(0.0002), 10: np.float64(0.0), 11: np.float64(0.0), 12: np.float64(0.0), 13: np.float64(0.0), 14: np.float64(0.0)}
+ROW {"label": "S4_T1", "task": "AllegroSpatulaFlipT20H", "seed": 0, "grasp": [12, 0, 10, 12], "lead": 4, "round": 0, "windows": {"toast": [8, 13]}, "viol_groups": {"balance T": 0.14989, "contact stick": 0.0014, "bb contact": 0.00222}, "nlp": "Maximum_Iterations_Exceeded", "nlp_iters": 1000, "nlp_s": 198.4, "nlp_viol": 0.14989, "nlp_ok": false, "plan_metric": 2.2854165661628, "base_rot_max": 1.0584605477746307, "f_bb": {"toast:toast_l-spatula:sp_blade@8": 0.5728, "toast:toast_l-spatula:sp_blade@9": 2.3726, "toast:toast_l-spatula:sp_blade@10": 1.8271, "toast:toast_l-spatula:sp_blade@11": 2.1276, "toast:toast_l-spatula:sp_blade@12": 2.166, "toast:toast_l-spatula:sp_blade@13": 1.0}}
+SUMMARY {"label": "S4_T1", "task": "AllegroSpatulaFlipT20H", "seed": 0, "summary": true, "lp_s": 0.0, "wall": 680.9, "n_tried": 1, "n_static_rejected": 0, "n_nlp_ok": 0, "final": null, "ok": false, "robust": false}

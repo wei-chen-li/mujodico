@@ -1,0 +1,25 @@
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+ALPAS batch 2 problems 41.0s
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/auto_e2e_alpas.py", line 134, in <module>
+    if __name__ == '__main__': main()
+                               ^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/auto_e2e_alpas.py", line 94, in main
+    res = solve_set(None, wave); chains = [[(w, r_)] for w, r_ in zip(wave, res)]
+          ^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/auto_e2e_alpas.py", line 67, in solve_set
+    else: f = AS.cold(AM, sp, T, max_iter=E.NLP_ITERS)                    # ALPAS far from feasible: IPOPT path
+              ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/alpas_screen.py", line 181, in cold
+    r = AM.solve(spec['on'], T, max_iter=max_iter, verbose=verbose, pts=spec.get('pts'), nrm=spec.get('nrm'), env=spec['env'],
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/abstract.py", line 309, in solve
+    'tol': 1e-5, 'constr_viol_tol': 1e-5, 'mu_strategy': 'adaptive', **((init or {}).get('ipopt') or {})})
+
+AssertionError: ('row counter', 1446, 1558)

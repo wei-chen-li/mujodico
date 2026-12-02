@@ -1,0 +1,20 @@
+0 r FingersSphere2dRandomizedHardLong 0:24 F gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2
+0 r FingersSphere2dRandomizedHardLong 0:24 Fg gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --hess-after 0,0,0
+0 r FingersSphere2dRandomized 0:24 R gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2
+0 r FingersSphere2dRandomized 0:24 F gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2
+0 r FingersSphere2dRandomized 0:24 Fg gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --hess-after 0,0,0
+0 r PushSphere2d 0:10 R gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2
+0 r PushSphere2d 0:10 F gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2
+0 r PushSphere2d 0:10 Fg gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --hess-after 0,0,0
+0 r PushSphere2dHard 0:10 R gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2
+0 r PushSphere2dHard 0:10 F gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2
+0 r PushSphere2dHard 0:10 Fg gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --hess-after 0,0,0
+0 r AllegroBallTableHard 0:10 R gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2
+0 r AllegroBallTableHard 0:10 F gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2
+0 r AllegroBallTableHard 0:10 Fg gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --hess-after 0,0,0
+0 r PushMultiSphere2d 0:6 R gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2
+0 r PushMultiSphere2d 0:6 F gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2
+0 r PushBox2d 0:6 Rp gate --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --project lqr
+0 r PushBox2d 0:6 Fp gate --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --project lqr
+0 r PushSquareKnobTable 0:20 R10p gate --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --ladder 10,1,0.1,0.01,0.001 --descend-on-stall --project lqr
+0 r PushSquareKnobTable 0:20 F10p gate --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --ladder 10,1,0.1,0.01,0.001 --descend-on-stall --project lqr

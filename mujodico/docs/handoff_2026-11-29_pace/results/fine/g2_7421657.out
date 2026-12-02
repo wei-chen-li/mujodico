@@ -1,0 +1,74 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-30-2026 01:55:03
+Job ID:    7421657
+User ID:   gchou3
+Account:   gtisc
+Job name:  p29_f
+Partition: ice-gpu
+QOS:       pace-grade
+---------------------------------------
+fast.sh quick seeds=40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59 label=LF2 wrapper=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-30_speed/scripts/fpjmr.sh range=40:60 EXPORT_PATCHED=1 LPEC_MAXR=0 ITER_CAP=900
+fast.sh quick seeds=40,41,42,43,44,45,46,47,48,49,50,51,52,53,54,55,56,57,58,59 label=LF1 wrapper=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-30_speed/scripts/fpjmr.sh range=40:60 EXPORT_PATCHED=1 LPEC_MAXR=0 ITER_CAP=900
+fast.sh quick seeds=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19 label=BG1L wrapper=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-29_pace/scripts/fpj_range.sh range=0:20 EXPORT_PATCHED=1 LPEC_MAXR=0 ITER_CAP=600
+fast.sh quick seeds=0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19 label=BM1L wrapper=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-29_pace/scripts/fpj_range.sh range=0:20 EXPORT_PATCHED=1 LPEC_MAXR=0 ITER_CAP=600
+Terminated
+BM1L GripperBlockD15G1Y0F2H 0 miss 0.4173 itercap cyc 6 its 1067 t 1097.0
+BM1L GripperBlockD15G1Y0F2H 1 miss 1.0799 itercap cyc 7 its 1059 t 343.7
+BM1L GripperBlockD15G1Y0F2H 2 miss 1.0637 exhausted cyc 4 its 877 t 230.4
+solved 0 / 3
+Terminated
+Terminated
+BG1L GripperBlockD30G1Y0F2H 0 miss 3.1464 exhausted cyc 4 its 785 t 932.6
+BG1L GripperBlockD30G1Y0F2H 1 miss 3.1887 exhausted cyc 4 its 806 t 243.4
+BG1L GripperBlockD30G1Y0F2H 2 miss 3.1798 exhausted cyc 5 its 933 t 313.6
+solved 0 / 3
+LF2 GripperCubeLiftF2 40 OK   0.0005 done cyc 0 its 125 t 420.7
+LF2 GripperCubeLiftF2 41 miss 0.0155 itercap cyc 4 its 900 t 361.0
+LF2 GripperCubeLiftF2 42 OK   0.0002 done cyc 0 its 115 t 16.0
+LF2 GripperCubeLiftF2 43 OK   0.0023 done cyc 0 its 185 t 17.0
+LF2 GripperCubeLiftF2 44 OK   0.0002 done cyc 0 its 217 t 23.9
+LF2 GripperCubeLiftF2 45 OK   0.0023 done cyc 0 its 108 t 13.1
+LF2 GripperCubeLiftF2 46 OK   0.0005 done cyc 0 its 76 t 12.9
+LF2 GripperCubeLiftF2 47 miss 0.5792 exhausted cyc 6 its 900 t 184.3
+LF2 GripperCubeLiftF2 48 OK   0.0028 done cyc 0 its 441 t 60.2
+LF2 GripperCubeLiftF2 49 OK   0.0023 done cyc 1 its 676 t 130.2
+LF2 GripperCubeLiftF2 50 OK   0.0013 done cyc 1 its 534 t 93.7
+LF2 GripperCubeLiftF2 51 OK   0.0024 done cyc 0 its 227 t 24.3
+LF2 GripperCubeLiftF2 52 miss 0.5498 itercap cyc 6 its 950 t 257.2
+LF2 GripperCubeLiftF2 53 OK   0.0005 done cyc 0 its 84 t 12.5
+LF2 GripperCubeLiftF2 54 OK   0.0008 done cyc 0 its 265 t 41.5
+LF2 GripperCubeLiftF2 55 OK   0.0026 done cyc 0 its 171 t 20.0
+solved 13 / 16
+LF1 GripperCubeLift 40 miss 0.0124 itercap cyc 3 its 900 t 779.8
+LF1 GripperCubeLift 41 OK   0.0006 done cyc 0 its 198 t 27.9
+LF1 GripperCubeLift 42 OK   0.0006 done cyc 0 its 162 t 15.1
+LF1 GripperCubeLift 43 OK   0.0029 done cyc 0 its 218 t 24.6
+LF1 GripperCubeLift 44 OK   0.0004 done cyc 0 its 446 t 61.2
+LF1 GripperCubeLift 45 OK   0.0011 done cyc 0 its 118 t 13.0
+LF1 GripperCubeLift 46 OK   0.0026 done cyc 2 its 825 t 139.7
+LF1 GripperCubeLift 47 OK   0.0006 done cyc 0 its 204 t 32.9
+LF1 GripperCubeLift 48 miss 0.5713 itercap cyc 4 its 900 t 160.1
+LF1 GripperCubeLift 49 OK   0.0075 exhausted cyc 0 its 236 t 45.9
+LF1 GripperCubeLift 50 OK   0.0019 done cyc 0 its 386 t 61.2
+LF1 GripperCubeLift 51 OK   0.0005 done cyc 0 its 174 t 22.4
+LF1 GripperCubeLift 52 miss 0.5654 itercap cyc 4 its 929 t 208.7
+LF1 GripperCubeLift 53 miss 0.0296 exhausted cyc 4 its 631 t 114.7
+LF1 GripperCubeLift 54 OK   0.0028 done cyc 0 its 144 t 9.7
+LF1 GripperCubeLift 55 OK   0.0023 done cyc 3 its 813 t 55.0
+LF1 GripperCubeLift 56 OK   0.0003 done cyc 0 its 221 t 14.7
+LF1 GripperCubeLift 57 OK   0.0009 done cyc 0 its 152 t 8.6
+LF1 GripperCubeLift 58 miss 0.0276 itercap cyc 4 its 968 t 71.3
+LF1 GripperCubeLift 59 OK   0.0024 done cyc 0 its 192 t 12.0
+solved 15 / 20
+---------------------------------------
+Begin Slurm Epilog: Nov-30-2026 02:29:24
+Job ID:        7421657
+User ID:       gchou3
+Account:       gtisc
+Job name:      p29_f
+Resources:     cpu=16,gres/gpu:h100=1,mem=128G,node=1
+Rsrc Used:     cput=09:09:04,vmem=0,walltime=00:34:19,mem=32105732K,energy_used=0
+Partition:     ice-gpu
+QOS:           pace-grade
+Nodes:         atl1-1-03-012-28-0
+---------------------------------------

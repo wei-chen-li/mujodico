@@ -1,0 +1,10 @@
+02:27 BBJ -> H100 7435439 (manual); dispatcher restarted for gateJ, BBT on holders 7450549/50; holder 7450551 kept for phase C
+02:39 run_gateJ.sh -> job 7450549 (atl1-1-03-017-2-0 gres/gpu:h200:1)
+03:17 run_BBT.sh -> job 7450550 (atl1-1-03-015-16-0 gres/gpu:h200:1)
+03:18 phase C run_fric.sh (LAW judge-only gate + TRUE_STEP, s0-19, arms FB F0 F25 F50 F1) -> H100 7435439; holder 7450551 cancelled
+03:18 all phase-A arms launched
+03:25 run_gateJ.sh finished; releasing 7450549
+04:08 run_BBT.sh finished; releasing 7450550
+04:08 phase A dispatcher done
+04:35 phase C verdict: FRIC (floor 1 mN) 0 solves / 0-1 near vs FB 1 / 7 -> no confirmation; follow-up F0SF (H100) / F50SF (holder 7452005) with FRIC_FLOOR 0.05
+06:12 holder 7452005 released (idle since ~05:13: F50SF 18/20, F50C 22/40 steps ended)

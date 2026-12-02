@@ -1,0 +1,53 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperBlockD30G3Y0K38WHM03F2T'}
+EXPORT_PATCHED: export cache ON (default dir), salt fe30a52fbe40 over 22 docs modules, flags ['GripperBlockD30G3Y0K38WHF2T', '--warm', 'pip', '--warm-ip', '80', '--lm', '1', '--mistrust', '1', '--dwell', '10', '--par-ls', '1', '--ro-every', '2', '--cycle', '2', '--mu0', '1e-3', '--vcycle', '10', '--v-budget', '400', '--v-guard', '3', '--ip-readout', 'lqr', '--v-level', 'tr', '--v-reset', 'always', '--prog-stall', '1', '--v-bud-cycle', '1', '--v-restart', 'auto', '--ip-hess-cycle', '0', '--lpec', '6', '--lpec-solver', 'fast', '--lpec-par', '3', '--lpec-par-lazy', '1', '--ip-guard', '1', '--ip-cap-first', '330', '--ip-guard-tau', '0.3', '--handoff-from', 'autobest', '--effort-amax', '0.1', '--effort-act', '6,7', '--ip-reproject', '8', '--ip-cap-first', '660'], 105 env vars
+hold_patch: robot-rest weight 0.0; goal held over the last 10 stages (clock qpos 22, t >= 4.237 s), weight 1/11 each
+hold_patch: robot-rest weight 0.0; goal held over the last 10 stages (clock qpos 22, t >= 4.237 s), weight 1/11 each
+hold_patch: robot-rest weight 0.0; goal held over the last 10 stages (clock qpos 22, t >= 4.237 s), weight 1/11 each
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+hold_patch: robot-rest weight 0.0; goal held over the last 10 stages (clock qpos 22, t >= 4.237 s), weight 1/11 each
+BLUR_SCHED: 1:320:100 early model margin 0.010000002000000001
+hold_patch: robot-rest weight 0.0; goal held over the last 10 stages (clock qpos 22, t >= 4.369 s), weight 1/11 each
+JUDGE_FINE: dt 0.025 -> 0.0125, horizon 180 -> 360
+VGUARD: free bodies 2, |xy| <= 0.5 m, z <= 0.5 m, speed <= 3.0 m/s, ang speed <= inf rad/s, penalty 10.0
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 110.7266, 110.7266] acq [0.556, 0.556, 2.237, 0.195, 0.195, 0.049, 11.073, 11.073]
+E1130 20:01:32.459264 2347221 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_call for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 20:05:02.750561 2329407 slow_operation_alarm.cc:140] The operation took 5m30.291361099s
+
+********************************
+[Compiling module jit_call for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+TRACE (2, 1.0, 1, 650.0573, 1.40691, 0.73598, 1.0, 750.0)
+TRACE (4, 1.0, 1, 614.93036, 2.90113, 0.73598, 0.5, 7500.0)
+TRACE (6, 1.0, 1, 567.18239, 1.69792, 0.73598, 0.25, 67500.0)
+TRACE (8, 1.0, 1, 548.87045, 1.71691, 0.73598, 0.25, 607500.0)
+TRACE (10, 1.0, 1, 520.64696, 1.15117, 0.73598, 1.0, 37968.75)
+TRACE (12, 1.0, 1, 517.79708, 1.88884, 0.73598, 1.0, 250000.0)
+TRACE (14, 1.0, 1, 513.79201, 1.18495, 0.73598, 1.0, 187500.0)
+TRACE (16, 1.0, 1, 505.48714, 3.76321, 0.73598, 0.03, 1000000.0)
+TRACE (18, 1.0, 1, 495.79207, 1.84303, 0.73598, 1.0, 62500.0)
+TRACE (20, 1.0, 1, 494.48813, 1.61287, 0.73598, 1.0, 250000.0)
+TRACE (22, 1.0, 2, 5822.12937, 1.77501, 0.73598, 0.03, 30000.0)
+TRACE (24, 1.0, 2, 5244.24833, 1.57549, 0.73598, 1.0, 22500.0)
+TRACE (26, 1.0, 2, 5171.83984, 2.14295, 0.73598, 0.5, 225000.0)
+TRACE (28, 1.0, 2, 5139.2048, 2.4422, 0.73598, 0.1, 1000000.0)
+TRACE (30, 1.0, 2, 5113.17896, 2.33975, 0.73598, 1.0, 62500.0)
+TRACE (32, 1.0, 2, 5108.43825, 2.64574, 0.73598, 1.0, 250000.0)
+TRACE (34, 1.0, 2, 5105.06686, 2.85261, 0.73598, 1.0, 250000.0)
+TRACE (36, 1.0, 2, 5082.11283, 7.27691, 0.73598, 0.5, 62500.0)
+TRACE (38, 1.0, 2, 5077.14672, 15.07194, 0.73598, 0.5, 62500.0)
+TRACE (40, 1.0, 2, 5062.4312, 27.82363, 0.73598, 1.0, 250000.0)
+TRACE (47, 1.0, 1, 716.40958, 1.28254, 0.67356, 0.03, 9000.0)
+TRACE (49, 1.0, 1, 701.03539, 1.03994, 0.67356, 1.0, 22500.0)
+TRACE (51, 1.0, 1, 676.13931, 3.27123, 0.67356, 0.5, 5625.0)
+TRACE (53, 1.0, 1, 655.8566, 3.60592, 0.67356, 0.25, 50625.0)
+TRACE (55, 1.0, 1, 636.92938, 3.69744, 0.67356, 1.0, 37968.75)
+TRACE (57, 1.0, 2, 5876.40999, 1.09732, 0.67356, 0.03, 300000.0)
+TRACE (59, 1.0, 2, 5518.82871, 1.94015, 0.67356, 0.1, 750000.0)
+TRACE (61, 1.0, 2, 5258.97663, 1.24062, 0.67356, 1.0, 46875.0)
+TRACE (63, 1.0, 2, 5206.69515, 1.02398, 0.67356, 0.25, 421875.0)
+TRACE (65, 1.0, 2, 4961.50515, 2.04122, 0.67356, 1.0, 26367.1875)
+TRACE (67, 1.0, 2, 4439.52852, 1.79056, 0.67356, 0.25, 237304.6875)

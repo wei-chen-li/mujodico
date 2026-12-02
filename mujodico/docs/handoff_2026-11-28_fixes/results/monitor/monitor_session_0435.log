@@ -1,0 +1,9 @@
+I wrote the 04:35 report to `docs/handoff_2026-11-28_fixes/results/monitor/report_0435.txt`.
+
+1. **Fixes session:** stopped. Its transcript was last written 102 minutes ago, which is past the 90-minute cutoff.
+2. **Jobs and queues:**
+   - **CPU queue:** 2 lines left (FHC GripperCubeLift 6:8 and 8:10). The dispatcher `fx_disp` (7395726) and all 5 `fx_c` allocations are running, with about 5h45 of their 10 hours left. Workers are active: the last job started and finished at 04:28, and logs were updated at 04:35.
+   - **GPU queue:** 1 line left (ABSL AllegroBarLift 0:10). The GPU worker `fx_gw` (7396199) is running ABSR, which started at 04:15, and its log was updated at 04:34. The worker has about 1h54 left, which should be enough for ABSR and ABSL.
+   - No `fx_g` or `fx_gdisp` jobs are in the queue.
+3. **Replacements:** none needed, so I requested no allocations and restarted nothing.
+4. **Tracebacks:** no solver log under `results/*/logs` contains one.

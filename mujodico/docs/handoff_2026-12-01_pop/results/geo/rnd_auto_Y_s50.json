@@ -1,0 +1,667 @@
+{
+ "model": "pinch_lift",
+ "N": 15,
+ "seed": 50,
+ "kw": {
+  "dmax": 0.03,
+  "pad_dz": 0.02,
+  "yaw": true
+ },
+ "prior": "moments",
+ "sampler": "markov",
+ "K": 32,
+ "n_base": 32,
+ "base_feasible": 8,
+ "n_eval": 44,
+ "log": [
+  {
+   "tag": "viterbi",
+   "modes": [
+    "553000000000000",
+    "444444444444444"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.019667769479859203,
+   "status": "Infeasible_Problem_Detected",
+   "s": 0.39,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_1",
+   "modes": [
+    "445253000000000",
+    "444411111111111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.02599999900005048,
+   "status": "Infeasible_Problem_Detected",
+   "s": 2.14,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs1_2",
+   "modes": [
+    "553000000000000",
+    "444444441111444"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.019472107131759356,
+   "status": "Infeasible_Problem_Detected",
+   "s": 0.79,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_3",
+   "modes": [
+    "555553330000000",
+    "444444444444411"
+   ],
+   "cost": 34.14830685656231,
+   "feasible": true,
+   "viol": 9.943880718843445e-10,
+   "status": "Restoration_Failed",
+   "s": 1.15,
+   "cls": "LIFT-HELD",
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs1_4",
+   "modes": [
+    "553000000000000",
+    "444444111111411"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.020618340777725393,
+   "status": "Infeasible_Problem_Detected",
+   "s": 3.83,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_5",
+   "modes": [
+    "553000000000000",
+    "444444444444111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.02653575671740831,
+   "status": "Infeasible_Problem_Detected",
+   "s": 0.95,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs1_6",
+   "modes": [
+    "553000000000000",
+    "444444444111111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.01966995085210505,
+   "status": "Infeasible_Problem_Detected",
+   "s": 2.55,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_7",
+   "modes": [
+    "555555330000003",
+    "444444444444114"
+   ],
+   "cost": 114.03487086936856,
+   "feasible": true,
+   "viol": 8.965418866264861e-11,
+   "status": "Maximum_Iterations_Exceeded",
+   "s": 3.22,
+   "cls": "LIFT-HELD",
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs1_8",
+   "modes": [
+    "553000000000000",
+    "544444411111111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.02060814434171065,
+   "status": "Infeasible_Problem_Detected",
+   "s": 3.39,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_9",
+   "modes": [
+    "555555330000000",
+    "444444441111111"
+   ],
+   "cost": 18.034875320095296,
+   "feasible": true,
+   "viol": 1.204163047052731e-09,
+   "status": "Solve_Succeeded",
+   "s": 0.37,
+   "cls": "LIFT-HELD",
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs1_10",
+   "modes": [
+    "555555300000000",
+    "444444444444444"
+   ],
+   "cost": 117.33514964766445,
+   "feasible": true,
+   "viol": 6.49654104817321e-10,
+   "status": "Maximum_Iterations_Exceeded",
+   "s": 3.09,
+   "cls": "NONE",
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_11",
+   "modes": [
+    "444444411111144",
+    "444444441111111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.011999999999757576,
+   "status": "Infeasible_Problem_Detected",
+   "s": 0.5,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs1_12",
+   "modes": [
+    "553000000000000",
+    "444444444441111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.015690321891446504,
+   "status": "Infeasible_Problem_Detected",
+   "s": 1.76,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_13",
+   "modes": [
+    "555553300003333",
+    "444444441111114"
+   ],
+   "cost": 112.7351554822807,
+   "feasible": true,
+   "viol": 1.3876363943953142e-09,
+   "status": "Maximum_Iterations_Exceeded",
+   "s": 3.36,
+   "cls": "LIFT-HELD",
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs1_14",
+   "modes": [
+    "553300000000000",
+    "444444444444445"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.025999999003816925,
+   "status": "Infeasible_Problem_Detected",
+   "s": 0.47,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_15",
+   "modes": [
+    "555300000000000",
+    "444444444552222"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.025999999000055014,
+   "status": "Infeasible_Problem_Detected",
+   "s": 0.54,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs1_16",
+   "modes": [
+    "553000000000000",
+    "444441111111111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.019668077051135175,
+   "status": "Infeasible_Problem_Detected",
+   "s": 3.14,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_17",
+   "modes": [
+    "553000000000000",
+    "544111444444411"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.017605340371809216,
+   "status": "Infeasible_Problem_Detected",
+   "s": 4.46,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs1_18",
+   "modes": [
+    "553000000000000",
+    "444444455544444"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.025999999002195944,
+   "status": "Infeasible_Problem_Detected",
+   "s": 0.4,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_19",
+   "modes": [
+    "555553000000003",
+    "444444444111111"
+   ],
+   "cost": 108.60217248988204,
+   "feasible": true,
+   "viol": 9.96022153643139e-10,
+   "status": "Maximum_Iterations_Exceeded",
+   "s": 3.54,
+   "cls": "LIFT-HELD",
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs1_20",
+   "modes": [
+    "553000000000000",
+    "444444444411444"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.0256704983401293,
+   "status": "Infeasible_Problem_Detected",
+   "s": 1.67,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_21",
+   "modes": [
+    "553000000000000",
+    "444444111111111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.025064657552144938,
+   "status": "Infeasible_Problem_Detected",
+   "s": 1.64,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs1_22",
+   "modes": [
+    "553000000000000",
+    "444444441111111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.023227396861340757,
+   "status": "Infeasible_Problem_Detected",
+   "s": 1.85,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_23",
+   "modes": [
+    "445530000003335",
+    "444411111111111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.025999999000751988,
+   "status": "Maximum_Iterations_Exceeded",
+   "s": 5.21,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs1_24",
+   "modes": [
+    "555455300000000",
+    "444444444411111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.0011643116335244889,
+   "status": "Infeasible_Problem_Detected",
+   "s": 0.83,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_25",
+   "modes": [
+    "555530000000000",
+    "444444444444441"
+   ],
+   "cost": 64.65906441510438,
+   "feasible": true,
+   "viol": 9.252961730155107e-10,
+   "status": "Restoration_Failed",
+   "s": 1.33,
+   "cls": "LIFT-HELD",
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs1_26",
+   "modes": [
+    "553000000000000",
+    "444444411111114"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.026675527089470852,
+   "status": "Infeasible_Problem_Detected",
+   "s": 1.81,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_27",
+   "modes": [
+    "555553333000000",
+    "444444444441111"
+   ],
+   "cost": 26.62064021144789,
+   "feasible": true,
+   "viol": 7.037817758758932e-11,
+   "status": "Restoration_Failed",
+   "s": 2.85,
+   "cls": "LIFT-HELD",
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_29",
+   "modes": [
+    "555303000000000",
+    "444444455333000"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.02599999900019487,
+   "status": "Infeasible_Problem_Detected",
+   "s": 0.54,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_31",
+   "modes": [
+    "555555555555555",
+    "444411111114444"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.025999998996670257,
+   "status": "Infeasible_Problem_Detected",
+   "s": 0.48,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs2_33",
+   "modes": [
+    "444444111111111",
+    "444444444444411"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.011999999999757576,
+   "status": "Infeasible_Problem_Detected",
+   "s": 0.42,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ffbs1_34",
+   "modes": [
+    "555300000000000",
+    "444441111111444"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 9.700613148874185e-05,
+   "status": "Infeasible_Problem_Detected",
+   "s": 1.83,
+   "cls": null,
+   "t": 19.5
+  },
+  {
+   "tag": "ls0_shift",
+   "modes": [
+    "555533330000000",
+    "444444441111111"
+   ],
+   "cost": 18.034875320065776,
+   "feasible": true,
+   "viol": 1.2059135356956574e-09,
+   "status": "Solve_Succeeded",
+   "s": 0.7,
+   "cls": "LIFT-HELD",
+   "t": 34.3
+  },
+  {
+   "tag": "ls0_shift",
+   "modes": [
+    "555553330000000",
+    "444444441111111"
+   ],
+   "cost": 18.034875242884585,
+   "feasible": true,
+   "viol": 1.2111475711229502e-09,
+   "status": "Solve_Succeeded",
+   "s": 0.67,
+   "cls": "LIFT-HELD",
+   "t": 34.3
+  },
+  {
+   "tag": "ls0_shift",
+   "modes": [
+    "555555530000000",
+    "444444441111111"
+   ],
+   "cost": 18.034875320161472,
+   "feasible": true,
+   "viol": 1.2038037788819622e-09,
+   "status": "Solve_Succeeded",
+   "s": 0.83,
+   "cls": "LIFT-HELD",
+   "t": 34.3
+  },
+  {
+   "tag": "ls0_shift",
+   "modes": [
+    "555555550000000",
+    "444444441111111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.025999999002300763,
+   "status": "Infeasible_Problem_Detected",
+   "s": 5.08,
+   "cls": null,
+   "t": 34.3
+  },
+  {
+   "tag": "ls0_shift",
+   "modes": [
+    "555555000000000",
+    "444444441111111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.02599999900120156,
+   "status": "Infeasible_Problem_Detected",
+   "s": 2.86,
+   "cls": null,
+   "t": 34.3
+  },
+  {
+   "tag": "ls0_shift",
+   "modes": [
+    "555555300000000",
+    "444444441111111"
+   ],
+   "cost": 20.17284201727067,
+   "feasible": true,
+   "viol": 9.520025878728688e-10,
+   "status": "Restoration_Failed",
+   "s": 6.28,
+   "cls": "LIFT-HELD",
+   "t": 34.3
+  },
+  {
+   "tag": "ls0_shift",
+   "modes": [
+    "555555333000000",
+    "444444441111111"
+   ],
+   "cost": 20.16824507525539,
+   "feasible": true,
+   "viol": 8.466123791104793e-11,
+   "status": "Solved_To_Acceptable_Level",
+   "s": 4.34,
+   "cls": "LIFT-HELD",
+   "t": 34.3
+  },
+  {
+   "tag": "ls0_shift",
+   "modes": [
+    "555555333300000",
+    "444444441111111"
+   ],
+   "cost": 22.30161505141351,
+   "feasible": true,
+   "viol": 2.076610745959686e-10,
+   "status": "Maximum_Iterations_Exceeded",
+   "s": 5.78,
+   "cls": "LIFT-HELD",
+   "t": 34.3
+  },
+  {
+   "tag": "ls0_shift",
+   "modes": [
+    "555555330000000",
+    "444444111111111"
+   ],
+   "cost": Infinity,
+   "feasible": false,
+   "viol": 0.025999999012522146,
+   "status": "Infeasible_Problem_Detected",
+   "s": 3.32,
+   "cls": null,
+   "t": 34.3
+  },
+  {
+   "tag": "ls0_shift",
+   "modes": [
+    "555555330000000",
+    "444444411111111"
+   ],
+   "cost": 18.035062500854544,
+   "feasible": true,
+   "viol": 5.637804980247195e-10,
+   "status": "Maximum_Iterations_Exceeded",
+   "s": 5.99,
+   "cls": "LIFT-HELD",
+   "t": 34.3
+  },
+  {
+   "tag": "ls0_shift",
+   "modes": [
+    "555555330000000",
+    "444444444111111"
+   ],
+   "cost": 20.168293137956326,
+   "feasible": true,
+   "viol": 7.165458150670125e-09,
+   "status": "Maximum_Iterations_Exceeded",
+   "s": 4.39,
+   "cls": "LIFT-HELD",
+   "t": 34.3
+  },
+  {
+   "tag": "ls0_shift",
+   "modes": [
+    "555555330000000",
+    "444444444411111"
+   ],
+   "cost": 22.399601110611094,
+   "feasible": true,
+   "viol": 9.271868828264473e-10,
+   "status": "Maximum_Iterations_Exceeded",
+   "s": 6.42,
+   "cls": "LIFT-HELD",
+   "t": 34.3
+  }
+ ],
+ "best_cost": 18.034875242884585,
+ "best_tag": "ls0_shift",
+ "best_modes": [
+  "555553330000000",
+  "444444441111111"
+ ],
+ "best_cls": "LIFT-HELD",
+ "top_costs": [
+  18.034875242884585,
+  18.034875320065776,
+  18.034875320095296,
+  18.034875320161472,
+  18.035062500854544,
+  20.16824507525539,
+  20.168293137956326,
+  20.17284201727067
+ ],
+ "top_cls": [
+  "LIFT-HELD",
+  "LIFT-HELD",
+  "LIFT-HELD",
+  "LIFT-HELD",
+  "LIFT-HELD",
+  "LIFT-HELD",
+  "LIFT-HELD",
+  "LIFT-HELD"
+ ],
+ "base_cls": {
+  "LIFT-HELD": 7,
+  "ONE-SIDED": 0,
+  "NONE": 1
+ },
+ "total_s": 34.34630252979696
+}

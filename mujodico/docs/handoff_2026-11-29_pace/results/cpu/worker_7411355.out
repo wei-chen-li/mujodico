@@ -1,0 +1,64 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-29-2026 13:57:41
+Job ID:    7411355
+User ID:   gchou3
+Account:   gtisc
+Job name:  p29_c
+Partition: ice-cpu
+QOS:       coe-ice
+---------------------------------------
+SHK0 GripperCubeStackSymH 17 miss 0.4638 exhausted cyc 6 its 853 t 2719.3
+solved 0 / 1
+chain s17 SHK0 ok=0 v=0.4638241304721739
+SHK0 GripperCubeStackSymH 29 miss 0.1261 exhausted cyc 6 its 1041 t 3042.2
+solved 0 / 1
+chain s29 SHK0 ok=0 v=0.1260755354395903
+SHK1 GripperCubeStackSymH 17 miss 0.4637 exhausted cyc 4 its 322 t 869.1
+solved 0 / 1
+chain s17 SHK1 ok=0 v=0.46367287619841313
+SHK1 GripperCubeStackSymH 29 miss 0.1261 exhausted cyc 4 its 698 t 1514.8
+solved 0 / 1
+chain s29 SHK1 ok=0 v=0.1260755354395903
+SHK0 GripperCubeStackSymH 23 miss 0.4422 exhausted cyc 5 its 2516 t 4665.5
+solved 0 / 1
+chain s23 SHK0 ok=0 v=0.44220546870865235
+SHK0 GripperCubeStackSymH 5 miss 0.0227 exhausted cyc 10 its 3108 t 5016.3
+solved 0 / 1
+chain s5 SHK0 ok=0 v=0.0226956506632241
+SHK1 GripperCubeStackSymH 23 miss 0.4422 exhausted cyc 4 its 397 t 867.4
+solved 0 / 1
+chain s23 SHK1 ok=0 v=0.44220546873547956
+SHK0 GripperCubeStackSymH 11 miss 0.4378 exhausted cyc 10 its 3573 t 5725.0
+solved 0 / 1
+chain s11 SHK0 ok=0 v=0.43777051038132275
+SHK1 GripperCubeStackSymH 11 miss 0.4309 exhausted cyc 4 its 283 t 695.7
+solved 0 / 1
+chain s11 SHK1 ok=0 v=0.43094660892532777
+Terminated
+solved 0 / 0
+Traceback (most recent call last):
+  File "<string>", line 1, in <module>
+  File "/usr/lib64/python3.9/json/__init__.py", line 346, in loads
+    return _default_decoder.decode(s)
+  File "/usr/lib64/python3.9/json/decoder.py", line 337, in decode
+    obj, end = self.raw_decode(s, idx=_w(s, 0).end())
+  File "/usr/lib64/python3.9/json/decoder.py", line 355, in raw_decode
+    raise JSONDecodeError("Expecting value", s, err.value) from None
+json.decoder.JSONDecodeError: Expecting value: line 1 column 1 (char 0)
+chain s5 SHK1 ok= v=
+FBA GripperCapsuleStackFBH 7 miss 2.8591 exhausted cyc 8 its 3754 t 4732.7
+FBA GripperCapsuleStackFBH 8 miss 0.5695 exhausted cyc 10 its 6062 t 3710.3
+FBA GripperCapsuleStackFBH 9 miss 0.5064 exhausted cyc 4 its 2617 t 1716.4
+solved 0 / 3
+---------------------------------------
+Begin Slurm Epilog: Nov-29-2026 16:49:50
+Job ID:        7411355
+User ID:       gchou3
+Account:       gtisc
+Job name:      p29_c
+Resources:     cpu=24,mem=170G,node=1
+Rsrc Used:     cput=2-20:51:36,vmem=0,walltime=02:52:09,mem=65247824K,energy_used=0
+Partition:     ice-cpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-007-28-1
+---------------------------------------

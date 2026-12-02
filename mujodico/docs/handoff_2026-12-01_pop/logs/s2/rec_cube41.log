@@ -1,0 +1,72 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-02-2026 09:00:19
+Job ID:    7481682
+User ID:   gchou3
+Account:   gtisc
+Job name:  bash
+Partition: ice-cpu
+QOS:       
+---------------------------------------
+object path: straight 0.0 s
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+SUMMARY {"label": "S2REC", "task": "GripperCubeLift", "seed": 41, "summary": true, "shard_summary": null, "lp_s": 0.0, "wall": 77.2, "n_tried": 0, "n_static_rejected": 32, "n_nlp_ok": 0, "final": null, "ok": false, "robust": false}
+S2TIMERS GripperCubeLift_41 wall 79.3 {'static_grasp': (22.3, 64)}
+         34822730 function calls (33957639 primitive calls) in 53.602 seconds
+
+   Ordered by: cumulative time
+   List reduced from 6133 to 45 due to restriction <45>
+
+   ncalls  tottime  percall  cumtime  percall filename:lineno(function)
+       64    0.000    0.000   22.344    0.349 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/s2_record.py:15(w)
+       64    0.271    0.004   22.344    0.349 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/s2_record.py:21(sg)
+       64    0.026    0.000   22.073    0.345 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/abstract.py:151(static_grasp)
+       64    0.000    0.000   20.694    0.323 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/casadi/casadi.py:66975(solve)
+       64   20.694    0.323   20.694    0.323 {built-in method casadi._casadi.Opti_solve}
+   312218    6.228    0.000   20.083    0.000 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/numpy/_core/numeric.py:1563(cross)
+   207360    0.420    0.000   13.773    0.000 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/geo/wrench_lp.py:130(cross_coef)
+   936654    3.522    0.000   12.597    0.000 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/numpy/_core/numeric.py:1489(moveaxis)
+  1873375    4.906    0.000    7.481    0.000 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/numpy/_core/numeric.py:1427(normalize_axis_tuple)
+    73440    0.147    0.000    4.878    0.000 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/geo/wrench_lp.py:146(cross_coef)
+     13/7    0.000    0.000    3.639    0.520 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-23_bench/scripts/bench_tasks.py:119(_qpos_adr)
+  1188/10    0.009    0.000    2.859    0.286 <frozen importlib._bootstrap>:1349(_find_and_load)
+  1166/10    0.007    0.000    2.858    0.286 <frozen importlib._bootstrap>:1304(_find_and_load_unlocked)
+  1029/10    0.005    0.000    2.853    0.285 <frozen importlib._bootstrap>:911(_load_unlocked)
+   939/10    0.004    0.000    2.853    0.285 <frozen importlib._bootstrap_external>:989(exec_module)
+  2793/21    0.005    0.000    2.843    0.135 <frozen importlib._bootstrap>:480(_call_with_frames_removed)
+  2543/10    0.254    0.000    2.841    0.284 {built-in method builtins.exec}
+   486/67    0.002    0.000    2.729    0.041 {built-in method builtins.__import__}
+ 2220/371    0.003    0.000    2.662    0.007 <frozen importlib._bootstrap>:1390(_handle_fromlist)
+        1    0.320    0.320    2.149    2.149 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/abstract.py:62(__init__)
+        1    0.000    0.000    2.063    2.063 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-30_liftstack/scripts/tgate_patch.py:1(<module>)
+    44928    0.052    0.000    1.528    0.000 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/geo/wrench_lp.py:245(cc_)
+        1    0.000    0.000    1.276    1.276 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/jax/__init__.py:1(<module>)
+  3746750    0.822    0.000    1.266    0.000 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/numpy/_core/numeric.py:1476(<genexpr>)
+       64    0.528    0.008    1.258    0.020 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/geo/wrench_lp.py:157(mat)
+     6000    0.251    0.000    1.138    0.000 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/scipy/spatial/transform/_rotation.py:533(from_matrix)
+      939    0.012    0.000    0.914    0.001 <frozen importlib._bootstrap_external>:1062(get_code)
+6122674/6122369    0.823    0.000    0.823    0.000 {built-in method builtins.len}
+        1    0.395    0.395    0.814    0.814 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/kin.py:34(__init__)
+        1    0.000    0.000    0.783    0.783 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/mjx/__init__.py:1(<module>)
+        1    0.000    0.000    0.741    0.741 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/mjx/_src/forward.py:1(<module>)
+        1    0.000    0.000    0.735    0.735 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-23_bench/scripts/bench_tasks.py:1(<module>)
+        1    0.000    0.000    0.723    0.723 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/examples/benchmark_ippas.py:1(<module>)
+  2822828    0.670    0.000    0.670    0.000 {built-in method numpy.lib.array_utils.normalize_axis_index}
+        1    0.000    0.000    0.649    0.649 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/mjx/_src/collision_driver.py:1(<module>)
+        1    0.000    0.000    0.624    0.624 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/examples/methods/__init__.py:1(<module>)
+  3180670    0.604    0.000    0.604    0.000 {method 'append' of 'list' objects}
+        1    0.000    0.000    0.579    0.579 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/examples/methods/ccopt_contact_implicit.py:1(<module>)
+        1    0.000    0.000    0.578    0.578 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/examples/tasks/__init__.py:1(<module>)
+        1    0.000    0.000    0.569    0.569 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/examples/tasks/allegro_ball.py:1(<module>)
+        1    0.000    0.000    0.566    0.566 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/mjx/_src/collision_convex.py:1(<module>)
+        1    0.000    0.000    0.565    0.565 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/mjx/_src/mesh.py:1(<module>)
+  2071977    0.556    0.000    0.558    0.000 {built-in method builtins.isinstance}
+        1    0.000    0.000    0.557    0.557 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/trimesh/__init__.py:1(<module>)
+    15912    0.018    0.000    0.539    0.000 /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/geo/wrench_lp.py:257(cs_)
+
+

@@ -1,0 +1,27 @@
+138 coarse solves re-scored
+family         solves pose-rob   not  not & dt/2 blow-up  robust & blow-up
+bar-40             23        4    19                   2                 0
+bar-lift-20        44       24    20                   2                 0
+bar-push-20        28       12    16                   2                 0
+brush               2        1     1                   1                 0
+oldbar              9        3     6                   0                 0
+pen                 2        0     2                   0                 0
+screwdriver        15        7     8                   0                 0
+spatula-lift       15        4    11                   4                 0
+ALL               138       55    83                  11                 0
+
+not-robust solves: dt/2 replay peak |w| quartiles [ 7.6 10.  16.4 27. ]  coarse [5.6 6.4 7.  7.8]
+robust solves:     dt/2 replay peak |w| quartiles [ 6.1  6.9  8.6 10.9]  coarse [5.3 6.2 7.2 8.1]
+
+blow-up replays:
+  C2FSP AllegroSpatulaFlipLift20H s 2 pose@dt/2 nan |w| coarse 7.2 dt/2 117260350444343.5 at step 27.0
+  BRLK10 AllegroBrushSweepLift20H s 0 pose@dt/2 nan |w| coarse 5.7 dt/2 1000000000.0 at step 29.5
+  BB20N AllegroBBarLift20H s 15 pose@dt/2 107.742 |w| coarse 6.9 dt/2 124.1 at step 51.0
+  BBP20N AllegroBBarPush20H s 3 pose@dt/2 0.023 |w| coarse 6.3 dt/2 96.8 at step 169.0
+  BB20N AllegroBBarLift20H s 10 pose@dt/2 1.345 |w| coarse 7.7 dt/2 54.4 at step 95.5
+  BBPN AllegroBBarPush40H s 5 pose@dt/2 0.019 |w| coarse 4.3 dt/2 36.9 at step 9.0
+  BBP20N AllegroBBarPush20H s 12 pose@dt/2 0.91 |w| coarse 5.9 dt/2 30.1 at step 14.5
+  BBPN AllegroBBarPush40H s 8 pose@dt/2 0.482 |w| coarse 6.3 dt/2 28.9 at step 23.0
+  SPLK10 AllegroSpatulaFlipLift20H s 4 pose@dt/2 1.1 |w| coarse 6.7 dt/2 27.2 at step 141.0
+  SPL20N AllegroSpatulaFlipLift20H s 4 pose@dt/2 0.539 |w| coarse 6.0 dt/2 26.3 at step 125.5
+  SPL20N AllegroSpatulaFlipLift20H s 7 pose@dt/2 1.608 |w| coarse 6.2 dt/2 25.4 at step 136.0

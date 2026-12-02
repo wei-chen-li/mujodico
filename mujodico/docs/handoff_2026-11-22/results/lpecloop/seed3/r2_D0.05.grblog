@@ -1,0 +1,78 @@
+
+Gurobi 13.0.3 (linux64) logging started Sun Nov 22 23:14:45 2026
+
+Set parameter LogFile to value "mujodico/docs/handoff_2026-11-22/results/lpecloop/seed3/r2_D0.05.grblog"
+Set parameter Method to value 2
+Set parameter NumericFocus to value 1
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.3 LTS")
+
+CPU model: Intel(R) Core(TM) Ultra 7 265KF, instruction set [SSE2|AVX|AVX2]
+Thread count: 20 physical cores, 20 logical processors, using up to 20 threads
+
+Non-default parameters:
+TimeLimit  300
+Method  2
+DualReductions  0
+LogToConsole  0
+NumericFocus  1
+
+Optimize a model with 13066 rows, 16300 columns and 348005 nonzeros (Min)
+Model fingerprint: 0x8f500471
+Model has 3804 linear objective coefficients
+Model has 13441 quadratic objective terms
+Coefficient statistics:
+  Matrix range     [1e-09, 7e+03]
+  Objective range  [2e-18, 4e+02]
+  QObjective range [1e-08, 8e+03]
+  Bounds range     [4e-16, 5e+01]
+  RHS range        [6e-23, 5e-02]
+Warning: Model contains large matrix coefficient range
+Warning: Model contains large quadratic objective coefficient range
+
+Presolve removed 56 rows and 73 columns
+Presolve time: 0.03s
+Presolved: 13010 rows, 16235 columns, 346264 nonzeros
+Presolved model has 13393 quadratic objective terms
+Ordering time: 0.01s
+
+Barrier statistics:
+ Free vars  : 597
+ AA' NZ     : 4.872e+05
+ Factor NZ  : 7.186e+05 (roughly 18 MB of memory)
+ Factor Ops : 4.183e+07 (less than 1 second per iteration)
+ Threads    : 20
+
+                  Objective                Residual
+Iter       Primal          Dual         Primal    Dual     Compl     Time
+   0   3.29669627e+09 -3.30989897e+09  3.99e+03 6.81e+02  8.64e+05     0s
+   1   1.78825198e+07 -4.14356331e+07  2.86e+02 4.87e+01  6.29e+04     0s
+   2   1.25873875e+05 -2.14209875e+07  2.37e+01 4.04e+00  5.92e+03     0s
+   3   2.12868297e+03 -1.07303421e+07  2.95e+00 5.04e-01  1.09e+03     0s
+   4   8.74252564e+01 -2.19427020e+06  2.78e-01 4.75e-02  1.54e+02     0s
+   5   3.72323246e+01 -5.30663769e+05  5.14e-02 8.78e-03  3.11e+01     0s
+   6   1.86649201e+01 -8.31551365e+04  4.40e-03 7.51e-04  3.62e+00     0s
+   7  -1.56700997e+00 -2.84658709e+04  1.12e-03 1.91e-04  1.15e+00     0s
+   8  -4.40683792e+00 -1.37121704e+04  3.29e-04 5.62e-05  5.15e-01     0s
+   9  -3.16144975e+00 -6.90049427e+03  8.82e-05 1.50e-05  2.35e-01     0s
+  10  -3.77424219e+00 -2.23657097e+03  2.32e-05 3.97e-06  7.13e-02     0s
+  11  -5.63938012e+00 -5.83124077e+02  1.41e-06 2.40e-07  1.78e-02     0s
+  12  -8.35409391e+00 -2.09832084e+02  4.66e-07 7.95e-08  6.21e-03     0s
+  13  -9.71865175e+00 -1.47737741e+02  2.74e-07 4.67e-08  4.25e-03     0s
+  14  -1.07347787e+01 -1.09473693e+02  1.61e-07 3.42e-08  3.04e-03     0s
+  15  -1.13473029e+01 -9.31459356e+01  8.72e-08 1.49e-08  2.52e-03     0s
+  16  -1.22752496e+01 -5.72634379e+01  1.17e-07 5.62e-09  1.39e-03     0s
+  17  -1.28635703e+01 -3.04962069e+01  1.64e-08 3.42e-09  5.43e-04     0s
+  18  -1.30401830e+01 -2.27763504e+01  3.91e-08 1.12e-09  3.00e-04     0s
+  19  -1.32080107e+01 -1.71321256e+01  1.26e-08 9.75e-10  1.21e-04     0s
+  20  -1.32965042e+01 -1.46071860e+01  4.72e-09 7.62e-10  4.04e-05     0s
+  21  -1.33309357e+01 -1.38273939e+01  2.26e-09 2.98e-09  1.53e-05     0s
+  22  -1.33454272e+01 -1.35175700e+01  1.29e-09 4.27e-09  5.30e-06     0s
+  23  -1.33499562e+01 -1.34235376e+01  1.09e-09 4.12e-09  2.27e-06     0s
+  24  -1.33524419e+01 -1.33716123e+01  6.98e-10 1.62e-09  5.91e-07     0s
+  25  -1.33533839e+01 -1.33534618e+01  8.89e-10 2.31e-09  2.56e-09     0s
+  26  -1.33533870e+01 -1.33533853e+01  5.56e-09 8.27e-10  8.98e-12     1s
+  27  -1.33533860e+01 -1.33533851e+01  4.24e-09 5.36e-09  2.50e-13     1s
+
+Barrier solved model in 27 iterations and 0.53 seconds (0.55 work units)
+Optimal objective -1.33533860e+01
+

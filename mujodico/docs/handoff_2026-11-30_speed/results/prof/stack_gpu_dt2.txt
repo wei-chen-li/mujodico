@@ -1,0 +1,16 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeStackSymHHeavy100'}
+[prof] backend gpu devices 1 | imports + patches 3.2 s
+[prof] PROF_DT=2: timestep 0.1, horizon 45
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 3.950 s), weight 1/6 each
+E1130 01:13:49.920057 4139203 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit__solve_impl for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 01:14:05.863949 4139075 slow_operation_alarm.cc:140] The operation took 2m15.943957473s
+
+********************************
+[Compiling module jit__solve_impl for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+[prof] GripperCubeStackSymH s0 margin+0: H=45 nx=44 nu=8 nw=72 | build 13.4 s | first solve (trace+compile) 445.7 s | ms/IP-it exact 90.7 (21 its) GN 98.9 (21 its) | linearize 30.0 ms
+[prof] total 622.1 s

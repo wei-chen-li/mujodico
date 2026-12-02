@@ -1,0 +1,17 @@
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'AllegroBarLiftHHeavy100'}
+far_field_margin override: 0.05
+[prof] backend gpu devices 1 | imports + patches 4.1 s
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] (kp [400.0, 400.0, 400.0, 8.0, 8.0, 8.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0], kv/kp [0.1, 0.1, 0.1, 0.075, 0.075, 0.075, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0])
+[prof] AllegroBarLiftH s40 margin+0: H=75 nx=59 nu=22 nw=78 | build 19.2 s | first solve (trace+compile) 306.8 s | ms/IP-it exact 72.1 (21 its) GN 49.1 (21 its) | linearize 22.5 ms
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] (kp [400.0, 400.0, 400.0, 8.0, 8.0, 8.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0], kv/kp [0.1, 0.1, 0.1, 0.075, 0.075, 0.075, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0])
+[prof] AllegroBarLiftH s40 margin+2e-09: H=75 nx=59 nu=22 nw=78 | build 13.3 s | first solve (trace+compile) 384.5 s | ms/IP-it exact 127.8 (21 its) GN 53.8 (21 its) | linearize 27.0 ms
+support patch: middle-stage model AllegroBarLiftHHeavy10
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 29, t >= 2.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] (kp [400.0, 400.0, 400.0, 8.0, 8.0, 8.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0, 3.0], kv/kp [0.1, 0.1, 0.1, 0.075, 0.075, 0.075, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0])
+[prof] AllegroBarLiftH s40 margin+3e-09: H=75 nx=59 nu=22 nw=78 | build 19.4 s | first solve (trace+compile) 355.3 s | ms/IP-it exact 78.5 (21 its) GN 49.1 (21 its) | linearize 22.4 ms
+[prof] total 1577.9 s

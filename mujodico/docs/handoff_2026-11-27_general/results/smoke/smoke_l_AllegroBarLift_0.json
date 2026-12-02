@@ -1,0 +1,63 @@
+{
+  "label": "smoke_l",
+  "task": "AllegroBarLift",
+  "seed": 0,
+  "configuration": {
+    "task": "AllegroBarLift",
+    "seed": 0,
+    "label": "smoke_l",
+    "out": "mujodico/docs/handoff_2026-11-27_general/results/smoke",
+    "goal": "fixed",
+    "restore": 1,
+    "radius": 1.0,
+    "reach": 1.0,
+    "cap": 1.0,
+    "adaptive": 0,
+    "exact": 1,
+    "iters": 2,
+    "stages": 8,
+    "chunk": 1,
+    "full_law": 1,
+    "smoke": true
+  },
+  "initial_metric": 0.6384563709081457,
+  "history": [
+    {
+      "stage": 0,
+      "iteration": 1,
+      "status": "0",
+      "mode": 0,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "plan_metric": 0.6300285336451087,
+      "true_metric": 0.6384585389791546,
+      "replay_mismatch": 0.005311702180494544,
+      "residuals": {
+        "eq": 0.0004964582623448408,
+        "dyn": 0.0001337389519511431,
+        "physical_dyn": 0.0001337389519511431,
+        "inequality": 0.6210285307303058,
+        "auxiliary": 0.0,
+        "initial": 0.0
+      },
+      "elapsed": 317.9554055640474
+    },
+    {
+      "event": "stage-end",
+      "stage": 0,
+      "target": 0.0,
+      "accepted": false,
+      "restorations": 0,
+      "observed_entries": 0,
+      "observed_returns": 0
+    }
+  ],
+  "true_goal": 0.6384563709081457,
+  "true_ok": false,
+  "iterations": 1,
+  "restorations": 0,
+  "time": 317.95632493682206,
+  "final_continuation": 0.0,
+  "final_allowance": 0.009
+}

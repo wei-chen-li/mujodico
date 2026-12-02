@@ -40,6 +40,7 @@ import jax, jax.numpy as jp
 _DUMP = os.environ.get('DUMP'); _DUMP_MAX = int(os.environ.get('DUMP_MAX_DDP', '0') or 0); _DREC = []; _DSEED = [None]
 _DKINDS = set(os.environ.get('DUMP_KINDS', '').split(',')) - {''}   # 2026-11-26: e.g. ip,ddp0,ro (census only) for full runs
 class _StopFirst(Exception): pass
+_ITER_CAP = int(os.environ.get('ITER_CAP', '0') or 0)   # 2026-11-30 (handoff_2026-11-30_speed) opt-in hard cap on IP + LFDDP iterations per round (debug lane)
 def _dump(kind, **kw):
   if not _DUMP: return
   if _DKINDS and kind not in _DKINDS: return
@@ -57,6 +58,57 @@ if '--face-ff' in sys.argv:   # planning-only per-face far-field contact candida
   _trx_ff.FACE_FF = dict(weight=float(sys.argv[sys.argv.index('--face-ff') + 1]))
 from mujodico.examples.benchmark_ippas import make_task
 from mujodico.examples.methods import IppasLiftedMultipleShooting, util
+
+
+def _fine_class(cls, n):   # 2026-11-30 JUDGE_FINE: the task class at dt / n (horizon x n), registered once per process
+  import bench_tasks as _BT
+  nm = f'{cls.__name__}_jf{n}'
+  if nm not in _BT.TASKS:
+    attrs = {'DT': cls.DT / n}
+    if hasattr(cls, 'HORIZON'):
+      attrs['HORIZON'] = cls.HORIZON * n
+    def __init__(self, seed=0, _c=cls):
+      super(_F, self).__init__(seed)
+      if os.environ.get('JF_TC') == '1':   # 2026-11-30 (pace session): contact-consistent judge -- refsafe clamps solref tc to
+        import numpy as _np                # >= 2*dt, so dt/n would otherwise also stiffen every contact; floor tc at 2 * coarse dt
+        _tc = 2 * _c.DT; _m = self.model
+        for _nm in ('geom_solref', 'pair_solref', 'jnt_solref', 'dof_solref', 'eq_solref', 'tendon_solref_lim', 'tendon_solref_fri'):
+          _a = getattr(_m, _nm, None)
+          if _a is not None and _a.size:
+            _p = _a[:, 0] > 0; _a[_p, 0] = _np.maximum(_a[_p, 0], _tc)
+    attrs['__init__'] = __init__
+    _F = type(nm, (cls,), attrs)
+    _BT.register(_F)
+  return _BT.TASKS[nm]
+def _mu_class(cls, f):   # 2026-11-30 ENS_MU: the task with every non-table geom / pair friction (sliding) scaled by f (grip margin member)
+  import bench_tasks as _BT
+  nm = f'{cls.__name__}_mu{int(round(100 * f))}'
+  if nm not in _BT.TASKS:
+    def __init__(self, seed=0):
+      super(_M, self).__init__(seed)
+      _m = self.model
+      for g_ in range(_m.ngeom):
+        if _m.geom(g_).name != 'table':
+          _m.geom_friction[g_, 0] *= f
+      if _m.npair:
+        _m.pair_friction[:, 0] *= f
+    _M = type(nm, (cls,), {'__init__': __init__})
+    _BT.register(_M)
+  return _BT.TASKS[nm]
+def _sub_class(cls, n):   # 2026-11-30 TRUE_SUB: the task at dt / n with the SAME horizon (controls held n substeps), tc floored
+  import bench_tasks as _BT, numpy as _np
+  nm = f'{cls.__name__}_sub{n}'
+  if nm not in _BT.TASKS:
+    def __init__(self, seed=0, _c=cls):
+      super(_S, self).__init__(seed)
+      _tc = 2 * _c.DT; _m = self.model
+      for _nm in ('geom_solref', 'pair_solref', 'jnt_solref', 'dof_solref', 'eq_solref', 'tendon_solref_lim', 'tendon_solref_fri'):
+        _a = getattr(_m, _nm, None)
+        if _a is not None and _a.size:
+          _p = _a[:, 0] > 0; _a[_p, 0] = _np.maximum(_a[_p, 0], _tc)
+    _S = type(nm, (cls,), {'DT': cls.DT / n, '__init__': __init__})
+    _BT.register(_S)
+  return _BT.TASKS[nm]
 import hard_tasks  # noqa
 import extra_tasks  # noqa
 from reloc_lms import LMS_KW
@@ -405,7 +457,23 @@ if __name__ == '__main__':
     if S is None:
       PHip = dict(smoothing=sig0, iters=10, hess=[ip_hess, 0, 0], mu_init=ip_mu, mu_min=ip_mumin)
       lms = IppasLiftedMultipleShooting(task, smoothing_schedule=[PHip], max_iter=(max(10, max(warm_ip, ip_cap_first) + 10) if v_guard < 3 else max(total_budget, ip_cap_first + 10)), **LMS_KW)
-      truem = IppasLiftedMultipleShooting(task)
+      # 2026-11-30 (pace session) TRUE_SUB=n: the TRUE law (selection / acceptance rollouts) takes n physics substeps of dt/n per
+      # control step (controls held), contacts kept at the coarse model (solref tc floored at 2 * coarse dt).  The planning model,
+      # horizon and control grid are unchanged.  Pair with JUDGE_FINE=2n (judge at twice the substep resolution).
+      _tsub = int(os.environ.get('TRUE_SUB', '0') or 0)
+      def _sub_task(t_):
+        if _tsub <= 1: return t_
+        return _sub_class(type(t_), _tsub)(seed)
+      truem = IppasLiftedMultipleShooting(_sub_task(task))
+      if _tsub > 1:
+        _ts0 = truem.transcription.true_step
+        def _ts_sub(x, u, contact_smoothing=None, _f=_ts0, _n=_tsub):
+          cf = None
+          for _ in range(_n):
+            x, cf = _f(x, u, contact_smoothing)
+          return x, cf
+        truem.transcription.true_step = _ts_sub
+        print(f'TRUE_SUB: true law dt {task.model.opt.timestep} as {_tsub} substeps of {truem.task.model.opt.timestep if hasattr(truem, "task") else task.model.opt.timestep / _tsub}', flush=True)
       lms_d = lms
       if os.environ.get('ROUND_SPLIT') == '1':   # 2026-11-26 B-ii phase split: LFDDP (and LPEC) on a second planning model whose
         # far-field margin carries a +1e-9 marker; round_patch.blur_of gives it the TRUE normals, the lifted IP keeps the blur
@@ -446,7 +514,81 @@ if __name__ == '__main__':
       truem.rollout(task.x_0, np.zeros((task.horizon, task.nu)), 0.0)
       _troll = truem._rollout
       _true_step = truem.transcription.true_step
+      # 2026-11-30 (handoff_2026-11-30_allegro) JUDGE_FINE=n: the true-law judge ALSO rolls every candidate's controls out
+      # open-loop at dt/n (each control held n fine steps) and keys it by the WORSE of the two outcomes.  Coarse-dt artifacts
+      # (tools launched at 30-160 m/s, bodies sinking through the table, grasps that hold only under the exact dt-0.04 dynamics)
+      # fail the fine rollout; firm grasps pass (scripted witnesses transfer dt 0.04 -> 0.02 within 0.002).  Planning unchanged.
+      _jf = int(os.environ.get('JUDGE_FINE', '0') or 0)
+      _jfr = os.environ.get('JUDGE_FINE_ROBOT', '1') != '0'
+      _jfp = os.environ.get('JUDGE_FINE_POSE', '0') == '1'; _nq = int(task.model.nq)
+      _jl = float(os.environ.get('JUDGE_FINE_LAM', '1') or 1)   # key = coarse + LAM * relu(fine - coarse); 1 = max (default)
+      if _jf > 1:
+        _fcls = _fine_class(type(task), _jf); task_f = _fcls(seed)
+        assert task_f.horizon == _jf * task.horizon and abs(task_f.model.opt.timestep * _jf - task.model.opt.timestep) < 1e-12, \
+          ('JUDGE_FINE: fine task mismatch', task_f.horizon, task.horizon, task_f.model.opt.timestep)
+        truem_f = IppasLiftedMultipleShooting(task_f)
+        truem_f.rollout(task_f.x_0, np.zeros((task_f.horizon, task_f.nu)), 0.0)
+        _troll_f = truem_f._rollout
+        print(f'JUDGE_FINE: dt {task.model.opt.timestep} -> {task_f.model.opt.timestep}, horizon {task.horizon} -> {task_f.horizon}', flush=True)
+      # 2026-11-30 ENS_MU=f (ensemble judge, framework test 1): the key is ALSO the worst with every non-table friction x f (rolled out
+      # at the planning dt).  Combined with JUDGE_FINE (+ JF_TC=1) the key = max(coarse, dt/n tc-pinned, low friction).  Unset: unchanged.
+      _emu = float(os.environ.get('ENS_MU', '0') or 0)
+      if _emu > 0:
+        _mcls = _mu_class(type(task), _emu); truem_mu = IppasLiftedMultipleShooting(_mcls(seed))
+        truem_mu.rollout(task.x_0, np.zeros((task.horizon, task.nu)), 0.0); _troll_mu = truem_mu._rollout
+        print(f'ENS_MU: low-friction member x{_emu}', flush=True)
+      _ens = (_jf > 1) or (_emu > 0)
       _sc = lambda Q, g, x: jp.where(jp.all(jp.isfinite(x)), util.state_cost(Q, g, x, qidx), jp.inf)
+      # 2026-11-29 (handoff_2026-11-29_tools) VGUARD=1: physical-validity guard in the true-law judge.  A rollout is INVALID if
+      # any free body (freejoint object / tool) ever leaves |x|, |y| <= VG_XY (0.5 m) or z <= VG_Z (0.5 m), or exceeds the
+      # linear speed VG_V (3 m/s): the true law admits robot-triggered blow-ups that launch tools at 30-160 m/s and score.
+      # Invalid rollouts get key + VG_PEN (10, above every start metric), so they are never accepted as incumbent / solve; the
+      # row reports valid=False.  Unset / 0: unchanged.
+      _vg = os.environ.get('VGUARD', '0') == '1'
+      _vg_xy, _vg_z, _vg_v = (float(os.environ.get(k_, d_)) for k_, d_ in (('VG_XY', '0.5'), ('VG_Z', '0.5'), ('VG_V', '3')))
+      _vg_pen = float(os.environ.get('VG_PEN', '10'))
+      # 2026-11-30 VG_W (rad/s, default inf = off): also cap free-body ANGULAR speed.  The dt-0.02 true law can spin a light
+      # tool/object up from rest in one step (spatula-flip 'solves': toast 0 -> 40 rad/s off a resting blade contact; at dt/4 the
+      # same controls do nothing) -- linear speed stays < 1 m/s so VG_V does not see it.
+      _vg_w = float(os.environ.get('VG_W', 'inf'))
+      _vgp = jp.asarray([int(task.model.jnt_qposadr[j_]) for j_ in range(task.model.njnt) if task.model.jnt_type[j_] == 0], int)
+      _vgv = jp.asarray([task.model.nq + int(task.model.jnt_dofadr[j_]) for j_ in range(task.model.njnt) if task.model.jnt_type[j_] == 0], int)
+      _vg = _vg and _vgp.shape[0] > 0
+      def _viol(x):   # > 0 iff the state violates the guard (per state; take the max over a rollout)
+        if _vgp.shape[0] == 0:
+          return jp.asarray(-1.0)
+        p_ = jp.stack([x[_vgp + i_] for i_ in range(3)], 1); v_ = jp.stack([x[_vgv + i_] for i_ in range(3)], 1)
+        w_ = jp.stack([x[_vgv + 3 + i_] for i_ in range(3)], 1)
+        return jp.maximum(jp.maximum(jp.max(jp.abs(p_[:, :2])) - _vg_xy, jp.max(p_[:, 2]) - _vg_z),
+                          jp.maximum(jp.max(jp.sqrt(jp.sum(v_ * v_, 1))) - _vg_v,
+                                     (jp.max(jp.sqrt(jp.sum(w_ * w_, 1))) - _vg_w) / _vg_w * _vg_v if np.isfinite(_vg_w) else -1.0))
+      def _vpen(vmax):
+        return jp.where(vmax > 0, _vg_pen, 0.0) if _vg else 0.0
+      # 2026-11-30 HGUARD=1 (user: "fix the held-tool end condition so it can't be gamed"): for tasks that declare HELD_TOOL, the
+      # tool counts as held only if NOTHING but the robot pushes on it over the end window: the total true-law contact force between
+      # the tool and every non-robot body (table, fixtures, targets) over the last max(HELD_SEL, 1) steps must stay <= HG_F (0.02 N).
+      # Tipped / propped / leaning / dropped tools fail whatever their origin height (scripts/held_check.py).  Violations get + VG_PEN
+      # like VGUARD; rows report held_force / held_ok.  Unset: unchanged.
+      # 2026-11-30 23:30 PGUARD=1 (the mirror, "placed"): for tasks that declare PLACED_OBJ, the ROBOT's contact force on the object
+      # over the end window must be <= HG_F: the object ends resting on its support with the hand off it (same machinery, robot mask).
+      _hg_mode = 'held' if (os.environ.get('HGUARD', '0') == '1' and getattr(task, 'HELD_TOOL', None)) else (
+                 'placed' if (os.environ.get('PGUARD', '0') == '1' and getattr(task, 'PLACED_OBJ', None)) else None)
+      _hg = _hg_mode is not None
+      if _hg:
+        sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'handoff_2026-11-30_allegro', 'scripts'))
+        import held_check as _HC
+        _hg_obj = task.HELD_TOOL if _hg_mode == 'held' else task.PLACED_OBJ
+        _hgm_np, _hgp = _HC.support_mask(task, _hg_obj, int(truem.transcription.nw - task.nu), robot=(_hg_mode == 'placed'))
+        _hgm = jp.asarray(_hgm_np, jp.float64); _hg_f = float(os.environ.get('HG_F', '0.02'))
+        _hg_k = max(int(os.environ.get('HELD_SEL', '0') or 0), 1)
+        print(f'{"HGUARD" if _hg_mode == "held" else "PGUARD"}: {_hg_mode} object {_hg_obj}, {int(_hgm_np.sum())} force components '
+              f'({len(_hgp)} contacts), window {_hg_k}, limit {_hg_f} N', flush=True)
+      def _hforce(CF_):   # max over the end window of the total |force| on the tool from non-robot bodies
+        return jp.max(jp.sum(jp.abs(CF_[-_hg_k:, :_hgm.shape[0]]) * _hgm, axis=1)) if _hg else jp.asarray(0.0)
+      def _hpen(f_):
+        return jp.where(f_ > _hg_f, _vg_pen, 0.0) if _hg else 0.0
+      if _vg:
+        print(f'VGUARD: free bodies {_vgp.shape[0]}, |xy| <= {_vg_xy} m, z <= {_vg_z} m, speed <= {_vg_v} m/s, ang speed <= {_vg_w} rad/s, penalty {_vg_pen}', flush=True)
       # 2026-11-25 SELECT=cost (HANDOFF_reliability.md E-R1): among SOLVED plans (metric < 0.01) prefer the lower TRUE
       # trajectory cost J = sum_k [task stage cost + SEL_JV |actuated joint vel|^2 + SEL_OV relu(|v_obj| - SEL_VMAX)^2];
       # key = metric if unsolved, else 0.005 + 0.005 J / (J + SEL_J0) in [0.005, 0.01) -- every 'lower is better'
@@ -485,28 +627,68 @@ if __name__ == '__main__':
       _hjd = jp.asarray(_hjd, int); _hjw = jp.asarray(_hjw)
       def _sch(Q, g, x):
         return _sc(Q, g, x) + (jp.sum(_hjw * x[_hjd] ** 2) if _hr else 0.0)
+      def _fkey(Q, g, x0_, us_):   # JUDGE_FINE key: same metric (held if HELD_SEL) on the coarse grid of the fine rollout
+        Xf, _ = _troll_f(x0_, jp.repeat(us_, _jf, axis=0), jp.asarray(0.0))
+        X_ = Xf[::_jf]
+        _fs = _sch if _jfr else _sc   # JUDGE_FINE_ROBOT=0: the task metric held, without the robot-at-rest selection term
+        if _jfp:   # JUDGE_FINE_POSE=1: pose part only (positions / orientations; no at-rest velocities, no robot term)
+          Q = Q.at[_nq:, :].set(0.0).at[:, _nq:].set(0.0); _fs = _sc
+        r_ = jp.max(jax.vmap(lambda x_: _fs(Q, g, x_))(X_[-_hk - 1:])) if _hk > 0 else _sc(Q, g, X_[-1])
+        return r_ + (_vpen(jp.max(jax.vmap(_viol)(Xf))) if _vg else 0.0)
+      def _mukey(Q, g, x0_, us_):   # ENS_MU member key: same held metric (as JUDGE_FINE's choice of terms) at the planning dt, low friction
+        X_, _ = _troll_mu(x0_, us_, jp.asarray(0.0))
+        _fs = _sch if _jfr else _sc
+        if _jfp:
+          Q = Q.at[_nq:, :].set(0.0).at[:, _nq:].set(0.0); _fs = _sc
+        r_ = jp.max(jax.vmap(lambda x_: _fs(Q, g, x_))(X_[-_hk - 1:])) if _hk > 0 else _sc(Q, g, X_[-1])
+        return r_ + (_vpen(jp.max(jax.vmap(_viol)(X_))) if _vg else 0.0)
+      def _ekey(Q, g, x0_, us_):   # ensemble member key = worst member
+        ks = ([_fkey(Q, g, x0_, us_)] if _jf > 1 else []) + ([_mukey(Q, g, x0_, us_)] if _emu > 0 else [])
+        return ks[0] if len(ks) == 1 else jp.maximum(ks[0], ks[1])
       @jax.jit
       def true_eval(Q, g, x0, us):
-        X, _ = _troll(x0, us, jp.asarray(0.0))
+        X, CF_ = _troll(x0, us, jp.asarray(0.0))
         J = jp.sum(jax.vmap(_jstep)(X[1:])) if _sel else 0.0
+        P = (_vpen(jp.max(jax.vmap(_viol)(X))) if _vg else 0.0) + (_hpen(_hforce(CF_)) if _hg else 0.0)
         if _hk > 0:
-          return _key(Q, g, X[-1], J, jp.max(jax.vmap(lambda x_: _sch(Q, g, x_))(X[-_hk - 1:])))
-        return _key(Q, g, X[-1], J)
+          k_ = _key(Q, g, X[-1], J, jp.max(jax.vmap(lambda x_: _sch(Q, g, x_))(X[-_hk - 1:]))) + P
+        else:
+          k_ = _key(Q, g, X[-1], J) + P
+        return (k_ + _jl * jp.maximum(_ekey(Q, g, x0, us) - k_, 0.0)) if _ens else k_
+      @jax.jit
+      def true_fine(Q, g, x0, us):   # JUDGE_FINE read-out for the row
+        return _fkey(Q, g, x0, us) if _jf > 1 else jp.asarray(-1.0)
+      @jax.jit
+      def true_mu(Q, g, x0, us):   # ENS_MU read-out for the row
+        return _mukey(Q, g, x0, us) if _emu > 0 else jp.asarray(-1.0)
       @jax.jit
       def true_metric(Q, g, x0, us):   # the plain success metric (final reporting under SELECT=cost)
+        X, CF_ = _troll(x0, us, jp.asarray(0.0))
+        return _sc(Q, g, X[-1]) + (_vpen(jp.max(jax.vmap(_viol)(X))) if _vg else 0.0) + (_hpen(_hforce(CF_)) if _hg else 0.0)
+      @jax.jit
+      def true_held(x0, us):   # HGUARD read-out for the row: support force on the tool over the end window (N; -1 when off)
+        X, CF_ = _troll(x0, us, jp.asarray(0.0))
+        return _hforce(CF_) if _hg else jp.asarray(-1.0)
+      @jax.jit
+      def true_valid(x0, us):   # VGUARD read-out for the row: max violation over the rollout (<= 0: valid)
         X, _ = _troll(x0, us, jp.asarray(0.0))
-        return _sc(Q, g, X[-1])
+        return jp.max(jax.vmap(_viol)(X))
       def _true_one(s, Q, g, Xp, Up, K):
         """true-law rollout with gains s*K about the plan (s = 0: open loop)"""
         def body(c, k):
-          x, J, H = c
+          x, J, H, V, F = c
           u = jp.clip(Up[k] + s * (K[k] @ (x - Xp[k])), S.lb, S.ub)
-          xn, _ = _true_step(x, u, jp.asarray(0.0))
+          xn, cf_ = _true_step(x, u, jp.asarray(0.0))
+          if _hg:       # HGUARD: running max support force on the tool over the end window
+            F = jp.where(k >= Up.shape[0] - _hg_k, jp.maximum(F, jp.sum(jp.abs(cf_[:_hgm.shape[0]]) * _hgm)), F)
           if _hk > 0:   # held metric: running max over the states k + 1 >= N - K
             H = jp.where(k + 1 >= Up.shape[0] - _hk, jp.maximum(H, _sch(Q, g, xn)), H)
-          return (xn, J + (_jstep(xn) if _sel else 0.0), H), u
-        (xN, J, H), Ua = jax.lax.scan(body, (Xp[0], jp.asarray(0.0), jp.asarray(0.0)), jp.arange(Up.shape[0]))
-        return _key(Q, g, xN, J, H if _hk > 0 else None), Ua
+          if _vg:       # VGUARD: running max violation
+            V = jp.maximum(V, _viol(xn))
+          return (xn, J + (_jstep(xn) if _sel else 0.0), H, V, F), u
+        (xN, J, H, V, F), Ua = jax.lax.scan(body, (Xp[0], jp.asarray(0.0), jp.asarray(0.0), jp.asarray(-1.0), jp.asarray(0.0)), jp.arange(Up.shape[0]))
+        k_ = _key(Q, g, xN, J, H if _hk > 0 else None) + (_vpen(V) if _vg else 0.0) + (_hpen(F) if _hg else 0.0)
+        return ((k_ + _jl * jp.maximum(_ekey(Q, g, Xp[0], Ua) - k_, 0.0)) if _ens else k_), Ua
       true_both = jax.jit(jax.vmap(_true_one, in_axes=(0, None, None, None, None, None)))   # fused: open + feedback
       true_one = jax.jit(_true_one)
       par_ro = ls_mode == 'par' and len(CPUS) >= 7
@@ -517,7 +699,7 @@ if __name__ == '__main__':
         from hs_export import ExportedJit
         _fk = hashlib.sha256('|'.join((lms.solver.export_key, getattr(truem.solver, 'export_key', '') or '',
                                        hashlib.sha256(open(os.path.abspath(__file__), 'rb').read()).hexdigest(),
-                                       repr((vel_w, curv, opt('--clear-w', None, float), opt('--clear-margin', 0.0), qidx, _hk, _hr)))
+                                       repr((vel_w, curv, opt('--clear-w', None, float), opt('--clear-margin', 0.0), qidx, _hk, _hr, _vg, _vg_xy, _vg_z, _vg_v, (_vg_pen if not np.isfinite(_vg_w) else (_vg_pen, _vg_w)), _jf, _jl, _jfr, _jfp, int(os.environ.get("TRUE_SUB", "0") or 0), os.environ.get("JF_TC")) + ((('ENS_MU', _emu),) if _emu > 0 else ()) + ((('HGUARD', _hg_f, _hg_k) + (('placed',) if _hg_mode == 'placed' else ()),) if _hg else ())))
                                       ).encode()).hexdigest()
         _xd = lms.solver.export_dir
         for _n in ('_lin', '_bwd', '_fwd', '_fwd_b', '_cost', '_roll', '_forces', '_tvlqr', '_track'):
@@ -555,7 +737,11 @@ if __name__ == '__main__':
           r_, Ua_ = _to0(s_, Q, g, Xp, Up, K)
           return _rkey(r_, Q, g, Xp[0], Ua_), Ua_
     else:
-      lms.update(task); truem.update(task)
+      lms.update(task); truem.update(_sub_task(task))
+      if _jf > 1:
+        truem_f.update(_fcls(seed))
+      if _emu > 0:
+        truem_mu.update(_mcls(seed))
       if lms_d is not lms:
         lms_d.update(task)
       if _rob:
@@ -1133,6 +1319,8 @@ if __name__ == '__main__':
         sys.exit(0)
       while it < budget + bx + v_budget * n_v and handoff != 'done' and r_inc > stop_tol and ip_its - ip_free + it < total_budget + bx + v_budget * n_v \
           and not (_rob and its_ok is not None and ip_its + it - its_ok > _rob_extra):
+        if _ITER_CAP > 0 and ip_its + it >= _ITER_CAP:   # 2026-11-30 ITER_CAP: debug-lane early stop (calibrated on its-to-solve)
+          reason = 'itercap'; events.append(('itercap', ip_its + it)); break
         # 2026-11-24 LPEC screening (env LPEC_PROBE > 0): an LPEC round's re-solve is a probe of LPEC_PROBE iterations
         # (IP + LFDDP); it continues only if it has already beaten the pre-round best by the acceptance margin tau.
         # (Screening the raw step's true goal instead would have dropped 64 of 65 accepted rounds: the re-solve does the work.)
@@ -1497,7 +1685,12 @@ if __name__ == '__main__':
     # branch-step fallback: every smoothed level is exhausted short of the goal.  The best plan of all rounds is the
     # incumbent (monotone); a round is accepted if it lowers the best true goal by the fraction tau.  With --lpec-par k,
     # the next k trust radii of the shrink sequence (D, D/2.5, D/6.25) are tried at once, as concurrent rounds.
-    while lpec and best['r'] >= 0.01 and len(lp_log) < lpec and best['reason'] != 'rx-exit':
+    # 2026-11-29 pm LPEC_MAXR (opt-in): skip LPEC rounds while the best true goal is above this value (full stack /
+    # capsule stack: 0 LPEC solves in 321 runs starting > 0.1; the rounds cost ~25-30% of a miss's wall time)
+    _lpec_maxr = float(os.environ.get('LPEC_MAXR', 'inf') or 'inf')
+    if lpec and best['r'] > _lpec_maxr: print(f'LPEC_MAXR: skip LPEC rounds (best {best["r"]:.4f} > {_lpec_maxr})', flush=True)
+    if lpec and best['reason'] == 'itercap': print('ITER_CAP: skip LPEC rounds', flush=True)
+    while lpec and best['r'] >= 0.01 and best['r'] <= _lpec_maxr and len(lp_log) < lpec and best['reason'] not in ('rx-exit', 'itercap'):
       if lp_step is None:
         if os.environ.get('LPEC_EXT') == '1':   # 2026-11-24: extended LPEC (candidate press + release branches; use --lpec-solver grb)
           sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'handoff_2026-11-24_pace', 'scripts'))
@@ -1591,8 +1784,12 @@ if __name__ == '__main__':
     if _rob:   # report the plain metric, rho of the returned plan and the robust-key evaluations
       sel_key = r_inc; r_inc = float(true_metric(QmC, g0C, x0C, toC(u_inc)))
       rob = dict(rho=_rho(Qm, g0, x0, u_inc) if r_inc < 0.01 else None, n_eval=_rob_n[0], alpha=float(os.environ.get('ROB_ALPHA', '0.1')), extra=_rob_extra)
+    _fine_ = float(true_fine(QmC, g0C, x0C, toC(u_inc)))
+    _mu_ = float(true_mu(QmC, g0C, x0C, toC(u_inc)))   # 2026-11-30 ENS_MU read-out (-1 when off)   # 2026-11-30 JUDGE_FINE read-out (-1 when off)
+    _vgv_ = float(true_valid(x0C, toC(u_inc)))
+    _hgf_ = float(true_held(x0C, toC(u_inc)))   # 2026-11-30 HGUARD read-out (-1 when off)   # 2026-11-29 VGUARD read-out (max violation; <= 0 valid), reported always
     _mT = float(true_metric(QmC, g0C, x0C, toC(u_inc)))   # 2026-11-28: plain metric at t = T (differs from true_goal under HELD_SEL / SELECT)
-    row = dict(select_key=sel_key, task=name, label=label, seed=seed, metric_T=_mT, held_sel=_hk, true_goal=r_inc, true_ok=bool(r_inc < 0.01), it=it, ip_its=ip_its,
+    row = dict(select_key=sel_key, task=name, label=label, seed=seed, metric_T=_mT, vguard=_vg, valid=bool(_vgv_ <= 0), vg_viol=_vgv_, held_force=_hgf_, held_ok=bool(_hgf_ <= float(os.environ.get('HG_F', '0.02'))), judge_fine=_jf, fine_goal=_fine_, ens_mu_goal=_mu_, held_sel=_hk, true_goal=r_inc, true_ok=bool(r_inc < 0.01), it=it, ip_its=ip_its,
                its_ok=its_ok, t_ok=t_ok, reason=reason, handoff=handoff, time=t, diag=diag,
                timing={k_: round(v, 3) for k_, v in T.items()}, events=events, trace=trace, cfg=cfg,
                cycles=n_v, fine_cycles=n_cycle, cyc_log=cyc_log, streams=streams, lpec=lp_log, r_round0=r_round0, robust=rob, **({} if ev_r0 is None else dict(ev_r0=ev_r0, reason_r0=reason_r0)))

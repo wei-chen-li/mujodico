@@ -1,0 +1,81 @@
+---------------------------------------
+Begin Slurm Prolog: Dec-01-2026 16:05:58
+Job ID:    7465438
+User ID:   gchou3
+Account:   gtisc
+Job name:  bash
+Partition: ice-cpu
+QOS:       
+---------------------------------------
+scripts/geo/e5_planb.sh: line 11: logs/geo/lp_E5tall_t0.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 11: logs/geo/lp_E5tall_t2.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 11: logs/geo/lp_E5tall_t4.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 11: logs/geo/lp_E5tall_t6.log: Disk quota exceeded
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/geo/mix_priors.py", line 8, in <module>
+    Z = [np.load(f'{p}_s{s}_round.npz') for p in ins]; U = np.mean([z['U_round'] for z in Z], 0); U[:, :4] = Z[0]['U_round'][:, :4]
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/lib/python3.13/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'results/geo/E5tall_t0_s0_round.npz'
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s0.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s1.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s2.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s3.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s4.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s5.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s6.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s7.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s8.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s9.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s10.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s11.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s12.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s13.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s14.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s15.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s16.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s17.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s18.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5tall_s19.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 23: /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/logs/geo/ks_E5tall_0.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 23: /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/logs/geo/ks_E5tall_1.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 23: /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/logs/geo/ks_E5tall_2.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 23: /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/logs/geo/ks_E5tall_3.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 11: logs/geo/lp_E5cap_t0.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 11: logs/geo/lp_E5cap_t2.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 11: logs/geo/lp_E5cap_t4.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 11: logs/geo/lp_E5cap_t6.log: Disk quota exceeded
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/geo/mix_priors.py", line 8, in <module>
+    Z = [np.load(f'{p}_s{s}_round.npz') for p in ins]; U = np.mean([z['U_round'] for z in Z], 0); U[:, :4] = Z[0]['U_round'][:, :4]
+         ~~~~~~~^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/lib/python3.13/site-packages/numpy/lib/_npyio_impl.py", line 454, in load
+    fid = stack.enter_context(open(os.fspath(file), "rb"))
+                              ~~~~^^^^^^^^^^^^^^^^^^^^^^^
+FileNotFoundError: [Errno 2] No such file or directory: 'results/geo/E5cap_t0_s0_round.npz'
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s0.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s1.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s2.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s3.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s4.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s5.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s6.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s7.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s8.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s9.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s10.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s11.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s12.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s13.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s14.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s15.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s16.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s17.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s18.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 17: results/geo/rnd_E5cap_s19.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 23: /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/logs/geo/ks_E5cap_0.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 23: /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/logs/geo/ks_E5cap_1.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 23: /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/logs/geo/ks_E5cap_2.log: Disk quota exceeded
+scripts/geo/e5_planb.sh: line 23: /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/logs/geo/ks_E5cap_3.log: Disk quota exceeded

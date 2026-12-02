@@ -1,0 +1,30 @@
+TRACE (2, 1.0, 1, 674.44791, 2.59222, 1.30655, 0.03, 8.999999999999998)
+TRACE (4, 1.0, 1, 658.45873, 6.11882, 1.30655, 0.03, 80999.99999999999)
+TRACE (6, 1.0, 1, 649.57228, 2.36701, 1.30655, 0.1, 1000000.0)
+TRACE (8, 1.0, 1, 645.61464, 1.543, 1.30655, 0.1, 1000000.0)
+TRACE (10, 1.0, 1, 634.59474, 2.55735, 1.30655, 0.25, 1000000.0)
+TRACE (12, 1.0, 1, 598.92194, 1.22851, 1.22851, 1.0, 250000.0)
+TRACE (14, 1.0, 1, 553.6092, 1.58777, 1.22851, 0.1, 625000.0)
+TRACE (19, 0.0010000000000000002, 2, 4808.28069, 1.15651, 1.15651, 0.03, 30000.0)
+TRACE (21, 0.0010000000000000002, 2, 3912.65786, 0.93285, 0.93285, 1.0, 225000.0)
+TRACE (23, 0.0010000000000000002, 2, 3289.09588, 0.77859, 0.77859, 0.5, 225000.0)
+TRACE (25, 0.0010000000000000002, 2, 3048.95647, 0.71736, 0.71736, 0.25, 1000000.0)
+TRACE (27, 0.0010000000000000002, 2, 2943.0216, 0.69094, 0.69094, 0.25, 1000000.0)
+TRACE (29, 0.0010000000000000002, 2, 2913.58517, 0.68358, 0.68358, 0.03, 1000000.0)
+TRACE (31, 0.0010000000000000002, 2, 2896.56883, 0.67917, 0.67917, 0.03, 1000000.0)
+TRACE (33, 0.0010000000000000002, 2, 2846.6054, 0.66665, 0.66665, 0.25, 1000000.0)
+TRACE (35, 0.0010000000000000002, 2, 2774.37384, 0.64896, 0.64896, 0.1, 1000000.0)
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/plfv_dump.py", line 69, in <module>
+    runpy.run_path(os.path.abspath(LF), run_name='__main__')
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 1099, in <module>
+    best = run_round(U_from, False); tot_it, tot_ip = best['it'], best['ip_its']
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 998, in run_round
+    _dump('ro', it=it, r=r, r_inc=r_inc, cand=cand)
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 50, in _dump
+    with open(_DUMP.format(seed=sd_), 'wb') as fh_: pickle.dump(_DREC, fh_)
+OSError: [Errno 122] Disk quota exceeded

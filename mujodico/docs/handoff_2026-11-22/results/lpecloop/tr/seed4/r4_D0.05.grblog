@@ -1,0 +1,103 @@
+
+Gurobi 13.0.3 (linux64) logging started Mon Nov 23 00:03:05 2026
+
+Set parameter LogFile to value "mujodico/docs/handoff_2026-11-22/results/lpecloop/tr/seed4/r4_D0.05.grblog"
+Set parameter Method to value 2
+Set parameter NumericFocus to value 1
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.3 LTS")
+
+CPU model: Intel(R) Core(TM) Ultra 7 265KF, instruction set [SSE2|AVX|AVX2]
+Thread count: 20 physical cores, 20 logical processors, using up to 20 threads
+
+Non-default parameters:
+TimeLimit  300
+Method  2
+DualReductions  0
+LogToConsole  0
+NumericFocus  1
+
+Optimize a model with 13084 rows, 16315 columns and 351466 nonzeros (Min)
+Model fingerprint: 0x84c7caf4
+Model has 3804 linear objective coefficients
+Model has 13440 quadratic objective terms
+Coefficient statistics:
+  Matrix range     [1e-09, 4e+03]
+  Objective range  [8e-12, 3e+02]
+  QObjective range [1e-08, 8e+03]
+  Bounds range     [2e-08, 5e+01]
+  RHS range        [7e-24, 5e-02]
+Warning: Model contains large matrix coefficient range
+Warning: Model contains large quadratic objective coefficient range
+
+Presolve removed 97 rows and 106 columns
+Presolve time: 0.03s
+Presolved: 12987 rows, 16215 columns, 349134 nonzeros
+Presolved model has 13392 quadratic objective terms
+Ordering time: 0.01s
+
+Barrier statistics:
+ Free vars  : 597
+ AA' NZ     : 4.916e+05
+ Factor NZ  : 7.300e+05 (roughly 20 MB of memory)
+ Factor Ops : 4.341e+07 (less than 1 second per iteration)
+ Threads    : 20
+
+                  Objective                Residual
+Iter       Primal          Dual         Primal    Dual     Compl     Time
+   0   3.29668538e+09 -3.31015578e+09  4.50e+03 6.86e+02  8.70e+05     0s
+   1   1.47442055e+08 -1.69523166e+08  9.38e+02 1.43e+02  1.85e+05     0s
+   2   1.37665528e+06 -3.34498042e+07  9.15e+01 1.39e+01  2.61e+04     0s
+   3   1.39916307e+05 -2.67733097e+07  2.93e+01 4.46e+00  8.93e+03     0s
+   4   6.85428928e+02 -1.09059410e+07  2.07e+00 3.15e-01  9.03e+02     0s
+   5   4.18775745e+00 -2.32598768e+06  2.39e-01 3.65e-02  1.46e+02     0s
+   6   4.22442013e+00 -6.99318023e+05  4.22e-02 6.43e-03  3.64e+01     0s
+   7   4.76122935e+00 -1.42539672e+05  6.58e-03 1.00e-03  6.25e+00     0s
+   8   3.73747083e+00 -7.80198461e+04  2.47e-03 3.77e-04  3.31e+00     0s
+   9   2.20222559e-01 -5.41815683e+04  1.38e-03 2.10e-04  2.27e+00     0s
+  10  -1.50501933e+00 -1.81488587e+04  3.38e-04 5.16e-05  6.87e-01     0s
+  11  -2.00564340e+00 -1.04836652e+04  5.05e-05 7.69e-06  3.44e-01     0s
+  12  -2.52262323e+00 -5.95896766e+03  1.66e-05 2.53e-06  1.88e-01     0s
+  13  -3.41496566e+00 -3.09895104e+03  5.49e-06 8.37e-07  9.63e-02     0s
+  14  -5.39262200e+00 -8.30757381e+02  1.40e-06 2.13e-07  2.55e-02     0s
+  15  -9.17922977e+00 -2.95146923e+02  2.12e-07 3.23e-08  8.82e-03     0s
+  16  -1.16580248e+01 -1.54280978e+02  6.84e-08 1.15e-08  4.40e-03     0s
+  17  -1.26021625e+01 -9.42481402e+01  3.48e-08 5.52e-09  2.52e-03     0s
+  18  -1.34088939e+01 -5.38616211e+01  1.55e-08 6.28e-09  1.25e-03     1s
+  19  -1.40232044e+01 -3.33161936e+01  5.86e-09 1.87e-09  5.95e-04     1s
+  20  -1.43899615e+01 -2.14708818e+01  1.70e-09 3.56e-09  2.18e-04     1s
+  21  -1.45855067e+01 -1.72454570e+01  2.87e-10 3.64e-09  8.20e-05     1s
+  22  -1.46602060e+01 -1.56220055e+01  6.86e-10 8.65e-10  2.97e-05     1s
+  23  -1.47027660e+01 -1.47728356e+01  4.16e-10 1.19e-09  2.16e-06     1s
+  24  -1.47070171e+01 -1.47090702e+01  3.45e-10 1.01e-08  6.33e-08     1s
+  25  -1.47071752e+01 -1.47071918e+01  2.52e-09 1.80e-09  5.24e-10     1s
+  26  -1.47071759e+01 -1.47071790e+01  1.38e-08 1.12e-09  1.23e-11     1s
+  27  -1.47072041e+01 -1.47071788e+01  3.44e-07 1.48e-09  1.83e-12     1s
+  28  -1.47072630e+01 -1.47071788e+01  9.01e-07 5.13e-09  8.99e-14     1s
+  29  -1.47071586e+01 -1.47071789e+01  1.22e-06 1.85e-09  7.80e-14     1s
+  30  -1.47072156e+01 -1.47071790e+01  1.56e-06 2.69e-09  6.61e-14     1s
+  31  -1.47069582e+01 -1.47071792e+01  1.23e-06 2.49e-09  5.38e-14     1s
+  32  -1.47072102e+01 -1.47071796e+01  1.83e-06 3.53e-09  4.74e-14     1s
+  33  -1.47074857e+01 -1.47071800e+01  4.74e-06 2.58e-09  4.52e-14     1s
+  34  -1.47070264e+01 -1.47071823e+01  4.39e-06 2.58e-09  4.43e-14     1s
+  35  -1.47068855e+01 -1.47071871e+01  7.67e-06 3.01e-09  5.84e-14     1s
+  36  -1.47083606e+01 -1.47072011e+01  1.55e-05 1.21e-09  2.36e-13     1s
+  37  -1.47108677e+01 -1.47072047e+01  1.59e-05 1.72e-09  2.71e-13     1s
+  38  -1.47097715e+01 -1.47072367e+01  3.44e-05 5.59e-09  8.47e-12     1s
+  39  -1.47089233e+01 -1.47072274e+01  2.65e-05 1.02e-09  1.01e-11     1s
+  40  -1.47095887e+01 -1.47072049e+01  1.88e-05 1.05e-08  1.97e-12     1s
+  41  -1.47095713e+01 -1.47072027e+01  1.81e-05 1.22e-09  1.88e-12     1s
+  42  -1.47009204e+01 -1.47072132e+01  2.09e-05 1.27e-09  8.64e-13     1s
+  43  -1.46998478e+01 -1.47072293e+01  1.94e-05 7.60e-10  3.18e-12     1s
+  44  -1.46987660e+01 -1.47073092e+01  3.74e-05 8.61e-10  1.01e-10     1s
+  45  -1.47093443e+01 -1.47072240e+01  2.19e-05 9.61e-10  4.39e-11     1s
+  46  -1.47021201e+01 -1.47071869e+01  2.31e-05 1.13e-09  4.95e-11     1s
+  47  -1.47178252e+01 -1.47071898e+01  3.89e-05 8.48e-10  3.86e-11     1s
+  48  -1.47114855e+01 -1.47071929e+01  4.46e-05 1.05e-09  6.10e-10     1s
+  49  -1.47107706e+01 -1.47071916e+01  2.92e-05 2.06e-09  5.10e-10     1s
+  50  -1.47100103e+01 -1.47071909e+01  2.41e-05 1.45e-09  4.65e-10     1s
+  51  -1.47067950e+01 -1.47071880e+01  2.23e-06 2.43e-09  3.64e-10     1s
+  52  -1.47069133e+01 -1.47071878e+01  5.89e-06 1.18e-09  3.69e-10     1s
+
+Barrier solved model in 52 iterations and 1.35 seconds (1.12 work units)
+Optimal objective -1.47071752e+01
+

@@ -1,0 +1,103 @@
+{
+  "label": "model_smoke",
+  "task": "GripperCubeLift",
+  "seed": 0,
+  "configuration": {
+    "task": "GripperCubeLift",
+    "seed": 0,
+    "label": "model_smoke",
+    "out": "mujodico/docs/handoff_2026-11-27_general/results/smoke",
+    "goal": "fixed",
+    "restore": 1,
+    "radius": 1.0,
+    "inertia_fix": 0,
+    "reach": 0.0,
+    "cap": 1.0,
+    "adaptive": 0,
+    "exact": 1,
+    "hessian_rows": "dynamics",
+    "select": "residual",
+    "model_path": "both",
+    "normal_blur": 1,
+    "iters": 2,
+    "stages": 8,
+    "chunk": 1,
+    "full_law": 1,
+    "smoke": true
+  },
+  "initial_metric": 0.6384910451391826,
+  "history": [
+    {
+      "stage": 0,
+      "iteration": 1,
+      "status": "0",
+      "mode": 0,
+      "sigma": 1.0,
+      "reach_weight": 0.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.6100672212012365,
+      "true_metric": 0.6384959053463144,
+      "replay_mismatch": 0.038248675675463806,
+      "residuals": {
+        "eq": 1.0080362011256894e-08,
+        "dyn": 2.4019321939825616e-08,
+        "physical_dyn": 2.4019321939825616e-08,
+        "inequality": 0.6010672184493093,
+        "auxiliary": 0.0,
+        "initial": 0.0
+      },
+      "elapsed": 152.66543274512514
+    },
+    {
+      "event": "stage-end",
+      "stage": 0,
+      "target": 0.0,
+      "accepted": false,
+      "restorations": 0,
+      "observed_entries": 0,
+      "observed_returns": 0
+    }
+  ],
+  "true_goal": 0.6384910451391826,
+  "true_ok": false,
+  "iterations": 1,
+  "restorations": 0,
+  "time": 152.6666808850132,
+  "final_continuation": 0.0,
+  "final_allowance": 0.009,
+  "joint_motion": {
+    "wx": {
+      "plan_excursion": 3.76840432262151e-05,
+      "true_excursion": 4.281050789684952e-73
+    },
+    "wy": {
+      "plan_excursion": 8.412193311595678e-05,
+      "true_excursion": 4.112344503574333e-37
+    },
+    "wz": {
+      "plan_excursion": 3.7624577976486107e-05,
+      "true_excursion": 0.0
+    },
+    "wrx": {
+      "plan_excursion": 4.336711497283657e-06,
+      "true_excursion": 7.449782868668958e-37
+    },
+    "wry": {
+      "plan_excursion": 1.789879380483706e-05,
+      "true_excursion": 1.2686617518745128e-69
+    },
+    "wrz": {
+      "plan_excursion": 8.26409921701315e-06,
+      "true_excursion": 1.0960170409644442e-69
+    },
+    "jl": {
+      "plan_excursion": 0.0001152958583520089,
+      "true_excursion": 0.0
+    },
+    "jr": {
+      "plan_excursion": 0.00010665573098990466,
+      "true_excursion": 0.0
+    }
+  }
+}

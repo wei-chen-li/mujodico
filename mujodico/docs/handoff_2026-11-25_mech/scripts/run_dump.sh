@@ -5,7 +5,7 @@ H=/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-ma
 cd /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev
 export XLA_PYTHON_CLIENT_PREALLOCATE=false
 export XLA_PYTHON_CLIENT_MEM_FRACTION=${MEMFRAC:-0.25}   # hard cap (~4 GB): fail fast rather than crowd the other session
-unset XLA_FLAGS
+unset XLA_FLAGS; [ -n "$XLA_EXTRA" ] && export XLA_FLAGS="$XLA_EXTRA"   # 2026-11-30 opt-in (V100: --xla_gpu_autotune_level=0)
 # 2026-11-24: OpenBLAS (jaxlib CPU LAPACK) threads busy-spin across the 16 CPU devices -> Allegro bwd 1.7 s vs 22 ms single-threaded
 export OPENBLAS_NUM_THREADS=${OPENBLAS_NUM_THREADS:-1} OMP_NUM_THREADS=${OMP_NUM_THREADS:-1}
 # PACE ICE: Gurobi token-server license, caches on /storage (home quota)

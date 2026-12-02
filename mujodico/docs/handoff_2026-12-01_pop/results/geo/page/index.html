@@ -1,0 +1,454 @@
+<title>Geometry Scaling Rollouts</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;600&family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a lab report. Summary scorecard first, then one experiment block per task: rollout GIF beside its numbers, stacking on phones. */
+:root {
+  --bg: #f3f5f6;
+  --surface: #ffffff;
+  --ink: #15202a;
+  --muted: #5b6874;
+  --rule: #d6dde2;
+  --accent: #0c6f7a;
+  --good: #2c7a4b;
+  --bad: #b3432f;
+  --warn: #9a6a12;
+  --chip: #e6eef0;
+  --display: "Space Grotesk", "Segoe UI", system-ui, sans-serif;
+  --body: "Inter", "Segoe UI", system-ui, sans-serif;
+  --mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #0f1519; --surface: #161e24; --ink: #e3e9ed; --muted: #94a3ae; --rule: #2a3640;
+    --accent: #4fb8c4; --good: #5cbf85; --bad: #e07a63; --warn: #d6a54a; --chip: #1f2b33; color-scheme: dark;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #0f1519; --surface: #161e24; --ink: #e3e9ed; --muted: #94a3ae; --rule: #2a3640;
+  --accent: #4fb8c4; --good: #5cbf85; --bad: #e07a63; --warn: #d6a54a; --chip: #1f2b33; color-scheme: dark;
+}
+* { box-sizing: border-box; }
+body {
+  background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 15px; line-height: 1.55;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
+  padding-block: 2rem 4rem;
+}
+.wrap { max-width: 1080px; margin: 0 auto; display: grid; gap: 2.5rem; }
+h1, h2, h3 { font-family: var(--display); text-wrap: balance; margin: 0; letter-spacing: -0.01em; }
+h1 { font-size: clamp(1.7rem, 4vw, 2.4rem); font-weight: 600; }
+h2 { font-size: 1.35rem; font-weight: 600; }
+h3 { font-size: 1rem; font-weight: 600; }
+p { margin: 0; max-width: 68ch; }
+.lede { color: var(--muted); font-size: 1.02rem; }
+header { display: grid; gap: 0.75rem; }
+.eyebrow { font-family: var(--mono); font-size: 0.75rem; letter-spacing: 0.08em; text-transform: uppercase; color: var(--accent); }
+.legend { display: flex; flex-wrap: wrap; gap: 0.5rem 1.25rem; font-size: 0.85rem; color: var(--muted); }
+.legend b { color: var(--ink); font-weight: 600; }
+
+.table-scroll { overflow-x: auto; border: 1px solid var(--rule); border-radius: 8px; background: var(--surface); }
+table { border-collapse: collapse; width: 100%; min-width: 720px; font-size: 0.88rem; }
+th, td { text-align: left; padding: 0.6rem 0.8rem; border-bottom: 1px solid var(--rule); vertical-align: top; }
+th { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--muted); font-weight: 500; }
+tr:last-child td { border-bottom: 0; }
+tr.group td { font-family: var(--mono); font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.06em; color: var(--accent); background: var(--chip); padding-block: 0.35rem; }
+td.num { font-family: var(--mono); font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pill { display: inline-block; font-family: var(--mono); font-size: 0.72rem; padding: 0.1rem 0.45rem; border-radius: 999px; background: var(--chip); white-space: nowrap; }
+.pill.good { color: var(--good); } .pill.bad { color: var(--bad); } .pill.warn { color: var(--warn); }
+
+section.exp { display: grid; gap: 1rem; padding-top: 1.5rem; border-top: 1px solid var(--rule); }
+.exp-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 0.5rem 1rem; }
+.exp-body { display: grid; grid-template-columns: minmax(0, 1.6fr) minmax(0, 1fr); gap: 1.5rem; align-items: start; }
+@media (max-width: 820px) { .exp-body { grid-template-columns: minmax(0, 1fr); } }
+figure { margin: 0; display: grid; gap: 0.5rem; min-width: 0; }
+figure img { width: 100%; max-width: 100%; height: auto; border-radius: 6px; border: 1px solid var(--rule); background: #000; display: block; }
+figcaption { font-size: 0.82rem; color: var(--muted); }
+.facts { display: grid; gap: 0.9rem; min-width: 0; }
+.kv { display: grid; grid-template-columns: auto 1fr; gap: 0.35rem 0.9rem; font-size: 0.88rem; }
+.kv dt { color: var(--muted); }
+.kv dd { margin: 0; font-family: var(--mono); font-variant-numeric: tabular-nums; }
+.note { font-size: 0.9rem; }
+.note strong { font-weight: 600; }
+footer { font-size: 0.82rem; color: var(--muted); border-top: 1px solid var(--rule); padding-top: 1rem; display: grid; gap: 0.4rem; }
+code { font-family: var(--mono); font-size: 0.85em; background: var(--chip); padding: 0.05rem 0.3rem; border-radius: 4px; }
+@media (prefers-reduced-motion: reduce) { * { scroll-behavior: auto; } }
+</style>
+
+<div class="wrap">
+  <header>
+    <div class="eyebrow">handoff_2026-12-01_pop · HANDOFF_geometry_scaling · 2026-12-01</div>
+    <h1>Geometry that scales: rollouts</h1>
+    <p class="lede">Rollouts from the geometry-scaling run. Plan B replaces the moment relaxation with a conditional-balance wrench LP over surface patches sampled from the MuJoCo model, then samples contact modes, solves them mode-fixed, and hands off with a generic IK seed (KSEED) or, for the Allegro hand, the pinch-plane transfer with tracking and ILC. Every GIF is the true simulator law, open loop, from saved controls.</p>
+    <div class="legend">
+      <span><b>Honest judge</b> gripper and Allegro tasks: friction gate 0.5 mm, true step sap</span>
+      <span><b>Base law</b> fingers task</span>
+      <span><b>Robust</b> still solves with the same controls at dt/2</span>
+      <span><b>Green ghost</b> goal pose</span>
+    </div>
+  </header>
+
+  <section aria-labelledby="sc">
+    <div style="display:grid; gap:0.75rem;">
+      <h2 id="sc">Scorecard</h2>
+      <div class="table-scroll">
+        <table>
+          <thead><tr><th>Task (seeds)</th><th>Backbone</th><th>Moments + hand-written transfer</th><th>Plan B (LP prior)</th><th>Verdict</th></tr></thead>
+          <tbody>
+            <tr class="group"><td colspan="5">Parallel gripper</td></tr>
+            <tr><td>Cube lift, aligned (0–19)</td><td class="num">3/20 · 0 robust</td><td class="num">20/20 · 20</td><td class="num">20/20 · 17</td><td><span class="pill good">HB1 pass</span></td></tr>
+            <tr><td>Cube lift, yawed (40–79)</td><td class="num">4–8/40 · 0</td><td class="num">40/40 · 27</td><td class="num">40/40 · 36 (KSEED, robust selection)</td><td><span class="pill good">HB1 pass</span></td></tr>
+            <tr><td>Tall box (0–19)</td><td class="num">0/20</td><td class="num">no model</td><td class="num">20/20 · 20 (robust selection)</td><td><span class="pill good">HG1 pass</span></td></tr>
+            <tr><td>Capsule (0–19)</td><td class="num">0/20</td><td class="num">no model</td><td class="num">P0 0/20 → polished 18/20 · 2</td><td><span class="pill warn">solves, fragile</span></td></tr>
+            <tr><td>Cube lift in 3D, no pinch plane (40–79)</td><td class="num">4–8/40</td><td class="num">supp-cover moments 6/40</td><td class="num">P0 8/38 · 6 → polished 21/38</td><td><span class="pill warn">cube tilts in grasp</span></td></tr>
+            <tr><td>Cube stack (0–19)</td><td class="num">0/120 (earlier)</td><td class="num">no model</td><td class="num">P0 6/20 · 2 → polished 10/20 · 2</td><td><span class="pill warn">solves, fragile</span></td></tr>
+            <tr class="group"><td colspan="5">Allegro hand</td></tr>
+            <tr><td>Bar lift, dt 0.02 (0–19)</td><td class="num">3/20</td><td class="num">20/20 · 20</td><td class="num">20/20 · 20</td><td><span class="pill good">matches moments</span></td></tr>
+            <tr><td>Screwdriver lift, dt 0.02 (0–19)</td><td class="num">1/20 · 0</td><td class="num">20/20 · 20</td><td class="num">20/20 · 20</td><td><span class="pill good">matches moments</span></td></tr>
+            <tr><td>Spatula lift, dt 0.02 (0–19)</td><td class="num">running</td><td class="num">no model</td><td class="num">20/20 · 3</td><td><span class="pill warn">solves, fragile</span></td></tr>
+            <tr><td>Pen lift, dt 0.02 (0–19)</td><td class="num">running</td><td class="num">no model</td><td class="num">20/20 · 20 (was 0/20)</td><td><span class="pill good">fixed: lift delay</span></td></tr>
+            <tr><td>Brush lift, dt 0.02 (0–19)</td><td class="num">running</td><td class="num">no model</td><td class="num">20/20 · 20 (was 0/20)</td><td><span class="pill good">fixed: lift delay</span></td></tr>
+            <tr class="group"><td colspan="5">Automated pipeline (nothing hand-specified), 2026-12-02</td></tr>
+            <tr><td>Pen lift, dt 0.02 (0–19)</td><td class="num">0/10</td><td class="num">hand-written: 20/20 · 20</td><td class="num">20/20 · 20, no polish</td><td><span class="pill good">solved end to end</span></td></tr>
+            <tr><td>Screwdriver lift, dt 0.02 (0–19)</td><td class="num">1/20 · 0</td><td class="num">hand-written: 20/20 · 20</td><td class="num">6/20 · 4 (9/20 · 6 with interleaving) → polish 13/20 · 10</td><td><span class="pill warn">two thirds</span></td></tr>
+            <tr><td>Cube lift, yawed (40–55)</td><td class="num">4–8/40 · 0</td><td class="num">hand-written: 40/40 · 36</td><td class="num">0/16 (11 lift, 0.018–0.12) → polish 6/16 · 2</td><td><span class="pill warn">lifts, mostly fragile</span></td></tr>
+            <tr><td>Cube stack (0–7)</td><td class="num">0/120 (earlier)</td><td class="num">LP + hand-written: 10/20 · 2</td><td class="num">0/8</td><td><span class="pill bad">abstract NLP stalls</span></td></tr>
+            <tr class="group"><td colspan="5">Whole-link contact</td></tr>
+            <tr><td>Fingers rotate ball, one shot (0–23)</td><td class="num">7/24</td><td class="num">no model</td><td class="num">P0 0/24 → polished 5/24</td><td><span class="pill bad">HW1 fail</span></td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note"><strong>Latest changes.</strong> Two generic hand-off fixes. (1) Robust plan selection: every candidate plan that solves at dt is also rolled at dt/2, and each seed keeps the plan with the best worse-of-the-two score. (2) When neither side of the hand reaches the tool, the wrist holds at the planned grasp pose longer (up to 0.8 s) while the fingers keep closing, before the lift resumes. The hand-written gripper transfer (27 robust) still uses dt-only selection and would gain from (1) as well.</p>
+      <p class="note">Oracle cost per seed: LP 0.04 s on CPU (cube), 0.07–0.7 s (3D), 0.03–0.6 s (Allegro), 1.8 s (fingers), against ~15 s GPU per seed plus a 2 min build for the gripper moment relaxation and 35 s per seed plus a 206 s build for the Allegro one. The relaxation itself runs out of memory on one H100 at about 12 patches per contact point.</p>
+    </div>
+  </section>
+
+  <section class="exp" aria-labelledby="e1">
+    <div class="exp-head"><h2 id="e1">Yawed cube lift</h2><span class="pill good">HB1 pass</span></div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/cubelift_s53.gif" alt="GripperCubeLift seed 53: backbone rollout beside the LP-prior plan transferred without polish" loading="lazy">
+        <figcaption>GripperCubeLift, seed 53. Left: honest backbone (fpjmr quick). Right: LP-prior plan transferred by the hand-written pinch-plane transfer, no polish.</figcaption>
+      </figure>
+      <div class="facts">
+        <dl class="kv">
+          <dt>Prior</dt><dd>SA-1 LP, L∞ reach, 20% mix</dd>
+          <dt>Solved</dt><dd>40/40 (moments 40/40)</dd>
+          <dt>Robust</dt><dd>25 (moments 27)</dd>
+          <dt>Plans that transfer</dt><dd>97/313 (moments 213/320)</dd>
+        </dl>
+        <p class="note">The plain LP lets one pad sit half on each opposite face and "lift" alone. Requiring force balance in every pad-on-face case (the LP analogue of the moments' localizing rows) recovers the moments' grasp: 0.53 N squeeze, mg/2 vertical per pad. The gap that remains is breadth: fewer of the sampled plans transfer.</p>
+      </div>
+    </div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/cubelift_ksr_s53.gif" alt="GripperCubeLift seed 53: robust-selected KSEED plan at dt and at dt/2" loading="lazy">
+        <figcaption>Seed 53, generic hand-off (KSEED) with robust selection: the chosen plan at dt and the same controls at dt/2 (0.0011 and 0.00005). The plan with the lowest dt score was a different one.</figcaption>
+      </figure>
+      <div class="facts">
+        <dl class="kv">
+          <dt>KSEED, dt-only selection</dt><dd>40/40, 22 robust</dd>
+          <dt>KSEED, robust selection</dt><dd>40/40, 36 robust</dd>
+        </dl>
+        <p class="note">Same moments plans, same hand-off; only the choice among each seed's eight candidates changed.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="exp" aria-labelledby="e2">
+    <div class="exp-head"><h2 id="e2">Tall box, no hand-written model</h2><span class="pill good">HG1 pass</span></div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/tallbox_s3.gif" alt="GripperTallBoxLift seed 3: backbone beside Plan B with generated model, LP prior and KSEED" loading="lazy">
+        <figcaption>GripperTallBoxLift (5×5×8 cm, yawed), seed 3. Left: honest backbone. Right: Plan B end to end: patch list from the MuJoCo geometry, generated planar model, LP prior, Markov rounding, KSEED.</figcaption>
+      </figure>
+      <div class="facts">
+        <dl class="kv">
+          <dt>Backbone</dt><dd>0/20</dd>
+          <dt>Uniform prior</dt><dd>0/20 lift plans</dd>
+          <dt>Plan B</dt><dd>20/20 solved, 12 robust</dd>
+          <dt>+ robust selection</dt><dd>20/20 solved, 20 robust</dd>
+        </dl>
+        <p class="note">No line of task-specific geometry was written. The uniform-prior control on the same generated model and sampler finds no lift at all, so the result belongs to the LP oracle.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="exp" aria-labelledby="e3">
+    <div class="exp-head"><h2 id="e3">Capsule</h2><span class="pill warn">solves, fragile</span></div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/capsule_s17.gif" alt="GripperCapsuleLift seed 17: backbone, Plan B transfer, and Plan B polished" loading="lazy">
+        <figcaption>GripperCapsuleLift, seed 17. Backbone, Plan B transfer only (P0), and Plan B polished (P2, fpjmr quick started from the KSEED controls).</figcaption>
+      </figure>
+      <div class="facts">
+        <dl class="kv">
+          <dt>Backbone</dt><dd>0/20</dd>
+          <dt>P0</dt><dd>0/20 (lifts 6.7 of 8 cm)</dd>
+          <dt>P2</dt><dd>18/20 solved</dd>
+          <dt>Robust</dt><dd>2/18</dd>
+        </dl>
+        <p class="note">Curved sections exposed four generator holes, now fixed: free cells that met under the object, no pad floor, reach-unaware mixing, and no coupling of the two pads through one wrist height. The plans then pinch the upper arcs, where squeezing pushes the capsule down; a deeper squeeze made it worse. Flat patches with rigid stick do not see the contact rolling on the arc (fallback FA-3).</p>
+      </div>
+    </div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/capsule_s0_fragile.gif" alt="Capsule seed 0: polished plan at dt 0.05 beside the same controls at dt/2" loading="lazy">
+        <figcaption>Capsule, seed 0: the polished plan at dt = 0.05 and the same controls at dt/2. The polish tunes the grasp to the coarse step.</figcaption>
+      </figure>
+      <div class="facts"><p class="note"><strong>Robustness is the open problem here.</strong> 16 of the 18 polished capsule grasps fail at dt/2.</p></div>
+    </div>
+  </section>
+
+  <section class="exp" aria-labelledby="e4">
+    <div class="exp-head"><h2 id="e4">Cube lift in 3D</h2><span class="pill warn">cube tilts in grasp</span></div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/grip3d_s45_s42.gif" alt="3D gripper plans: seed 45 solved, seed 42 where the cube tilts in the grasp" loading="lazy">
+        <figcaption>GripperCubeLift with the 3D model and no pinch-plane stand-in. Left: seed 45 (solved, robust). Right: seed 42, where the cube rotates about the line between the pads.</figcaption>
+      </figure>
+      <div class="facts">
+        <dl class="kv">
+          <dt>3D LP prior</dt><dd>38/40 lift plans</dd>
+          <dt>Uniform prior</dt><dd>0/40</dd>
+          <dt>KSEED transfer</dt><dd>8/38, 6 robust</dd>
+          <dt>Polished</dt><dd>21/38</dd>
+        </dl>
+        <p class="note">The constraint-support cover makes the 3D relaxation fit in 1.6 GB (the default cover runs out at 69 GB) but strips its signal. The 3D LP takes its place. A jaw-opening cost term in the 3D model rewarded diagonal edge pinches; without it the pads land at the face centres. KSEED finds the wrist yaw itself.</p>
+      </div>
+    </div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/grip3d_p2_s47.gif" alt="3D cube lift seed 47: KSEED transfer and polished plan" loading="lazy">
+        <figcaption>Seed 47: the 3D plan after KSEED transfer, and after polishing from those controls.</figcaption>
+      </figure>
+      <div class="facts"><p class="note">Polishing from the 3D hand-off solves 21/38 seeds, up from 8/38 for the transfer alone.</p></div>
+    </div>
+  </section>
+
+  <section class="exp" aria-labelledby="e6">
+    <div class="exp-head"><h2 id="e6">Cube stack</h2><span class="pill warn">solves, fragile</span></div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/stack_s15.gif" alt="GripperCubeStack seed 15: transfer, polished plan, and polished plan at dt/2" loading="lazy">
+        <figcaption>GripperCubeStack, seed 15. Plan B transfer (P0), polished (P2), and the polished controls at dt/2. Final metrics 0.028, 0.005, 0.005.</figcaption>
+      </figure>
+      <div class="facts">
+        <dl class="kv">
+          <dt>Backbone</dt><dd>0/120 (push basin)</dd>
+          <dt>Uniform prior</dt><dd>0/20 lift plans</dd>
+          <dt>Plan B P0</dt><dd>6/20, 2 robust</dd>
+          <dt>Plan B P2</dt><dd>10/20, 2 robust</dd>
+        </dl>
+        <p class="note">The 3D model carries cube A to B's top with B as a dome-shaped obstacle, and KSEED turns the wrist through the goal yaw (up to 2.6 rad) along the carry. These are the first stack solves on this line. Eight of the ten polished solves become near misses at dt/2 (0.012 to 0.038).</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="exp" aria-labelledby="e7">
+    <div class="exp-head"><h2 id="e7">Allegro bar and screwdriver</h2><span class="pill good">matches moments</span></div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/sdriver_lp_s0.gif" alt="AllegroScrewdriverLift20H seed 0: backbone beside the LP-prior plan" loading="lazy">
+        <figcaption>AllegroScrewdriverLift20H, seed 0. Left: honest backbone. Right: LP prior in the planar pinch model, transferred with tracking, contact-arrival correction and ILC.</figcaption>
+      </figure>
+      <div class="facts">
+        <dl class="kv">
+          <dt>Screwdriver</dt><dd>20/20, 20 robust</dd>
+          <dt>Bar</dt><dd>20/20, 20 robust</dd>
+          <dt>Plans that transfer</dt><dd>80/80 each</dd>
+          <dt>Uniform prior (bar)</dt><dd>0/20 lift plans</dd>
+        </dl>
+        <p class="note">The screwdriver rolls on spheres on its axis, so the LP gets no sideways support force there and must close both sides together. Same transfer as the POP thread's moments result; only the prior changed.</p>
+      </div>
+    </div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/allegro_bar_lp_s0.gif" alt="AllegroBBarLift20H seed 0: LP-prior plan at dt and at dt/2" loading="lazy">
+        <figcaption>AllegroBBarLift20H, seed 0: the LP-prior plan at dt = 0.02 and the same controls at dt/2.</figcaption>
+      </figure>
+      <div class="facts"><p class="note">Both rollouts hold the bar at the goal (0.0002 and 0.002).</p></div>
+    </div>
+  </section>
+
+  <section class="exp" aria-labelledby="e8">
+    <div class="exp-head"><h2 id="e8">Allegro tool lifts</h2><span class="pill good">pen, brush robust</span></div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/pen_fixed_s0.gif" alt="Pen lift seed 0: before the fix, with the lift delay, and with the lift delay at dt/2" loading="lazy">
+        <figcaption>Pen lift, seed 0, dt 0.02. Before the fix (untouched, 0.64), with the lift delay (0.0029), and the same controls at dt/2 (0.0031).</figcaption>
+      </figure>
+      <div class="facts">
+        <dl class="kv">
+          <dt>Pen</dt><dd>0/20 → 20/20, 20 robust</dd>
+          <dt>Brush</dt><dd>0/20 → 20/20, 20 robust</dd>
+          <dt>Plans that transfer</dt><dd>80/80 each</dd>
+        </dl>
+        <p class="note">The pen and brush scenes have finger servo gain 1; bar, screwdriver and spatula have gain 3 at the same handle height. The planned lift started before the slow fingers reached the handle. Holding the wrist at the grasp pose 0.2 s longer per pass until both sides touch fixes it on every plan; on pen seed 0, 0.4 s brings both sides onto the handle on the same step.</p>
+      </div>
+    </div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/brush_fixed_s0.gif" alt="Brush lift seed 0 with the lift delay, at dt and at dt/2" loading="lazy">
+        <figcaption>Brush lift, seed 0, dt 0.02, with the lift delay: at dt (0.0034) and the same controls at dt/2 (0.0037).</figcaption>
+      </figure>
+      <div class="facts"><p class="note">Same plans as before the fix: only the hand-off changed.</p></div>
+    </div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/spatula_s1.gif" alt="Spatula lift seed 1: dt 0.04 transfer, dt 0.02 transfer, dt 0.02 plan at dt/2" loading="lazy">
+        <figcaption>Spatula lift, seed 1, the same LP-prior plan each time: at dt 0.04 (fails, 0.67), at dt 0.02 (solves, 0.0002), and the dt 0.02 controls at dt/2 (fails, 1.29).</figcaption>
+      </figure>
+      <div class="facts">
+        <dl class="kv">
+          <dt>dt 0.04</dt><dd>0/20</dd>
+          <dt>dt 0.02</dt><dd>20/20, 0 robust</dd>
+          <dt>+ robust selection</dt><dd>20/20, 3 robust</dd>
+          <dt>Deeper squeeze</dt><dd>2 cm: 15/20 · 3 cm: 0/20</dd>
+        </dl>
+        <p class="note"><strong>Open problem.</strong> At dt/2 the same grasp forms and lifts, then slips and drops the spatula in the last 0.1 s. Total fingertip force is 0.2 to 0.25 N on a 60 g tool, but a deeper fixed squeeze breaks the grasp instead. Next: set the squeeze from the planned normal force through the finger Jacobian and servo gain. Phase 1 of the long-horizon tool tasks; the dt 0.02 variants follow the existing <code>Lift20</code> construction, with the pen added the same way.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="exp" aria-labelledby="e11">
+    <div class="exp-head"><h2 id="e11">General pipeline benchmark (unattended run, 2026-12-02)</h2><span class="pill good">pen 20/20 robust, no polish</span></div>
+    <p class="note">One code path and one settings file for every task: scene and contact candidates read from the MuJoCo model, an object-level path (A* over the body position, straight when free), the conditional-balance LP prior (GPU block IPM, HiGHS fallback), whole-grasp sampling with a static holdability check, the mode-fixed abstract model (robot and environment contacts each scheduled off / stick / slide, IPOPT with exact Hessian), whole-robot IK, force feed-forward, tracking ILC and a guarded final-position correction. Optional last step: backbone polish under the honest law. Robust = also solves at dt/2.</p>
+    <div class="table-scroll">
+      <table>
+        <thead><tr><th>Task (seeds)</th><th>Automated, no polish</th><th>+ backbone polish</th><th>Backbone alone</th><th>Where it fails</th></tr></thead>
+        <tbody>
+          <tr class="group"><td colspan="5">Lifts</td></tr>
+          <tr><td>Pen lift (0–19)</td><td class="num">20/20 · 20</td><td class="num">—</td><td class="num">0/10</td><td>—</td></tr>
+          <tr><td>Screwdriver lift (0–19)</td><td class="num">6/20 · 4; with interleaving 9/20 · 6</td><td class="num">13/20 · 10</td><td class="num">1/20</td><td>s5 no converged plan; s0, s7 object thrown / sim blow-up</td></tr>
+          <tr><td>Spatula lift (0–3)</td><td class="num">1/4 · 1 (with interleaving)</td><td class="num">—</td><td class="num">0/10</td><td>3 seeds never move the spatula</td></tr>
+          <tr><td>Brush lift (0–3)</td><td class="num">0/4 (best 0.056)</td><td class="num">0/4 (s3 0.027)</td><td class="num">0/10</td><td>3 seeds never move the brush</td></tr>
+          <tr><td>Cube lift, gripper (40–55)</td><td class="num">0/16 (11 at 0.018–0.12); with interleaving s40–47: 1/8 · 1</td><td class="num" id="cube-pol">6/16 · 2</td><td class="num">4–8/40 · 0</td><td>lifts with z overshoot; 4 of 6 polished solves fragile at dt/2</td></tr>
+          <tr><td>Cube stack (0–7)</td><td class="num">0/8</td><td class="num">—</td><td class="num">0/120</td><td>with interleaving the abstract model converges on 6/7 seeds (was 2/8), but every plan throws the moved cube in transfer</td></tr>
+          <tr class="group"><td colspan="5">Tool use (needs hand → tool → object chains)</td></tr>
+          <tr><td>Pen write (0–3)</td><td class="num">0/4 (0.275; at rest 0.466)</td><td class="num">0/4 (0.056–0.12)</td><td class="num">—</td><td>plan reaches the final pen pose, no stroke against the board</td></tr>
+          <tr><td>Spatula flip (0–3)</td><td class="num">0/4 (1.83–2.04; rest 2.04)</td><td class="num">—</td><td class="num">—</td><td>toast moved only through the spatula: not expressed</td></tr>
+          <tr><td>Brush sweep (0–3)</td><td class="num">0/4 (1.63–1.73; rest 1.75)</td><td class="num">—</td><td class="num">—</td><td>same: tool → debris contact not planned</td></tr>
+          <tr class="group"><td colspan="5">Old tasks (pipeline's last stage = backbone; earlier stages do not yet model joint-chain objects / velocity servos)</td></tr>
+          <tr><td>Backbone gate (114 runs: pushes, fingers, Allegro ball, pen)</td><td class="num" colspan="3">114/114 (stored 114/114)</td><td>no regression</td></tr>
+          <tr><td>T push hard (0–7)</td><td class="num" colspan="3">7/8 (stored 7/8)</td><td>no regression</td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/auto_pen.gif" alt="Pen lift seeds 3 and 7, automated pipeline without polish" loading="lazy">
+        <figcaption>Pen lift, seeds 3 and 7: automated pipeline, no polish (0.0028, 0.0039; both robust at dt/2).</figcaption>
+      </figure>
+      <div class="facts">
+        <dl class="kv">
+          <dt>Pen</dt><dd>20/20 solved, 20/20 robust</dd>
+          <dt>Wall time</dt><dd>4.5–9 min per seed (CPU)</dd>
+          <dt>Before tonight</dt><dd>1/8, 0 robust</dd>
+        </dl>
+        <p class="note"><strong>What changed (all generic settings, rerun on every task):</strong> (1) swept clearance — no penetration along each non-contact slot segment between knots, not only at knots; (2) stick tolerance 2 mm → 0.2 mm per knot (the plan had slid and yawed the object on the table before lifting); (3) contact targets 6 mm inside the surface instead of 2 mm; (4) a guarded final-position correction (shift the planned path by the final error, keep only if better). Two earlier rules were removed because they hurt: the arrival delay and 5 ILC passes (pen thrown).</p>
+      </div>
+    </div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/auto_screwdriver.gif" alt="Screwdriver seed 6: automated transfer and after polish" loading="lazy">
+        <figcaption>Screwdriver, seed 6: automated transfer from the previous round (0.015) and after backbone polish (0.0010). With the final-position correction the transfer alone now solves this seed (0.0023, robust).</figcaption>
+      </figure>
+      <figure>
+        <img src="gifs/auto_cube.gif" alt="Cube seed 46: automated transfer and after polish" loading="lazy">
+        <figcaption>Cube, seed 46: automated transfer (0.033: grasped and lifted, overshooting in height) and after backbone polish (0.0032, solved; fails at dt/2).</figcaption>
+      </figure>
+    </div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/auto_stack_tool.gif" alt="Cube stack seed 3 and spatula flip seed 1, both failing" loading="lazy">
+        <figcaption>Failures: cube stack seed 3 (the moved cube is thrown) and spatula flip seed 1 (the toast is never moved).</figcaption>
+      </figure>
+      <div class="facts">
+        <p class="note"><strong>LP vs POP prior — hand-coded pipeline, not the automated one</strong> (hand-written planar pinch models, same sampler and hand-written / KSEED transfer; only the prior swapped): cube lift s40–79 LP 40/40 · 29 robust vs POP 40/40 · 36, POP gives twice as many transferable plans (212 vs 99 of ~320); Allegro bar s0–19 LP 20/20 · 20 vs POP 20/20 · 20. Same solve rate and goal accuracy. LP ~0.04–0.6 s CPU per seed, POP ~15–35 s GPU. The Allegro bar numbers are from earlier runs. The automated pipeline uses the LP only: no polynomial version of its automatic 3D model exists, so POP could not be compared there.</p>
+        <p class="note"><strong>Interleaving (plan step 7), added at the end of the run:</strong> the solved object path becomes the nominal path, contact schedules are re-derived and the abstract model re-solved (up to 2 rounds); every round is executed and the best rollout kept. It produced the first cube solve without polish (seed 42, robust), made the spatula solve robust, left the pen unchanged and made the stack's abstract model converge.</p>
+        <p class="note"><strong>Open:</strong> robustness of the polished gripper solves; the stack's abstract NLP; joint-chain objects and velocity servos for the old 2D tasks; tool chains.</p>
+      </div>
+    </div>
+    <h3>Latest automated rollouts (no polish, interleaving on)</h3>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/auto2_cube.gif" alt="Cube seed 42 from the automated pipeline at dt and at dt/2" loading="lazy">
+        <figcaption>Cube lift, seed 42: automated pipeline, no polish, at dt (0.0061) and the same controls at dt/2 (0.0051). First cube solve without the backbone polish; interleaving round chosen by rollout.</figcaption>
+      </figure>
+      <figure>
+        <img src="gifs/auto2_spatula.gif" alt="Spatula lift seed 1 at dt and at dt/2" loading="lazy">
+        <figcaption>Spatula lift, seed 1: automated, no polish, at dt (0.0007) and at dt/2 (0.0022).</figcaption>
+      </figure>
+    </div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/auto2_screwdriver.gif" alt="Screwdriver lift seeds 10 and 18, automated, no polish" loading="lazy">
+        <figcaption>Screwdriver lift, seeds 10 (0.0050) and 18 (0.0083): automated, no polish, both robust at dt/2.</figcaption>
+      </figure>
+      <figure>
+        <img src="gifs/auto2_pen.gif" alt="Pen lift seeds 12 and 15, automated, no polish" loading="lazy">
+        <figcaption>Pen lift, seeds 12 (0.0033) and 15 (0.0040): automated, no polish (20/20 seeds solved and robust).</figcaption>
+      </figure>
+    </div>
+    <figure>
+      <img src="gifs/auto2_fail.gif" alt="Brush lift seed 0 and cube stack seed 3, both failing" loading="lazy">
+      <figcaption>Open failures. Left: brush lift, seed 0 (0.64) — the simulated fingertips sit 16–64 mm off the plan before the lift and touch the handle elsewhere, so the brush is pushed and dropped. Right: cube stack, seed 3 (2.66) — the abstract plan converges with interleaving, but the moved cube is thrown in transfer.</figcaption>
+    </figure>
+  </section>
+
+  <section class="exp" aria-labelledby="e9">
+    <div class="exp-head"><h2 id="e9">Automated pipeline: first solve</h2><span class="pill warn">1/8, fragile</span></div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/auto_pen_s0.gif" alt="Pen lift seed 0 planned by the automated pipeline, at dt and at dt/2" loading="lazy">
+        <figcaption>Pen lift (dt 0.02), seed 0, planned end to end from the MuJoCo model and the task alone: at dt (0.0045, solved) and the same controls at dt/2 (1.08, dropped).</figcaption>
+      </figure>
+      <div class="facts">
+        <dl class="kv">
+          <dt>Pen, seeds 0–7</dt><dd>1/8 solved, 0 robust</dd>
+          <dt>Near misses</dt><dd>0.13, 0.20, 0.22</dd>
+          <dt>Cube, seeds 40–47</dt><dd>0/8</dd>
+          <dt>LP per seed</dt><dd>pen ~2–3 min, bar ~40 min (CPU)</dd>
+        </dl>
+        <p class="note">No abstract model is written by hand. Contact slots, object surface regions, supports and actuator gains are read from the MuJoCo model; kinematic compatibility and squeeze capacity come from sampling the robot; a 3D conditional-balance LP gives the contact prior; whole grasps are sampled from it, checked by whole-robot IK, and turned into controls with force feed-forward and generic arrival and tracking corrections. The grasp it found uses the first and ring fingers against the middle finger and thumb, outside the hand-written "finger group vs thumb" family.</p>
+        <p class="note"><strong>Missing so far:</strong> a nonlinear refinement of contact points, forces and wrist path after the modes are chosen (the hand-written pipeline's main strength), and merging slots on one rigid body (a gripper jaw's two pad spheres) to sharpen the prior.</p>
+      </div>
+    </div>
+  </section>
+
+  <section class="exp" aria-labelledby="e10">
+    <div class="exp-head"><h2 id="e10">Automated pipeline walkthrough: cube seed 40</h2><span class="pill bad">fails at approach</span></div>
+    <p class="note">One seed through every stage of the automated pipeline (no hand-written model), with the mode-fixed refinement and the corrected force feed-forward. Each plot is one stage.</p>
+    <figure><img src="walk/1_scene.png" alt="Cube surface patches coloured by LP region, with region normals" loading="lazy"><figcaption>1. Scene: 486 surface patches clustered into 12 regions on the five exposed faces; the bottom face is blocked by the table (grey). Slots: the four pad spheres, two per jaw.</figcaption></figure>
+    <figure><img src="walk/2_prior.png" alt="LP prior heatmaps per slot over time" loading="lazy"><figcaption>2. LP prior per slot (rows: regions and free; columns: steps). After the lift step every pad is about 80% free, with activity smeared thinly over many regions: a weak prior. Likely cause: the per-contact force bound was raised to 4 mg/mu for the pen, which lets the relaxation hold the cube with 4x smaller fractional activities.</figcaption></figure>
+    <figure><img src="walk/3_candidates.png" alt="Bar chart of refinement violation by constraint for 32 sampled grasps" loading="lazy"><figcaption>3. 32 sampled whole grasps: 27 fail the IK check (marked "IK x", 5–47 mm off), mostly a jaw's two pad spheres assigned to different faces; of the 5 that pass, the refinement accepts 2 (violation below the dashed line).</figcaption></figure>
+    <figure><img src="walk/4_plan.png" alt="Slot positions over knots, IK vs refined, and refined contact forces" loading="lazy"><figcaption>4. The accepted plan: one pad on the top face, the other on a side face, held with 2–2.6 N. The refinement moves the pads a few mm from the IK solution and balances the cube exactly.</figcaption></figure>
+    <figure><img src="walk/5_rollout.png" alt="Rollout: cube height, xy drift and pad distances over time" loading="lazy"><figcaption>5. Rollout: the pads sweep through the cube on the way in (0.1–0.25 s), knocking it 3 cm in x and 6 cm in y; it is never grasped. Cause: approach knots are pulled toward the final grasp pose, so the hand jumps to the grasp at the first knot (0.17 s) instead of approaching from outside.</figcaption></figure>
+    <p class="note"><strong>Next fixes (generic):</strong> approach from a pre-grasp hover pose over several knots with the object as an obstacle; set the LP force bound from the robot's squeeze capacity instead of a multiple of the weight; merge slots on one rigid body (a jaw's two pad spheres) so the sampler stops proposing split-jaw grasps.</p>
+  </section>
+
+  <section class="exp" aria-labelledby="e5">
+    <div class="exp-head"><h2 id="e5">Fingers rotating a ball</h2><span class="pill bad">HW1 fail</span></div>
+    <div class="exp-body">
+      <figure>
+        <img src="gifs/fingers_s2_s12.gif" alt="FingersSphere2dRandomizedHard: Plan B transfer and polish on seed 2, backbone and Plan B polish on seed 12" loading="lazy">
+        <figcaption>FingersSphere2dRandomizedHard, base law. Seed 2: Plan B transfer, then polished. Seed 12: backbone V14 (solves) and Plan B polished (misses).</figcaption>
+      </figure>
+      <div class="facts">
+        <dl class="kv">
+          <dt>Backbone V14</dt><dd>7/24</dd>
+          <dt>Plan B P0</dt><dd>0/24</dd>
+          <dt>Plan B P2</dt><dd>5/24</dd>
+        </dl>
+        <p class="note">Slots here are whole links. Reach sets from sampled finger kinematics rule out the base links, and the LP plans a two-fingertip pinch with a regrasp, with no subgoal. It fails at the hand-off: with friction 0.2 the grasp needs about 3 N of squeeze, which the velocity servos cannot hold while tracking.</p>
+      </div>
+    </div>
+  </section>
+
+  <footer>
+    <span>Run log and full tables: <code>handoff_2026-12-01_pop/NOTES_geo.md</code>. Code: <code>scripts/geo/</code> (wrench_lp.py, wrench_lp3d.py, pop_gen.py, kseed.py, xfer_tool.py, geo_tasks.py, fingers_planb.py). GIFs: <code>render_r2p.py</code> via <code>scripts/geo/render_wrap.py</code>.</span>
+    <span>Not run: the stall-triggered re-plan inside the polish (E7), which waits for approval. The dt 0.02 tool-lift backbones were still running when this page was updated.</span>
+  </footer>
+</div>

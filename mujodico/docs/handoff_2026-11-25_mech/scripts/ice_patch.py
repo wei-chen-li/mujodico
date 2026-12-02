@@ -18,9 +18,12 @@ def icy(mjmodel, mu):
   key = (id(mjmodel), mu)
   if key not in _CACHE:
     m = copy.deepcopy(mjmodel)
-    g = m.geom('table').id
-    m.geom_friction[g, 0] = mu
-    m.geom_priority[g] = 1
+    # 2026-11-30 (pace) ICE_GEOMS=name,name: the environment geoms made slippery (default: the table only).  Block / stack tasks:
+    # ICE_GEOMS=table,cubeB -> the support block's face no longer jams a gripped cube in the exploration model
+    for nm in os.environ.get('ICE_GEOMS', 'table').split(','):
+      g = m.geom(nm.strip()).id
+      m.geom_friction[g, 0] = mu
+      m.geom_priority[g] = 1
     _CACHE[key] = m
   return _CACHE[key]
 
@@ -54,4 +57,4 @@ def apply():
   lifted_shooting_transcription._ice_mu = mu
   trajopt.lifted_shooting_transcription = lifted_shooting_transcription
   _tr.lifted_shooting_transcription = lifted_shooting_transcription
-  print('ice patch:', {'ICE_MU': mu, 'split': split}, flush=True)
+  print('ice patch:', {'ICE_MU': mu, 'split': split, 'geoms': os.environ.get('ICE_GEOMS', 'table')}, flush=True)

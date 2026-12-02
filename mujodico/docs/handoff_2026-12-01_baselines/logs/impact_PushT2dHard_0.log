@@ -1,0 +1,22 @@
+============================================================
+BCD-AuLa (IMPACT) Solver
+============================================================
+Variables: 1970, complementarity pairs: 280, dynamics: 1400, inequality: 1680, fix_point: 10
+Outer    0: dynamics=5.960e-01 inequality=0.000e+00 fix_point=1.192e+00 comp=4.333e-04 comp_res=2.907e-02 | rho_comp=1.000e+00
+Outer    1: dynamics=5.950e-01 inequality=0.000e+00 fix_point=7.961e-01 comp=1.212e-03 comp_res=2.627e-02 | rho_comp=1.100e+00
+Outer    2: dynamics=5.244e-01 inequality=0.000e+00 fix_point=6.093e-01 comp=1.058e-03 comp_res=2.449e-02 | rho_comp=1.210e+00
+Outer    3: dynamics=4.580e-01 inequality=0.000e+00 fix_point=5.019e-01 comp=8.166e-04 comp_res=2.432e-02 | rho_comp=1.331e+00
+Outer    4: dynamics=4.044e-01 inequality=0.000e+00 fix_point=4.310e-01 comp=7.031e-04 comp_res=2.405e-02 | rho_comp=1.464e+00
+Outer    5: dynamics=3.619e-01 inequality=0.000e+00 fix_point=3.795e-01 comp=5.745e-04 comp_res=2.446e-02 | rho_comp=1.611e+00
+Outer    6: dynamics=3.274e-01 inequality=1.803e-10 fix_point=3.398e-01 comp=5.364e-04 comp_res=2.457e-02 | rho_comp=1.772e+00
+Outer    7: dynamics=2.988e-01 inequality=2.498e-04 fix_point=3.078e-01 comp=4.524e-04 comp_res=2.439e-02 | rho_comp=1.949e+00
+Outer    8: dynamics=2.745e-01 inequality=2.172e-09 fix_point=2.813e-01 comp=4.611e-04 comp_res=2.425e-02 | rho_comp=2.144e+00
+Outer    9: dynamics=2.536e-01 inequality=1.407e-09 fix_point=2.589e-01 comp=4.483e-04 comp_res=2.419e-02 | rho_comp=2.358e+00
+Outer   10: dynamics=2.355e-01 inequality=0.000e+00 fix_point=2.396e-01 comp=4.078e-04 comp_res=2.413e-02 | rho_comp=2.594e+00
+Outer   11: dynamics=2.191e-01 inequality=5.869e-05 fix_point=2.224e-01 comp=4.375e-04 comp_res=2.406e-02 | rho_comp=2.853e+00
+Outer   12: dynamics=2.048e-01 inequality=0.000e+00 fix_point=2.074e-01 comp=4.951e-04 comp_res=2.396e-02 | rho_comp=3.138e+00
+Outer   13: dynamics=1.916e-01 inequality=3.454e-09 fix_point=1.938e-01 comp=5.477e-04 comp_res=2.401e-02 | rho_comp=3.452e+00
+Outer   14: dynamics=1.799e-01 inequality=3.932e-09 fix_point=1.817e-01 comp=5.974e-04 comp_res=2.400e-02 | rho_comp=3.797e+00
+Outer   15: dynamics=1.691e-01 inequality=2.593e-05 fix_point=1.705e-01 comp=6.530e-04 comp_res=2.406e-02 | rho_comp=4.177e+00
+Outer   16: dynamics=1.593e-01 inequality=6.541e-04 fix_point=1.605e-01 comp=7.120e-04 comp_res=2.421e-02 | rho_comp=4.595e+00
+{"method": "impact", "label": "impact", "task": "PushT2dHard", "seed": 0, "opts": {"verbose": true, "time_limit": 1500}, "build_s": 1.939292997121811e-05, "first": true, "solve_s": 1537.8444569278508, "info": {"family": "T", "cfg": {"rho_scale": 1.1, "safeguard_factor": 1000000.0, "max_outer_iters": 1000, "outer_tol_h": 1e-05, "outer_tol_g": 1e-05, "outer_tol_comp": 1e-05, "max_inner_iters": 50, "inner_tol_final": 0.001, "newton_max_iter": 200, "newton_tol": 1e-06, "newton_regularization": 5e-05}, "sparse_cost": true, "time_limit": 1500.0, "build_time": 1.7344904327765107, "status": "aborted: RuntimeError: Error in Function::call for 'impact_numeric_0' [CallbackInternal] at .../casadi/core/function.cpp:362:\n.../casadi/core/function_internal.cpp:3807: Failed to evaluate 'eval_dm' for impact_numeric_0:\n.. -> last GN iterate", "converged": false, "timed_out": true, "wall_solve": 1501.0238352236338, "jacobian_evals": 686, "own_dyn_defect_max": 0.15029884697284457, "own_x0_err": 0.1513505852115089, "own_comp_max": 0.024240164343509694, "own_comp_neg": 0.024240164343509694, "plan_goal": 2.0833272485893027e-14, "plan_metric": 2.0833272485893027e-14, "u_clip_max": 3.6449582934139357e-06, "finite": true}, "r_T": 3.161307754685005, "r_H": 3.161307754685005, "finite": true, "held_task": false, "r": 3.161307754685005, "success": false, "r_T_half": 3.161307754685005, "r_H_half": 3.161307754685005, "r_half": 3.161307754685005, "robust": false, "wall": "2026-12-01 21:57:26"}

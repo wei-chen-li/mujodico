@@ -1,0 +1,383 @@
+%=====================================================================
+\section{Method}
+\label{sec:method}
+%=====================================================================
+
+\subsection{Overview: verified proposals}
+\label{sec:overview}
+
+The method maintains an \emph{incumbent} $\inc$, the best control sequence verified so far, and its true goal error $\rinc = r(\inc)$. Proposals come from two solvers applied to \cref{prob:lms}:
+\begin{itemize}[leftmargin=*,nosep]
+\item an interior-point method whose iterates violate the dynamics and consistency constraints, which we use to \emph{explore}, i.e., to discover contacts (\cref{sec:explore}); and
+\item a feasibility-driven DDP method on the lifted variables whose iterates are, after the first few, exact rollouts of the smoothed model, which we use to \emph{refine} (\cref{sec:lfddp}).
+\end{itemize}
+Every proposal is \emph{verified}: its controls are rolled out under $\ftrue$, and the result replaces the incumbent if its true goal error is lower.
+
+\begin{definition}[Verification]
+\label{def:readout}
+Given a candidate control sequence $U$ (and, optionally, a reference trajectory $\bar X$ with feedback gains $K_{0:T-1}$), the open-loop verification is $\Ver(U) = r(U)$. The closed-loop verification tracks $\bar X$ under the true dynamics:
+\begin{equation}
+\label{eq:cl}
+x_0 = \hat x_0, \qquad u'_t = \Pi_\U\big(u_t + K_t (x_t - \bar x_t)\big), \qquad x_{t+1} = \ftrue(x_t, u'_t),
+\end{equation}
+and returns the \emph{applied} controls $U' = (u'_0, \dots, u'_{T-1})$ together with $r(U')$. The incumbent update is
+\begin{equation}
+\label{eq:incumbent}
+\inc \gets \arg\min\{ r(\inc),\, r(U),\, r(U') \}.
+\end{equation}
+\end{definition}
+
+Note that the applied controls of a closed-loop verification are an open-loop plan: since $\ftrue$ is deterministic, executing $U'$ open-loop from $\hat x_0$ reproduces the tracked trajectory exactly. This is why feedback may be used to \emph{find} a plan without changing what a plan \emph{is}.
+
+\begin{proposition}[Monotonicity and exactness]
+\label{prop:mono}
+Let $\inc_k$ be the incumbent after the $k$-th verification. Then $r(\inc_k)$ is nonincreasing in $k$, and the controls returned by the method satisfy $r(U_{\mathrm{ret}}) = \min_k r(\inc_k)$, where $r(U_{\mathrm{ret}})$ is the goal error of executing $U_{\mathrm{ret}}$ open-loop under $\ftrue$ from $\hat x_0$.
+\end{proposition}
+\begin{proof}
+By \cref{eq:incumbent}, the incumbent is replaced only by a sequence with a lower true goal error; a closed-loop candidate is recorded by its applied controls, whose open-loop execution is the same trajectory. Across LPEC rounds (\cref{sec:lpec}) the best incumbent of all rounds is kept. The returned controls are the final incumbent.
+\end{proof}
+
+In words, no rule of the method, including coarsening the model, perturbing the model's normals or masses during discovery, or taking a step that worsens the true goal error, can make the returned plan worse. These rules decide only where computation is spent. This is what allows the discovery phase to plan against a deliberately wrong model (\cref{sec:homotopy}): the verifier never changes. For held tasks, every occurrence of $r$ in \cref{eq:incumbent} is replaced by $r_H$ (or $r_{H,\mathrm{r}}$), and \cref{prop:mono} holds for that metric (\cref{sec:held_method}).
+
+\paragraph{Structure.} \Cref{alg:main} states the whole method. It consists of a discovery phase (\cref{sec:first}), possibly on a perturbed model (\cref{sec:homotopy}); a refinement phase with one-sided model management (\cref{sec:oneside}); and two nested searches that re-open the solve when refinement fails: fidelity cycles (\cref{sec:cycles}) and LPEC rounds (\cref{sec:lpec}). Both searches are instances of one backtracking schema (\cref{alg:search}, \cref{sec:search}).
+
+\begin{figure}[t]
+\centering
+\fbox{\begin{minipage}{0.96\linewidth}
+\small
+\refstepcounter{algo}\label{alg:main}\textbf{Algorithm \thealgo: Verified contact-implicit planning (top level).}\quad Input: $\hat x_0$, $x_g$, $T$, true model $\M$, optional discovery model $\tilde \M$ (or a ramp of them). Output: $\inc$ with $\rinc = r(\inc)$.
+\begin{enumerate}[nosep,leftmargin=2em,label=\arabic*:]
+\item $\inc \gets 0$ (all-zero controls; $u = 0$ holds the start pose); $r_0 \gets r(\inc)$
+\item $(Z_{\mathrm{w}}, \mathit{responded}) \gets \textsc{Discover}(\inc, \sigma_0; \M, \tilde\M)$ \hfill (\cref{sec:first,sec:homotopy}; updates $\inc$ by verification)
+\item $\inc \gets \textsc{Refine}(Z_{\mathrm{w}}, \sigma_0)$ \hfill (\cref{sec:lfddp,sec:oneside})
+\item $\inc \gets \textsc{Search}\big(\inc,\ (\sigma_0 10^{-k})_{k = 0}^{K_\sigma - 1},\ T_1,\ \textit{reset} = 0,\ F = K_\sigma,\ B = V\big)$ \hfill (fidelity cycles, \cref{sec:cycles})
+\item $\inc \gets \textsc{Search}\big(\inc,\ (\Delta_0\, 2.5^{-k})_{k \ge 0},\ T_2,\ \textit{reset} = \mathrm{id},\ F = 3,\ B = R_L\big)$; stop if $\B(\inc) = \emptyset$ \hfill (LPEC, \cref{sec:lpec})
+\item \textbf{return} $\inc$ \hfill (every step stops early once $\rinc \le \etastop$)
+\end{enumerate}
+Trials:
+\begin{itemize}[nosep,leftmargin=2em]
+\item $T_1(U, \sigma) = \textsc{Refine}(\textsc{Explore}(U, \sigma;\ \textit{closed-loop verification, Gauss--Newton, response-gated}), \sigma)$, with the barrier reset to $\mu_0$ and $b \gets 0$.
+\item $T_2(U, \Delta)$: the better of $U$ and lines 2--4 run from $U + \textsc{Lpec}(U, \Delta)$, with line 2 replaced by a coarse exploration at $\sigma_0$ on $\M$.
+\end{itemize}
+\end{minipage}}
+\end{figure}
+
+%---------------------------------------------------------------------
+\subsection{Exploration: the lifted interior-point method}
+\label{sec:explore}
+%---------------------------------------------------------------------
+
+The exploration step runs IP-PAS \cite{li2027lifted}, a primal-dual interior-point method that follows IPOPT's globalization (filter line search, inertia correction, feasibility restoration) and solves each Newton system with parallel associative scans in $O(\log T)$ depth, on \cref{prob:lms} at a fixed level $\sigma$ and a fixed model. Its Lagrangian is
+\begin{multline}
+\label{eq:lag}
+\Lag = \textstyle\sum_t \ell(x_t, u_t) + 10^b \ell_T(x_T) + \pi_0^\top(\hat x_0 - x_0) + \sum_t \pi_{t+1}^\top\big(\fint(x_t, u_t, \Lambda_t) - x_{t+1}\big) \\
++ \textstyle\sum_t \beta_t^\top\big(\Lambda_t - \Phi_\sigma(x_t, u_t)\big) - \sum_t z_t^\top g(x_t, u_t, \Lambda_t),
+\end{multline}
+where $\pi$, $\beta$, $z$ are the multipliers of the dynamics, consistency, and inequality rows, and $g \ge 0$ collects \cref{eq:lms_ineq}, handled with a log barrier of weight $\mu$.
+
+\paragraph{Curvature.} The Hessian of $\Lag$ contains second derivatives of the contact solve $\Phi_\sigma$, which are expensive (they differentiate an implicitly defined solution twice) and, empirically, harmful: with the consistency curvature, circle pushing never discovers contact (0/5). We therefore use
+\begin{equation}
+\label{eq:hess}
+H_h = \nabla^2 \ell + h \textstyle\sum_t \nabla^2_{(x_t, u_t, \Lambda_t)} \big(\pi_{t+1}^\top \fint(x_t, u_t, \Lambda_t)\big), \qquad h \in [0, 1],
+\end{equation}
+i.e., the cost curvature plus a weight $h$ of the dynamics curvature. Since $\fint$ is affine in $\Lambda$, the dynamics curvature contains no contact solve; it consists of the configuration dependence of $M_e$, of $J(q)^\top \Lambda$, and of the integrator, which is the directional information that \cref{sec:why_lifting} relies on. We use $h = 1$ in the discovery phase and in the exploration calls of refinement, and $h = 0$ (Gauss--Newton) in fidelity-cycle explorations (\cref{sec:cycles}). The discovery phase needs $h = 1$: with $h = 0$, capsule lifting discovered no grasp in 20 of 20 instances (\cref{sec:capsule}).
+
+\paragraph{Iterates are proposals, not solutions.} The interior-point iterates violate \cref{eq:lms_dyn,eq:lms_cons}: the impulses may anticipate contacts that the states have not reached, which is what makes discovery possible. We found that the method almost never solves a barrier subproblem to tolerance within its iteration caps (in 78 traced solves on a regrasping task, $\mu$ never changed in 100--150 iterations, and the consistency residual stayed between 1 and 20). We therefore treat it as a proposal generator: every $m_{\mathrm{v}} = 5$ iterations we verify its current controls (\cref{def:readout}). For hands and grippers the barrier weight is $\mu = 10^{-3}$ throughout an exploration; for pushing tasks it is $0.1$.
+
+\paragraph{Closed-loop verification from an infeasible iterate.} On long pushes, the open-loop replay of an interior-point iterate under $\ftrue$ drifts away from the iterate's states within a few strokes and shows no progress even when the iterate has found a better contact sequence. The interior-point method provides no feedback gains, so we compute them. Let $(\bar x_t, \bar u_t, \bar\Lambda_t)$ be the iterate and let $A_t, B_t$ be the linearization of the smoothed model at that iterate (\cref{eq:lin}). The time-varying LQR gains
+\begin{equation}
+\label{eq:tvlqr}
+K_t = -(\tilde R + B_t^\top P_{t+1} B_t)^{-1} B_t^\top P_{t+1} A_t, \qquad P_t = \tilde Q + A_t^\top P_{t+1} (A_t + B_t K_t), \qquad P_T = \tilde P,
+\end{equation}
+with $\tilde Q = \diag(I_{n_q}, 0.1 I_{n_v})$, $\tilde R = 10^{-2} I$, $\tilde P = 10 \tilde Q$, define the closed-loop verification \cref{eq:cl} with $\bar X$ the iterate's states. The candidate is the better of the open-loop and the closed-loop verification. We use closed-loop verification in fidelity-cycle explorations (\cref{sec:cycles}). In the discovery phase it made the pen worse (0/2) and gave a gain within noise on the cube (+2 of 40 at twice the time), so the discovery phase uses open-loop verification.
+
+%---------------------------------------------------------------------
+\subsection{Refinement: feasibility-driven DDP on the lifted variables}
+\label{sec:lfddp}
+%---------------------------------------------------------------------
+
+After an exploration we refine with a feasibility-driven DDP method on the lifted variables (LFDDP). Let $(X, U, \Lambda)$ be the iterate, with dynamics gaps $\bar f_{t+1} = \fint(x_t, u_t, \Lambda_t) - x_{t+1}$ and consistency gaps $\bar h_t = \Lambda_t - \Phi_\sigma(x_t, u_t)$.
+
+\paragraph{Exact elimination of the impulse step.} Since $\partial \bar h_t / \partial \Lambda_t = I$, the linearized consistency constraint determines the impulse step exactly:
+\begin{equation}
+\label{eq:elim}
+\delta \Lambda_t = \Phi_x\, \delta x_t + \Phi_u\, \delta u_t - \bar h_t .
+\end{equation}
+Substituting it into the linearized dynamics gives a standard linear system in the state and control steps:
+\begin{equation}
+\label{eq:lin}
+\delta x_{t+1} = A_t\, \delta x_t + B_t\, \delta u_t + a_t, \qquad A_t = f_x + f_\Lambda \Phi_x, \quad B_t = f_u + f_\Lambda \Phi_u, \quad a_t = \bar f_{t+1} - f_\Lambda \bar h_t,
+\end{equation}
+where $f_x, f_u, f_\Lambda$ are the Jacobians of $\fint$ and $\Phi_x, \Phi_u$ those of $\Phi_\sigma$, all at the iterate. In words, $A_t$ and $B_t$ are the Jacobians of the smoothed dynamics $f_\sigma$, obtained without differentiating through a rollout, and the affine term $a_t$ carries the gaps.
+
+\paragraph{Backward pass.} We solve the resulting linear-quadratic subproblem with a Riccati recursion, Gauss--Newton cost curvature, a projected-Newton box QP for the control bounds at every stage, and Levenberg--Marquardt regularization whose update is tied to the accepted step size (a full step decreases it, a short one increases it). The contact attraction of \cref{eq:lms_cost} is kept as a log barrier of weight $\mu_0$ on each contact's \emph{normal} impulse $\nu_i(\gamma_t) = \mathbf 1^\top \gamma_{t,i}$, mapped through \cref{eq:elim}. We place it on the normal impulse rather than on every pyramid edge because a sliding contact carries exactly zero force on some edges, where an edge barrier is undefined. On a consistent trajectory the pull of this barrier is $\mu_0 \nabla\phi/\phi$, independent of the smoothing.
+
+\paragraph{Forward pass with gap contraction.} For a step size $\alpha$,
+\begin{equation}
+\label{eq:fwd}
+\hat u_t = \Pi_\U\big(u_t + \alpha k_t + K_t (\hat x_t - x_t)\big), \quad \hat\Lambda_t = \Phi_\sigma(\hat x_t, \hat u_t) + (1 - \alpha) \bar h_t, \quad \hat x_{t+1} = \fint(\hat x_t, \hat u_t, \hat \Lambda_t) - (1 - \alpha) \bar f_{t+1},
+\end{equation}
+where $k_t, K_t$ are the feedforward and feedback terms of the Riccati recursion. In words, a step keeps a fraction $1 - \alpha$ of every gap, so that a full step closes all gaps, and from a consistent start every iterate is an exact rollout of the smoothed model. Step sizes $\alpha \in \{1, 0.5, 0.25, 0.1, 0.03\}$ are evaluated in parallel (on separate CPU devices); we accept the largest that decreases the cost, or the cost plus $\nu_g \|\text{gaps}\|_1$ while gaps remain. Every other accepted iteration is verified both open-loop and in closed loop with the DDP gains $K_t$; the better is the candidate.
+
+\paragraph{Why two solvers.} We tried to replace the pair by one method. A gap-carrying lifted DDP forward pass was productive in 0\% of the explorations in which the interior-point method was productive in 39\% (its gaps grew like $500\alpha^2$, and the primal barrier jammed). Conversely, coarsening the model inside the feasible phase never discovered a new face on T-pushing: the feasible phase keeps its iterates consistent, and it is the interior-point method's freedom to violate consistency that makes discovery possible (\cref{sec:why_lifting}). We therefore keep an infeasible method for exploration and a feasible method for refinement.
+
+%---------------------------------------------------------------------
+\subsection{The discovery phase: response-based patience and a consistent warm start}
+\label{sec:first}
+%---------------------------------------------------------------------
+
+The discovery phase is the first exploration of a run. It starts from $\inc = 0$, lifted as $(X^{\sigma_0}(0), 0, \Phi_{\sigma_0}(X^{\sigma_0}(0), 0))$, i.e., the zero-control rollout of the smoothed model with its consistent impulses. It is the most important call of the method for tasks whose true dynamics responds only after a contact configuration has been assembled, such as a grasp: before both jaws are on the object, nothing the robot does moves the true goal error. We found three problems with the rule inherited from pushing tasks, each by instrumenting the discovery phase on capsule and cube lifting.
+
+\paragraph{The stall rule ends discovery before the true dynamics can respond.} The inherited rule ends an exploration $S = 20$ iterations after the last improvement of the incumbent. On the capsule, the exploration reaches a \emph{two-sided pre-grasp} (\cref{def:pregrasp}) by sliding both pads around the object over 30--80 iterations, while the plan's own cost hardly changes; the stall rule stopped most explorations before the slide finished. Seeds whose slide was short were exactly the ones solved.
+
+\begin{definition}[Two-sided pre-grasp]
+\label{def:pregrasp}
+An iterate of the discovery phase is a two-sided pre-grasp of a parallel gripper if both jaws' pads are within 6\,mm of the object, the \emph{opposition} $-\langle \mathbf n_L, \mathbf n_R \rangle$ of the two pads' true contact normals is at least 0.3 (1 means exactly opposed), and the iterate is feasible enough to be trusted: the interior-point method is in normal mode (not feasibility restoration) and its primal infeasibility is below 0.05.
+\end{definition}
+
+To let the slide finish, we gate the patience of discovery on the response of the true dynamics.
+
+\begin{definition}[Response and response guard]
+\label{def:response}
+Let $r_0$ be the true goal error at the start of the exploration. The true dynamics has \emph{responded} once
+\begin{equation}
+\label{eq:response}
+\rinc < (1 - \tau_g)\, r_0 .
+\end{equation}
+Under the response guard, before a response, only the cap $C_1$ ends the exploration, and the ratio test \cref{eq:ratio} is disabled. After a response, the exploration ends after $S$ iterations without a $\tau_d$-relative improvement of $\rinc$, counted from the last such improvement, or at the cap.
+\end{definition}
+
+In words, as long as nothing the plan does has moved the true system by a meaningful fraction, iteration count alone is no evidence that the exploration is stuck. The threshold $\tau_g$ matters. With $\tau_g = \tau_d = 0.05$, most cube explorations were stopped 20 iterations after a spurious response: when the two pads reach the two vertical edges of the near face they pinch the cube slightly, which lowers both the plan's and the true goal error by 5--8\% (a 3\,mm lift) without any path to a grasp. A meaningful response threshold $\tau_g = 0.3$ raised the number of cube explorations that reached a two-sided pre-grasp from 4 to 15 of 20. The cap $C_1$ is 160 iterations by default (330 in the two-stage grasping recipe, \cref{sec:homotopy}); iterations of the discovery phase beyond the ordinary exploration cap do not count against the run's total budget.
+
+\paragraph{The warm start must be a consistent trajectory.} When the discovery phase ends without a response, the incumbent is still the zero-control plan, and refining from it discards everything the exploration found. Refining from the exploration's last iterate is not better: the iterate is a hover with dynamics gaps (pads 1--3\,mm from the object, carrying lifted impulses that the law does not support), the task cost is flat there, and LFDDP ``converges'' at once. We therefore pass to refinement a \emph{dynamically consistent} trajectory derived from the iterate:
+\begin{equation}
+\label{eq:handoff}
+Z_{\mathrm w} = \begin{cases}
+\text{the incumbent } \inc, & \text{if the true dynamics responded}, \\
+\Sim_\sigma(\bar U_{\hat k}) \doteq \big(X^\sigma(\bar U_{\hat k}),\ \bar U_{\hat k},\ \Phi_\sigma(X^\sigma(\bar U_{\hat k}), \bar U_{\hat k})\big), & \text{otherwise},
+\end{cases}
+\end{equation}
+where $\bar U_k$ are the controls of verified iterate $k$ and $\hat k$ is the last iterate. In words, without a response we pass to refinement the smoothed model's own simulation of the iterate's controls, which is exactly consistent and therefore a valid starting point for a feasible method, and which keeps the near-contact configuration that the exploration found whenever the smoothed model reproduces it. In the two-stage grasping recipe we use instead the \emph{plan-best} iterate, $\hat k = \max\{k : p_k \le 1.005 \min_j p_j\}$ with $p_k$ the plan goal error of iterate $k$; there, stage 2 of discovery has already re-simulated it (\cref{sec:homotopy}). With the consistent warm start, 11 of 13 two-sided pre-grasps that the cube exploration passed on were converted into a pinch by LFDDP.
+
+\paragraph{Re-projection after a failed restoration.}
+\label{sec:reproject}
+On the cube, 24 of 40 discovery phases entered the interior-point method's feasibility restoration phase, and 23 of those never returned a feasible iterate (\cref{sec:homotopy} explains why). The restoration phase keeps the dynamics rows hard and takes steps of norm $10^2$--$10^4$; once it starts, the remainder of the exploration is wasted. We therefore re-project: let $k_g$ be the last verified iterate in normal mode whose dynamics defect under the exploration's model is below a tolerance (or, if none, the last normal-mode iterate, or else zero controls). If the method is found in restoration mode, or has stopped by itself, with at least 10 iterations left before the cap, we restart it from $\Sim_\sigma(\bar U_{k_g})$ with a fresh filter and barrier, at most $N_{\mathrm{rp}} = 8$ times per exploration. In words, we throw away the infeasible iterate and restart from the smoothed model's simulation of the last good controls. In a unit test on four cube instances whose explorations all failed early, re-projection kept all four feasible to the cap, and two reached a two-sided pre-grasp; in the full method its effect on success was within noise (+1 to +2 of 40, \cref{sec:cube}).
+
+%---------------------------------------------------------------------
+\subsection{Discovery-stage model perturbations}
+\label{sec:homotopy}
+%---------------------------------------------------------------------
+
+The response guard and the consistent warm start let the discovery phase finish what it starts. On a flat-faced object, however, the discovery phase does not start the right thing. This section describes the changes we make to the model that the discovery phase plans against, each motivated by a mechanism we measured, and the two-stage structure that confines them to discovery. Precisely, the discovery phase plans on a \emph{perturbed model} $\tilde\M$ that differs from the true model $\M$ only in (i) the contact normals of robot--object pairs, (ii) the object's mass or rotational inertia, and (iii) the effort weights of the stage cost; the geometry, the gaps, the friction, and the task cost are those of $\M$. Throughout, the verifier and every later phase use $\M$, and \cref{prop:mono} guarantees that the returned plan is judged on $\M$. \Cref{fig:normals,fig:acq,fig:schedule,fig:iterates,fig:census} in \cref{sec:results} visualize each perturbation and its effect.
+
+\paragraph{Mechanism 1: on a flat face, the barrier pull has no path around the object.} The discovery phase on a grasping task is a barrier-driven drift on a flat cost. In traced cube explorations the interior-point objective stayed constant to four digits from iteration 5 until the pads squeezed, $\mu = 10^{-3}$ on every row, the inertia correction was active on 98--100\% of iterations, and near contact the gaps closed by about 5\,$\mu$m per iteration. What moves the pads is the barrier on the lifted normal impulses: each robot sphere is pulled toward \emph{its own} nearest point of the object with a pull of order $\mu/(\epsilon + \phi)$, and the task cost only resists the resulting net push on the object. On a round object (the capsule), the two pads first land on the near side, but as a pad moves along the surface its contact normal rotates, and the two pads slide to opposite sides over 30--80 iterations while the net horizontal pad force stays small (at most 0.09\,N, while the total pad force grows from 0.02 to 0.37\,N and the fraction of force that pushes falls from 0.9 to 0.17). On a flat face the contact normal does not change along the face, so there is no such descent path: in about 25 seed-runs, cube explorations never ended two-sided, including runs with the cube centred laterally in front of the gripper (\cref{fig:iterates}b).
+
+\paragraph{Perturbation 1: normal blending toward the round core.} We blend, in the discovery model only, the contact normal of each robot--object pair toward the normal the pair would have if the object were round, while keeping the true gap and contact point. For a robot sphere with centre $p$ and radius $r_s$ against a box with centre $c$, rotation $R_b$, and half-sizes $\mathbf h \in \R^3$, let $p_\ell = R_b^\top (p - c)$ be the sphere centre in the box frame and $\mathbf n^{\mathrm{true}}_\ell$ the true outward normal (box frame). We define:
+\begin{equation}
+\label{eq:ncore}
+\mathbf h_{\mathrm{core}} = \mathbf h - \min_k h_k\, \mathbf 1, \qquad \mathbf n^{\mathrm{round}}_\ell = \unit\big(p_\ell - \clip(p_\ell, -\mathbf h_{\mathrm{core}}, \mathbf h_{\mathrm{core}})\big), \qquad \mathbf n^{W}_\ell = \unit\big((1 - W)\, \mathbf n^{\mathrm{true}}_\ell + W\, \mathbf n^{\mathrm{round}}_\ell\big).
+\end{equation}
+In words, the \emph{core} of the box is the segment (or point) left after shrinking every half-size by the smallest one; the round normal points from the nearest point of the core to the sphere, which is the normal of the rounded object whose skeleton is the core; and $W \in [0, 1]$ blends between the two. For a cube, $\mathbf h_{\mathrm{core}} = 0$ and $\mathbf n^{\mathrm{round}}$ is the direction from the cube's centre to the sphere centre, i.e., the normal of a ball; for a bar it is the radial direction from the bar's axis segment, i.e., the normal of a capsule. The pair's contact frame is built from $R_b \mathbf n^W_\ell$, and its gap $\phi$ is the true signed distance. Only pairs whose sphere belongs to an actuated robot body are blended; object--table and object--object pairs keep their true normals. We also move the contact point onto the line through the sphere centre along the blended normal, at the middle of the gap,
+\begin{equation}
+\label{eq:ncorep}
+p_c = p - (r_s + \tfrac12 \phi)\, R_b \mathbf n^{W}_\ell ,
+\end{equation}
+so that, for $W = 1$ on a cube, the blended force passes through the cube's centre, as it would on a sphere; without it, the radial force applied at the true contact point misses the centre by up to 4\,mm and exerts a torque that no ball would exert. \note{Sign convention of \cref{eq:ncorep} to be checked against the collider (normal pointing from object to sphere here).}
+
+We need the blended normal for the slide of Mechanism 1: as a pad moves along a face, its blended normal now rotates, as on a ball, and the barrier pull acquires a component around the object (\cref{fig:normals}). We keep the true gap and contact point because the alternative, rounding the shape itself, discovers grasps of the rounded object whose plans strike the true cube's corners (in a matched experiment, 7/20 discoveries on the rounded model, of which 1 survived the switch to the true model). Blending only horizontally (an upright-cylinder normal) gave 17--18 of 40 two-sided pre-grasps against 24 for the full blend, and blend weights $W > 1$ reversed the planning normal at every vertical edge.
+
+\paragraph{Mechanism 2: the jaws close early, and the thumb never closes.} With true normals, both jaws close during the approach, before the object is between them (14 of 20 cube explorations ended with both jaws closed to under 10\,mm on one face). The reason is the same per-pair barrier pull: a jaw is its pad's private degree of freedom, and closing it is the cheapest way to bring the pad closer to its nearest feature. Nothing in the task pays for this, because the effort term is too weak to resist: closing a jaw by 0.04\,m (nearly its full range) costs $R_{jj}\, 0.04^2 = 1.6 \cdot 10^{-4}$ per stage against a barrier unit of $\mu = 10^{-3}$. Jaw collapse explained 15 of the 20 failures of the unperturbed two-stage blend, and it was concentrated in instances where the gripper approaches the cube face-on (11 of the 15). On the Allegro hand we found the opposite imbalance: in 5 of the 6 analysed discovery failures that never pinched, the thumb could reach the bar from where the plan left the wrist (minimum thumb--bar gap over 3000 random thumb configurations between $-8.3$ and $+2.2$\,mm), but it stayed 11--37\,mm away, unblocked and with its command equal to its position: it simply never closed.
+
+\paragraph{Perturbation 2: an actuator effort band in barrier units.} Both observations are explained by one quantity. We define the \emph{acquisition ratio} of actuator $j$:
+\begin{equation}
+\label{eq:acq}
+a_j = \frac{\mu}{R_{jj}\, (\bar u_j - \underline u_j)^2}.
+\end{equation}
+In words, $a_j$ is the number of full-range traversals of actuator $j$ that one barrier unit pays for, per stage; a large $a_j$ means that the contact barrier can move actuator $j$ across its range almost for free, and a small $a_j$ means that the barrier's attraction will be paid for by other, cheaper actuators. Computed from the models (\cref{fig:acq}), the gripper's jaws have $a_j = 5.54$, its wrist height 1.12, its horizontal wrist translations 0.28, and its wrist rotations 0.098, 0.098, and 0.024; on the Allegro hand on a wrist, the wrist height has 0.73, the horizontal wrist translations 0.156, the finger bases 0.113, and the thumb joints 0.015--0.078. The jaws are thus the cheapest way to approach contact on the gripper, and the wrist, not the thumb, is the cheapest way on the Allegro hand. During discovery explorations only, we rescale the effort weights into a band:
+\begin{equation}
+\label{eq:effort}
+R_{jj} \gets R_{jj} \cdot \max\big(1,\ a_j / a_{\max}\big) \cdot \min\big(1,\ a_j / a_{\min}\big), \qquad j \in \mathcal{J}_{\mathrm{band}},
+\end{equation}
+so that no selected actuator's full-range motion costs less than $\mu / a_{\max}$ or more than $\mu / a_{\min}$ barrier units per stage (we use $a_{\max} = 0.1$, and $a_{\min} = 0.3$ when the lower end is used). In words, the barrier may still pull a pad toward contact, but it may no longer do so by closing a jaw for free, and it is no longer prevented from closing a thumb by an effort weight that is large compared with the barrier. For the gripper, the upper end raises the jaw weights by about $55\times$, the wrist-height weight by about $11\times$, and the horizontal wrist weights by about $2.8\times$; the lower end applied to the Allegro thumb multiplies its effort weights by 0.05--0.26. We apply the upper end either to all actuators or to the jaw actuators only (\emph{jaw band}); the jaw-only form is the better one on the cube and the all-actuator form on the capsule (\cref{sec:cube}). The lower end has been tested only on the thumb of the Allegro hand, with inconclusive results (\cref{sec:beyond}). The rule is stated in units of the barrier, not as a hand-tuned weight, so it transfers across actuators; we note, however, that it is a change of the discovery-stage cost weighting, and that $\mathcal{J}_{\mathrm{band}}$ names actuators (\cref{sec:discussion}). The all-actuator form passed the regression set at the same median time but 1.12$\times$ the total time (\cref{sec:gate}), so it is a task-class option rather than a default.
+
+\paragraph{Mechanism 3: stiff object rotation breaks the interior-point method.} In 47 of 49 restoration entries we inspected, the largest constraint violation just before entry was the dynamics row of the cube's \emph{angular} velocity; the contact rows were 10--100 times smaller. The cube's rotational inertia is $4.2 \cdot 10^{-5}$\,kg\,m$^2$, so with $\delta t = 0.05$\,s a torque imbalance of 1\,mN\,m is a velocity defect of 1.2\,rad/s in one step, and pad forces of 0.2\,N at millimetre lever arms reach that. The defect spiked to about 1 every few iterations and recovered, until one spike did not; the line search then failed with 13--17 backtracks, and the method entered a restoration phase from which it did not return. Removing the blur-induced torque (\cref{eq:ncorep}) did not change the restoration count (32 vs.\ 28 of 40 entries), so the stiffness, not the blend, is the cause.
+
+\paragraph{Perturbation 3: a light (or rotationally heavy) planning object.} In the discovery model we scale the object's mass by $s_m = 0.3$ and keep its rotational inertia, or alternatively scale its rotational inertia by $s_I = 10$ and keep its mass. Both make the discovery model's dynamics better conditioned and give a two-sided pre-grasp a cost signal. With the true mass, a hovering pre-grasp earns almost nothing, since the pads' smoothed forces can barely hold the 0.98\,N cube by friction; with the lighter planning cube an opposed squeeze lifts it at once, while a one-sided push still cannot lift it (it needs the table's friction, which a lifted cube does not have). The rotational-inertia scale directly removes the stiffness of Mechanism 3 (restoration entries fell from 28 to 6 of 40). Combined with the jaw band and \cref{eq:ncorep}, the light planning cube produced a feasible two-sided pre-grasp in 40 of 40 discovery phases, with 6 restoration entries (\cref{fig:census}).
+
+\paragraph{Perturbation 3': a mass ramp.} For the Allegro bar we use the opposite direction: a planning bar that is first much heavier and then gradually reaches its true mass. Precisely, the discovery phase runs a sequence of stages with object mass scales $s_m^{(1)} > s_m^{(2)} > \dots > 1$ and iteration lengths $K^{(1)}, K^{(2)}, \dots$, each stage starting from the previous stage's model's simulation of its plan-best controls (as stage 2 below); we use $(100, 160), (10, 100)$, followed by the true model (\cref{fig:schedule}). We need the heavy start because with the true bar mass, half of the Allegro discovery phases stopped the wrist 36--60\,mm short, with the thumb kinematically out of reach; a $100\times$ heavier planning bar cannot be pushed away, so the fingers and the thumb close around it (opposed thumb and fingers in 9/10 true rollouts against 0/10). We need the ramp because jumping from $100\times$ directly to the true mass loses that pre-grasp: against an immovable object pressing is free, the plan presses hard, and the true bar, $100\times$ lighter, is shoved 40--85\,mm at the switch. The intermediate $10\times$ stage keeps the pinch while the forces come down to a level the true bar survives (\cref{sec:beyond}).
+
+\paragraph{The two-stage discovery phase.} The perturbations above must be confined to discovery. Rounded shapes, normal blends, and modified masses all produce plans that are wrong for the true object, and using the modified inertia in every planning model cost 6 solves (24/40 against 30/40, \cref{sec:cube}). We therefore split the discovery phase into two stages:
+\begin{enumerate}[leftmargin=*,nosep]
+\item \emph{Stage 1} runs the interior-point method on the discovery model $\tilde\M$ (blend weight $W$, object mass scale $s_m$ or inertia scale $s_I$, effort band \cref{eq:effort}) at level $\sigma_0$, from the zero-control rollout, until iteration $K_1 = 320$ or until the method stops by itself, with the response guard and re-projection of \cref{sec:first}. Verification is, as always, by $\ftrue$ on $\M$.
+\item \emph{Stage 2} restarts the interior-point method on the true model $\M$ (true normals, true mass) from $\Sim^{\M}_{\sigma_0}(\bar U_{\hat k})$, the true-model smoothed simulation of the stage-1 plan-best controls, for at most $N_2 = 100$ iterations, still with the effort band.
+\end{enumerate}
+The warm start for refinement then follows \cref{eq:handoff}. All later phases (LFDDP, fidelity cycles, LPEC) plan on $\M$ with true normals. We restart stage 2 from a simulation, rather than from the stage-1 iterate, for the same reason as the consistent warm start: the model changes, so the stage-1 iterate is not consistent with the stage-2 model. Leaving stage 1 early, as soon as the plan responds by 20\%, lost 9 solves (22/40 against 31/40). A mass ramp is the same structure with more than one perturbed stage.
+
+\paragraph{What the perturbations do not do.} The discovery model changes physical parameters of the object (its contact normals and mass) and the weighting of actuator effort. It adds no cost term that rewards contact, reach, closure, or any geometric relation between the robot and the object, and it prescribes no contact sequence. We tried such terms (a soft force-closure cost, a centroid reach term), and although they raised cube-lift success, they caused juggling plans and broke other tasks (\cref{sec:negatives}). We also tried perturbations that did not survive (\cref{sec:negatives,sec:beyond}): an immovable ($100\times$) object made the jaws reach a two-sided pre-grasp on every gripper task, including stacking and carrying, but made pressing free, so the true object was shoved at the switch; a cap $\bar F$ on robot--object normal forces in the discovery model (to make pressing cost something again) and a high-friction (``sticky'') table, which removes the pushing local minimum of stacking, did not produce grasps on their own.
+
+%---------------------------------------------------------------------
+\subsection{Refinement with one-sided model management}
+\label{sec:oneside}
+%---------------------------------------------------------------------
+
+The refinement call $\textsc{Refine}(Z, \sigma)$ runs LFDDP from a warm start $Z$ at level $\sigma$ and manages the model at \emph{model-change events}: LFDDP converges (no acceptable step, or an expected decrease below tolerance), stalls ($S$ iterations without a new incumbent; after the first fidelity cycle, without a $\tau_d$-relative decrease of $\rinc$), or the ratio test fires. At each event it applies two tests.
+
+\paragraph{Accuracy test.} The smoothed model at level $\sigma$ is accurate enough at the incumbent if
+\begin{equation}
+\label{eq:acc}
+\big| J_\sigma(\inc) - J_{\smin}(\inc) \big| \le \kappa\, \rinc .
+\end{equation}
+In words, the smoothing changes the predicted outcome of the incumbent by less than a fraction $\kappa$ of the distance that remains to the goal. If \cref{eq:acc} fails, we sharpen, $\sigma \gets \sigma/10$, and multiply the barrier by $0.1$. Otherwise the smoothed model's own optimum is the problem, and we raise the terminal weight, $b \gets b + 1$ (at most twice). We compare against the finest smoothed model rather than against $\ftrue$ because $\ftrue$ may contain forces that no smoothing level models; a test against $\ftrue$ would sharpen on errors that sharpening cannot remove. When both tests are exhausted, refinement runs at most two explorations at the current model and then returns. A budget stop short of $\etas$ also returns.
+
+\paragraph{Ratio test.} Let $p$ be the plan goal error of the current iterate (the goal error of its own terminal state), $r$ its verified goal error, and $\underline p$, $\underline r$ the best values of each since the last model change. The test fires if
+\begin{equation}
+\label{eq:ratio}
+\underline p - p > \tau_d\, \underline p \qquad \text{and} \qquad \underline r - r < \eta\, (\underline p - p),
+\end{equation}
+after a dwell of 10 iterations. In words, the plan set a new record by a non-negligible margin, but the true dynamics followed by less than a fraction $\eta$ of the plan's improvement: the solver is exploiting the smoothed model. The test is enabled only after the true dynamics has responded (\cref{def:response}), because before any contact the plan improves while the true goal error cannot, and this is the desired behaviour.
+
+\paragraph{Start of refinement.} LFDDP starts either from the incumbent's rollout under $f_\sigma$ or from its true states with smoothed impulses, which leaves dynamics gaps that the forward pass closes. The rollout is used if it reproduces the incumbent's outcome, $|J_\sigma(\inc) - \rinc| \le \kappa \max(\rinc, 10^{-3})$; otherwise the true states are used. We need the choice because the coarse rollout of a plan stuck in contact can be chaotic: for one pen plan, control changes that left the true goal error at 0.597 changed its goal error under $f_{\sigma_0}$ to 0.6, 31, or 4647.
+
+Note that refinement manages fidelity in one direction only: the level never increases. This is what the fidelity cycles change.
+
+%---------------------------------------------------------------------
+\subsection{Fidelity cycles: a trust region in the space of models}
+\label{sec:cycles}
+%---------------------------------------------------------------------
+
+\paragraph{Trigger.} A fidelity cycle starts when refinement returns with $\rinc > \etas$, either because its ladder is exhausted (finest level, both boosts used, two explorations at the current model) or because its iteration budget ended. The second condition treats a budget stop short of the goal as what it is: neither a success nor evidence that the current model is adequate.
+
+\paragraph{Level.} Let $r_c$ be the incumbent's true goal error at the start of cycle $c$, and let $j$ count consecutive cycles without sufficient decrease:
+\begin{equation}
+\label{eq:j}
+j \gets \begin{cases} 0, & \rinc < (1 - \tau_d)\, r_{c-1}, \\ j + 1, & \text{otherwise}, \end{cases} \qquad \sigma_c = \sigma_0\, 10^{-j}.
+\end{equation}
+If $\sigma_c < \smin$ the cycles stop. In words, a cycle starts at the coarsest planning level, where discovery is easiest; after a cycle that did not reduce the true goal error by the fraction $\tau_d$, the next cycle uses a level ten times finer; after a productive cycle the level resets to $\sigma_0$. This is the radius update of a trust-region method with the smoothing level as the radius: a coarser model is a larger departure from the true dynamics, and it is trusted again only after it has produced sufficient decrease. Choosing the level instead by the accuracy test (the coarsest level accurate at the incumbent) performed worse: it gives incumbents still far from the goal a fine level, at which progress creeps (10--30\% per cycle).
+
+\paragraph{Start.} The exploration starts from the incumbent's rollout under $f_{\sigma_c}$ if that reproduces the incumbent's outcome (the same test as for the start of refinement), and otherwise from the incumbent's true states $X^{\mathrm{true}}(\inc)$ with impulses $\Phi_{\sigma_c}(x_t, \inc_t)$.
+
+\paragraph{Exploration.} The exploration runs the interior-point method at $\sigma_c$ with the barrier reset to its discovery value, Gauss--Newton curvature ($h = 0$), and closed-loop verification. It is terminated by response: before the true dynamics has responded \emph{during this exploration}, only the cap $C = 80$ ends it; after the first response the cap no longer binds, and the exploration runs while it improves, stopping on the ratio test, after $S$ iterations without a $\tau_d$-relative decrease measured from the first response, or at the remaining budget. On the pen, the explorations that led to a solution ran for 100--390 iterations while the true goal error kept improving (0.597 to 0.035--0.31).
+
+We use Gauss--Newton curvature in cycle explorations for three reasons. An exploration is not asked to converge: it proposes controls, and refinement restores consistency. The exact curvature of a coarse smoothed model is not more faithful to the true dynamics than its Gauss--Newton approximation, since both describe a model known to be wrong at the incumbent, and Gauss--Newton removes the indefinite part that the method would otherwise regularize. And it is cheap: dropping the dynamics curvature reduces the cost of an interior-point iteration by 61\% on the pen and 45\% on the jar. We do not use it outside cycle explorations, because doing so changes the path of the one-sided method itself and caused a regression on the regression set.
+
+\paragraph{Return to refinement.} The cycle then refines from the new incumbent, starting at $\sigma_c$ with the barrier reset, a fresh iteration budget, and refinement's usual decision (sharpen once if \cref{eq:acc} fails at $\sigma_c$, otherwise one boost).
+
+\begin{remark}
+Every rule of the cycle reuses a constant the one-sided method already has: the factor ten of the ladder, $\tau_d$, $\kappa$, $S$, and the exploration cap. The only new constant is the cycle budget $V$, a bound on cost (\cref{prop:finite}). We use $V = 10$; with $V = 6$, three development runs stopped while every cycle was still productive.
+\end{remark}
+
+%---------------------------------------------------------------------
+\subsection{An LPEC branch step at biactive contacts}
+\label{sec:lpec}
+%---------------------------------------------------------------------
+
+Fidelity cycles cannot help when every smoothed model is stationary at the incumbent. This happens, for example, when an Allegro hand slides a pen across its palm with fingertips grazing the pen at zero force: no level responds. At such contacts the complementarity between gap and force is \emph{biactive} (both are zero), and smooth relaxations, which choose one side of the complementarity locally, cannot see a descent direction that requires the other side, such as pressing at a graze \cite{scheel2000mathematical}.
+
+We linearize about the incumbent's \emph{true} trajectory $(X^{\mathrm{true}}, \inc, \Lambda^{\mathrm{true}})$, with $\Lambda^{\mathrm{true}}$ the impulses of the unsmoothed law, and define the biactive set:
+\begin{equation}
+\label{eq:biactive}
+\B = \big\{ (t, i) : \phi_i(x^{\mathrm{true}}_t) < 10^{-3},\ \nu_i(\gamma^{\mathrm{true}}_{t}) < 10^{-6} \big\}.
+\end{equation}
+With a binary $z_{t,i}$ and a nonnegative slack $s_{t,i}$ per biactive pair, the LPEC step solves
+\begin{subequations}
+\label{eq:lpec}
+\begin{align}
+\min_{\delta X, \delta U, \delta \Lambda, s, z} \quad & \nabla \mathcal J^\top (\delta X, \delta U) + \tfrac12 (\delta X, \delta U)^\top H_{\mathcal J} (\delta X, \delta U) \\
+\text{s.t.} \quad & \delta x_0 = 0, \quad \delta x_{t+1} = f_x \delta x_t + f_u \delta u_t + f_\Lambda \delta \Lambda_t + d_t, \label{eq:lpec_dyn}\\
+& \delta \Lambda_t = \Phi_x \delta x_t + \Phi_u \delta u_t + s_t, \label{eq:lpec_law}\\
+& 0 \le s_{t,i} \le M_F z_{t,i}, \quad \min(\phi_{t,i}, 0) \le \phi_{t,i} + \nabla \phi_{t,i}^\top \delta x_t \le M_G (1 - z_{t,i}), \quad (t, i) \in \B, \label{eq:lpec_branch}\\
+& \|\delta U\|_\infty \le \Delta, \quad \inc + \delta U \in \U^T, \quad z \in \{0, 1\}^{|\B|},
+\end{align}
+\end{subequations}
+where $\mathcal J$ is the task cost, $H_{\mathcal J}$ the positive-semidefinite projection of its block-diagonal Hessian, $d_t$ the defect of the lifted dynamics at the true trajectory, $\Phi$ linearized at the finest level, $s_t = 0$ outside $\B$, and $M_F = 5$, $M_G = 0.05$ big-M constants. In words, at each biactive contact the step chooses a branch: $z = 1$ (\emph{press}) keeps the gap closed and allows an impulse beyond the law; $z = 0$ (\emph{separate}) keeps the law and lets the gap open. All other contacts follow the linearized law. We solve \cref{eq:lpec} in two stages because the mixed-integer QP stalls in its root relaxation: a MILP with the linear objective chooses $z$ (Gurobi), and a convex QP with $z$ fixed gives the step. The fixed-branch QP is solved by a structured primal-dual interior-point method whose Newton systems are the package's stage-structured KKT systems, factored by the same parallel associative scan, with the impulse step eliminated through the linearized law (0.15--0.5\,s on the pen against 0.4--7.7\,s for a general QP solver, which also returned suboptimal status on these problems). If $\B = \emptyset$ the incumbent has no branch to take and we stop.
+
+The step's controls $\inc + \delta U$ start a new round: a coarse exploration at $\sigma_0$ from those controls, refinement, and fidelity cycles (trial $T_2$). The round's result is accepted only through the monotone incumbent. The radius shrinks by $2.5$ from $\Delta_0 = 0.05$ after a round without $\tau_d$-relative decrease, and three such rounds in a row end the search. After a rejection, the remaining radii are tried concurrently (one round per thread). Note that the step's own true goal error is often worse than the incumbent's; the step is valuable because it moves the plan off a point at which every smoothed model is stationary, not because it is a descent step for the true goal error.
+
+%---------------------------------------------------------------------
+\subsection{One search, applied twice, and finite termination}
+\label{sec:search}
+%---------------------------------------------------------------------
+
+Every mechanism of the method that re-starts a solve from the incumbent under a changed model follows the same pattern: try a model, keep the result if it is better (it is never worse, by \cref{prop:mono}), and move to the next model on an ordered \emph{ladder} if the result did not reduce the true goal error by the fraction $\tau_d$. \Cref{alg:search} states this pattern once. A \emph{rung} is one model on the ladder, a \emph{trial} one attempt to improve the incumbent with one rung. In \cref{alg:main}, the fidelity cycles are a search whose rungs are smoothing levels and whose trial is an exploration plus refinement; the LPEC rounds are a search whose rungs are trust radii and whose trial is an LPEC step followed by a whole fidelity-cycle search. The two levels are nested rather than merged because stationarity at a fine level says nothing about a coarse one, and stationarity at every smoothing level says nothing about the branches of the complementarity. (We tested a cap on cycles inside an LPEC round; it passed a log replay but lost 4 instances in a rerun.)
+
+\begin{figure}[t]
+\centering
+\fbox{\begin{minipage}{0.96\linewidth}
+\small
+\refstepcounter{algo}\label{alg:search}\textbf{Algorithm \thealgo: Ladder search} \textsc{Search}$(U, (\varrho_k)_{k \ge 0}, \textsc{Trial}, \textit{reset}, F, B)$.\quad Input: incumbent $U$; rungs $\varrho_0, \varrho_1, \dots$; a trial that never returns a worse plan; the rung after a success; the number $F$ of consecutive failures that ends the search; a trial budget $B$. Output: incumbent.
+\begin{enumerate}[nosep,leftmargin=2em,label=\arabic*:]
+\item $k \gets 0$; $f \gets 0$; $n \gets 0$
+\item \textbf{while} $r(U) > \etas$ \textbf{and} $f < F$ \textbf{and} $n < B$ \textbf{do}
+\item \quad $U' \gets \textsc{Trial}(U, \varrho_k)$; $n \gets n + 1$ \hfill ($r(U') \le r(U)$)
+\item \quad \textbf{if} $r(U') \le (1 - \tau_d)\, r(U)$ \textbf{then} $k \gets \textit{reset}(k)$; $f \gets 0$ \hfill (sufficient decrease)
+\item \quad \textbf{else} $k \gets k + 1$; $f \gets f + 1$
+\item \quad $U \gets U'$
+\item \textbf{return} $U$
+\end{enumerate}
+\end{minipage}}
+\end{figure}
+
+\begin{proposition}[Finite termination]
+\label{prop:finite}
+Let $r_0 > \etas$ be the true goal error of the incumbent when a search starts. The search performs at most $\lceil \ln(r_0/\etas) / (-\ln(1 - \tau_d)) \rceil$ trials with sufficient decrease, and at most $F$ trials after the last of them; hence at most $F\,(1 + \lceil \ln(r_0/\etas)/(-\ln(1 - \tau_d)) \rceil)$ trials, whatever the budget $B$.
+\end{proposition}
+\begin{proof}
+A trial with sufficient decrease multiplies the true goal error by at most $1 - \tau_d$, and trials never increase it, so after $n$ such trials $r \le (1 - \tau_d)^n r_0$, which is at most $\etas$ once $n \ge \ln(r_0/\etas)/(-\ln(1 - \tau_d))$, when the search stops. Between two such trials, and after the last, at most $F - 1$ consecutive trials fail, since the $F$-th consecutive failure ends the search.
+\end{proof}
+For example, with $r_0 = 3$, $\etas = 0.01$, and $\tau_d = 0.05$, a search performs at most 112 successful trials. Each trial is itself finite, because every solver call has an iteration budget. The budgets $V$ and $R_L$ are therefore caps on cost, not part of the method, and the method stops in one of four states: at the goal, at a budget, at a plan where both searches are exhausted with a non-empty biactive set, or at a plan with no biactive pair.
+
+%---------------------------------------------------------------------
+\subsection{Held goals and the robot at rest}
+\label{sec:held_method}
+%---------------------------------------------------------------------
+
+The goal error \cref{eq:true_goal} looks only at $t = T$. Inspecting all 67 stored cube-lift solutions of our best configuration showed that every one of them is \emph{transient}: in the last steps the jaw commands chatter and open, and the cube is at the goal and at rest only at the final instant. On the Allegro bar, every one of the 8 solutions of the mass-ramp configuration lifts the bar 80\,mm in the last $\approx 6$ steps (up to 0.8\,m/s) and stops exactly at $T$, with the wrist still moving at 0.14--0.34\,m/s. In words, the method optimizes the task as specified, and the specification rewards arriving rather than holding. We therefore change the specification in three ways, and we report all three as preliminary.
+
+\paragraph{Held objective.} The task cost charges the goal pose and rest over the last $K_H = 5$ steps, implemented with a clock state that activates the terminal weights during the window.
+
+\paragraph{Held selection.} Every verification key in \cref{eq:incumbent}, the stopping test, and the reported true goal error use $r_H$ \cref{eq:held} instead of $r$. We need selection on $r_H$ in addition to the held objective: with the held objective but selection on $r$, the method still returned transient plans (10/20 solved at $T$, 1 held), because it kept the incumbent that was best at $t = T$. Note that held selection changes the search path, not only the report: the incumbent from which every later phase restarts is a different plan.
+
+\paragraph{Robot at rest.} Optionally, the held window also charges the velocities of the actuated joints (at-rest weights scaled by $c_{\mathrm{r}}$), and selection uses $r_{H,\mathrm{r}}$ \cref{eq:held_rest}. We introduced this for the Allegro bar and grasped stacking, where the object can be at the goal while the robot is still carrying it through.
+
+\paragraph{An explored option: a servo-force deadband.} On the Allegro bar we found that the method's own pinch already holds the bar, but that the plans keep the wrist-height target 42--47\,mm \emph{below} the wrist, which rests on the bar and table, so the position servo presses with 17--19\,N for 40 steps (\cref{sec:held}). The cost is flat in that target: raising it by 0--50\,mm changes the plan cost by less than 1\% (\cref{fig:plateau}), because a servo target inside an obstacle encodes a press force, not a state change. To make such hidden presses cost something, we added an optional stage cost
+\begin{equation}
+\label{eq:slack}
+\ell_{\mathrm{s}}(x, u) = w_{\mathrm{s}} \textstyle\sum_{j \in \mathcal{J}_{\mathrm{s}}} \relu{\big|k_{p,j}\,(u_j + q_{0,j} - q_j) - k_{v,j}\,\dot q_j\big| - F_{\mathrm{d}}}^2,
+\end{equation}
+where $k_{p,j}$ and $k_{v,j}$ are the servo gains, $q_{0,j}$ the start position (controls are relative to it), $\mathcal{J}_{\mathrm{s}}$ the selected actuators (the wrist translations), and $F_{\mathrm{d}}$ a force deadband. In words, the servo force that the plan commands beyond what is needed to move costs nothing up to $F_{\mathrm{d}}$ and quadratically beyond it, so steady motion is free but a static press is not. Its results so far are inconclusive (\cref{sec:beyond}).
+
+%---------------------------------------------------------------------
+\subsection{Configurations and implementation}
+\label{sec:impl}
+%---------------------------------------------------------------------
+
+\Cref{tab:configs} names the configurations that appear in the results and states which settings are the method's defaults and which are task-class options. \Cref{tab:labels} in \cref{app:hyper} maps them to the labels of the experiment logs.
+
+\begin{table}[t]
+\centering
+\caption{Configurations. ``Default'' means used for every task in the regression set.}
+\label{tab:configs}
+\small
+\begin{tabularx}{\linewidth}{@{}lXl@{}}
+\toprule
+Name & Settings & Status \\
+\midrule
+One-sided (PLF) & stall-rule discovery, open-loop verification, refinement with one-sided management; no cycles, no LPEC & baseline \\
++ cycles & one-sided + fidelity cycles ($V = 10$) & superseded \\
++ cycles + LPEC & + Gauss--Newton cycle explorations + LPEC fallback ($R_L = 6$) + structured fixed-branch QP & default \\
++ response guard & + response guard ($\tau_g = 0.05$), $C_1 = 160$, warm start = incumbent or last iterate & superseded \\
++ consistent warm start & $\tau_g = 0.3$ and the consistent warm start \cref{eq:handoff} & passes regression set \\
++ effort floor (all) & + effort band upper end on all actuators & passes; task-class option \\
+\midrule
+Two-stage blend (S2) & two-stage discovery: stage 1 blended ($W = 1$, $K_1 = 320$), stage 2 true normals ($N_2 = 100$); $C_1 = 330$, plan-best warm start & grasp baseline \\
+Ours (cube) & S2 + \cref{eq:ncorep} + jaw band + light planning cube ($s_m = 0.3$) in stage 1, stage 2 from simulation & cube recipe \\
+Ours (cube, full) & ours (cube) + re-projection ($N_{\mathrm{rp}} = 8$) & best cube recipe \\
+Inertia variant & S2 + jaw band + inertia scale $s_I = 10$ in stage 1 & alternative \\
+Ours (Allegro bar) & mass ramp $\times 100 \to \times 10 \to$ true (160 + 100 its), stage switches from simulation & bar recipe \\
+\bottomrule
+\end{tabularx}
+\end{table}
+
+\paragraph{Correctness of the stage switch.} Two defects of the stage switch surfaced only with stiff discovery models (a high-friction table, an immovable object), and we fixed both before drawing conclusions from those models. First, the plan-best pool from which stage 2 restarts contained the restoration-mode iterate that triggers re-projection; its \emph{state} could carry the object to the goal while the rollout of its controls moved it by 0.1\,mm, so stage 2 started from a meaningless point (6 of 8 high-friction runs). We now exclude restoration-mode iterates from the pool. This defect occurred in 1 of 166 earlier full runs and in none of 60 earlier diagnostic runs, so the earlier lift and stack numbers are not affected. Second, the interior-point method failed on its first iteration (search direction not computable at maximum regularization) when started from a rollout whose contact variables were tiny but positive; we now retry with those variables set to zero, and, if that fails, from the raw iterate, before falling back to zero controls. This defect affected 5 of 927 stored runs, all of them in one arm (an immovable object with a force cap, started from the stage-1 iterate), which was therefore never actually tested before the fix. For immovable discovery objects we additionally restart stage 2 from the \emph{last} stage-1 iterate rather than the plan-best one, since against an immovable object a two-sided pre-grasp never lowers the plan goal error and plan-best selection cannot choose it.
+
+\paragraph{Implementation.} The method is implemented in JAX on top of MJX with our differentiable, smoothed constraint solver. Verification rollouts run on CPU devices, where a rollout of the unsmoothed dynamics is 7--12$\times$ faster than on a GPU for our problem sizes; the interior-point method runs on the GPU or, for the gripper tasks, on CPU. The resumable interior-point loop is serialized to disk on first use (keyed by the package source, the model, the argument shapes, and the backend), which gives bit-identical iterates and removes 17--25\,s of start-up per process. The LPEC branch selection uses Gurobi in the same process. Differentiating the Cholesky solve $M^{-1} b$ as $M^{-1}(\delta b - \delta M\, M^{-1} b)$ instead of through the factorization reduced the Allegro pen's interior-point iteration from 54.7 to 45.9\,ms with Jacobians identical to $5 \cdot 10^{-13}$. With more than about 16 decision dimensions per stage, the CPU backward pass must run with single-threaded BLAS (1.7\,s to 22\,ms per backward pass on the Allegro tasks, caused by thread oversubscription). GPU arithmetic is not bitwise deterministic in our default configuration, and CPU results differ across node types; we treat this as run-to-run noise and report it (\cref{sec:setup}).

@@ -1,0 +1,11 @@
+plan goal 0.1761; biactive (stage, contact): 25 [(np.int64(13), np.int64(2)), (np.int64(25), np.int64(2)), (np.int64(26), np.int64(2)), (np.int64(34), np.int64(0)), (np.int64(35), np.int64(4)), (np.int64(36), np.int64(4)), (np.int64(47), np.int64(2)), (np.int64(58), np.int64(1)), (np.int64(59), np.int64(1)), (np.int64(86), np.int64(4)), (np.int64(87), np.int64(4)), (np.int64(101), np.int64(4)), (np.int64(102), np.int64(4)), (np.int64(134), np.int64(3)), (np.int64(135), np.int64(3)), (np.int64(136), np.int64(3)), (np.int64(137), np.int64(3)), (np.int64(158), np.int64(3)), (np.int64(180), np.int64(3)), (np.int64(181), np.int64(3)), (np.int64(182), np.int64(3)), (np.int64(183), np.int64(3)), (np.int64(184), np.int64(3)), (np.int64(185), np.int64(3)), (np.int64(188), np.int64(4))]; linearization 11.6 s
+Hessian check: nan in hxx/huu/hNN: 0 0 0 | min eig before projection: stage x -0.0104, stage u 0.02, terminal -0.329 | Q nnz 14635 nan 0
+Set parameter Username
+Set parameter LicenseID to value 2867255
+Academic license - for non-commercial use only - expires 2027-09-23
+  MILP branch choice: infeasible obj nan gap 0.0e+00
+Traceback (most recent call last):
+  File "/home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts/lpec.py", line 268, in <module>
+    lbq, ubq = lb.copy(), ub.copy(); zf = np.zeros(nvar - iz0) if nobranch else np.round(r0.x[iz0:]); lbq[iz0:] = zf; ubq[iz0:] = zf
+                                                                                         ~~~~^^^^^^
+TypeError: 'NoneType' object is not subscriptable

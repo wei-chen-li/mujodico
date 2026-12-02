@@ -1,0 +1,10 @@
+E1126 19:04:24.994365 2436993 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_call for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1126 19:04:28.772860 2436174 slow_operation_alarm.cc:140] The operation took 2m3.778853297s
+
+********************************
+[Compiling module jit_call for CPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+{"select_key": null, "task": "GripperCapsuleLift", "label": "UR1bench", "seed": 3, "true_goal": 0.002987773266953575, "true_ok": true, "it": 38, "ip_its": 85, "its_ok": 123, "t_ok": 1221.1392705100589, "reason": "done", "handoff": "stall", "time": 1221.1424610270187, "diag": {"sig": 0.010000000000000002, "mu": 1e-05, "boosts": 2, "plan_goal_sigmin": 0.008134842230388694, "plan_goal_sig": 0.13451601813886832, "term_cost": 0.3253936892155481, "barrier": 0.05922895378062998, "true_vs_plan_state_gap": 0.24042473911688123}, "timing": {"ip": 789.281, "lin": 164.326, "bwd": 2.124, "fwd": 172.182, "true": 74.411, "xfer": 0.043, "ro": 0.0, "n_bwd": 47, "n_ls": 47}, "events": [["handoff-stall", 85, 1.0, 1], ["mistrust-boost", 10, 2], ["mistrust-sharpen", 20, 0.1], ["mistrust-sharpen", 32, 0.010000000000000002]], "cycles": 0, "fine_cycles": 0, "cyc_log": [], "lpec": [], "r_round0": 0.002987773266953575, "robust": null}

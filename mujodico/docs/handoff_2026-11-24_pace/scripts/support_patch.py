@@ -64,6 +64,10 @@ def apply():
       print('support patch: middle-stage model', _rms[mk - 3], flush=True)
     elif ffm is not None and ffm >= 0 and (not st or mk == int(st)):
       mjmodel = planning_model(mjmodel, cfg)
+    elif ffm is not None and ffm >= 0 and st and os.environ.get('PLAN_MODEL_REST'):
+      # 2026-11-29 pace (opt-in): with PLAN_STAGE set, every OTHER planning model (later explorations, LFDDP, cycles) is built
+      # from PLAN_MODEL_REST instead of the true task (e.g. a lower pad friction = grip margin); the judge keeps the true task
+      mjmodel = planning_model(mjmodel, dict(inertia=1.0, model=os.environ['PLAN_MODEL_REST']))
     return cur(mjmodel, *a, **k)
 
   lifted_shooting_transcription._support_cfg = cfg

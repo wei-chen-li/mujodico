@@ -1,0 +1,14 @@
+closure_ssqn.py GripperCubeStack 2:3 Mhold ../results/closure/e42.jsonl --w0 0 --wman 1
+closure_ssqn.py GripperCubeStack 0:5 Khold ../results/closure/e42.jsonl --w0 1
+closure_ssqn.py GripperCubeStack 2:3 MKhold ../results/closure/e42.jsonl --w0 1 --wman 1
+closure_ssqn.py GripperCubeStack 0:1 Mpre ../results/closure/e42.jsonl --w0 0 --wman 1 --start ../results/inits/GripperCubeStack_pre_s{seed}.npz
+closure_ssqn.py GripperCubeStack 3:4 Mpre ../results/closure/e42.jsonl --w0 0 --wman 1 --start ../results/inits/GripperCubeStack_pre_s{seed}.npz
+closure_ssqn.py GripperCubeStack 0:1 MKpre ../results/closure/e42.jsonl --w0 1 --wman 1 --start ../results/inits/GripperCubeStack_pre_s{seed}.npz
+closure_ssqn.py GripperCubeStack 3:4 MKpre ../results/closure/e42.jsonl --w0 1 --wman 1 --start ../results/inits/GripperCubeStack_pre_s{seed}.npz
+FULLLAW=1 closure_ssqn.py GripperPegInsert 1:2 Mhold ../results/closure/e42.jsonl --w0 0 --wman 1
+FULLLAW=1 closure_ssqn.py GripperPegInsert 4:5 Mhold ../results/closure/e42.jsonl --w0 0 --wman 1
+FULLLAW=1 closure_ssqn.py GripperPegInsert 1:2 MKhold ../results/closure/e42.jsonl --w0 1 --wman 1
+FULLLAW=1 closure_ssqn.py GripperPegInsert 4:5 MKhold ../results/closure/e42.jsonl --w0 1 --wman 1
+FULLLAW=1 closure_ssqn.py GripperPegInsert 2:3 Mpre ../results/closure/e42.jsonl --w0 0 --wman 1 --start ../results/inits/GripperPegInsert_pre_s{seed}.npz
+FULLLAW=1 closure_ssqn.py GripperPegInsert 0:5 Kpre ../results/closure/e42.jsonl --w0 1 --start ../results/inits/GripperPegInsert_pre_s{seed}.npz
+FULLLAW=1 closure_ssqn.py GripperPegInsert 2:3 MKpre ../results/closure/e42.jsonl --w0 1 --wman 1 --start ../results/inits/GripperPegInsert_pre_s{seed}.npz

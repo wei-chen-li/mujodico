@@ -1,0 +1,23 @@
+15:22:32 START l FingersSphere2dRandomizedHardLong 0:6 LFw20 --mu0 1e-3 --warm-ip 20
+15:26:13 END LFw20 FingersSphere2dRandomizedHardLong rc=0 ok 6/6 its_med 63 t_med 21.80 t_tot 214
+15:26:13 START l FingersSphere2dRandomizedHardLong 0:6 LFw10 --mu0 1e-3 --warm-ip 10
+15:31:27 END LFw10 FingersSphere2dRandomizedHardLong rc=0 ok 5/6 its_med 169 t_med 42.03 t_tot 306
+15:31:27 START l PushSphere2d 0:6 LFw20 --mu0 1e-2 --warm-ip 20
+15:32:37 END LFw20 PushSphere2d rc=0 ok 6/6 its_med 6 t_med 0.50 t_tot 63
+15:32:37 START p FingersSphere2dRandomizedHardLong 0:24 PIP4a --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1
+15:34:41 END PIP4a FingersSphere2dRandomizedHardLong rc=0 ok 23/24 its_med 65 t_med 2.86 t_tot 117
+15:34:41 START p AllegroBallTableHard 0:10 PIP4a --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1
+15:35:48 END PIP4a AllegroBallTableHard rc=0 ok 10/10 its_med 32 t_med 1.62 t_tot 60
+15:35:48 START p PushSphere2d 0:10 PIP4a --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1
+15:36:25 END PIP4a PushSphere2d rc=0 ok 10/10 its_med 38 t_med 0.81 t_tot 31
+15:36:25 START p PushMultiSphere2d 0:6 PIP4a --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1
+15:36:57 END PIP4a PushMultiSphere2d rc=0 ok 6/6 its_med 25 t_med 0.48 t_tot 26
+15:36:57 START p FingersSphere2dRandomized 0:24 PIP4a --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1
+15:38:00 END PIP4a FingersSphere2dRandomized rc=0 ok 24/24 its_med 25 t_med 0.77 t_tot 57
+15:38:00 START p PushSphere2dHard 0:10 PIP4a --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1
+15:38:33 END PIP4a PushSphere2dHard rc=0 ok 10/10 its_med 25 t_med 0.44 t_tot 26
+15:38:33 START p PushBox2d 0:6 PIP4al --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1 --readout lqr
+15:39:20 END PIP4al PushBox2d rc=0 ok 3/6 its_med 95 t_med 2.66 t_tot 42
+15:39:20 START p PushSquareKnobTable 0:20 PIP4ak10 --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --async 1 --sig0 10 --mu 0.1 --mu-min 0.1 --readout lqr
+15:40:47 END PIP4ak10 PushSquareKnobTable rc=0 ok 19/20 its_med 68 t_med 1.98 t_tot 81
+15:40:47 QUEUE DONE /home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/results/homotopy/spec_h12.txt

@@ -1,0 +1,11 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeLiftM03'}
+TGATE: friction gated beyond 0.5 mm
+TRUE_STEP: SAP-velocity true step
+EXPORT_PATCHED: export cache ON (default dir), salt baa3758d58c8 over 23 docs modules, flags ['GripperCubeLift', '--warm', 'pip', '--warm-ip', '80', '--lm', '1', '--mistrust', '1', '--dwell', '10', '--par-ls', '1', '--ro-every', '2', '--cycle', '2', '--mu0', '1e-3', '--vcycle', '10', '--v-budget', '400', '--v-guard', '3', '--ip-readout', 'lqr', '--v-level', 'tr', '--v-reset', 'always', '--prog-stall', '1', '--v-bud-cycle', '1', '--v-restart', 'auto', '--ip-hess-cycle', '0', '--lpec', '6', '--lpec-solver', 'fast', '--lpec-par', '3', '--lpec-par-lazy', '1', '--ip-guard', '1', '--ip-cap-first', '330', '--ip-guard-tau', '0.3', '--handoff-from', 'autobest', '--effort-amax', '0.1', '--effort-act', '6,7', '--ip-reproject', '8'], 89 env vars
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+BLUR_SCHED: 1:320:100 early model margin 0.010000002000000001
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 55.3633, 55.3633] acq [0.278, 0.278, 1.119, 0.098, 0.098, 0.024, 5.536, 5.536]
+LPEC_MAXR: skip LPEC rounds (best 0.6385 > 0.0)
+ITER_CAP: skip LPEC rounds
+{"select_key": null, "task": "GripperCubeLift", "label": "TSMOKE", "seed": 40, "true_goal": 0.6384903200356956, "true_ok": false, "it": 0, "ip_its": 420, "its_ok": null, "t_ok": null, "reason": "itercap", "handoff": "cap", "time": 427.60701801115647, "diag": {"sig": 0.1, "mu": 0.001, "boosts": 0, "plan_goal_sigmin": 0.6384903337341192, "plan_goal_sig": 0.6382794475561929, "term_cost": 25.539613349364764, "barrier": 7.346427667809964, "true_vs_plan_state_gap": 0.000300895768788053}, "timing": {"ip": 417.095, "lin": 0.0, "bwd": 0.0, "fwd": 0.0, "true": 4.643, "xfer": 0.0, "ro": 0.0, "n_bwd": 0, "n_ls": 0}, "events": [["handoff-cap", 420, 0.1, 0], ["handoff-from", "planbest"], ["itercap", 420]], "cycles": 0, "fine_cycles": 0, "cyc_log": [], "lpec": [], "r_round0": 0.6384903200356956, "robust": null}

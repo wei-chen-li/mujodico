@@ -1,0 +1,6 @@
+0 l FingersSphere2dRandomizedHardLong 0:6 PL lf_steps2 --mu0 1e-3 --warm pip --warm-ip 80 --handoff-from incumbent --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 1
+0 l FingersSphere2dRandomizedHardLong 0:6 PLi lf_steps2 --mu0 1e-3 --warm pip --warm-ip 80 --handoff-from iterate --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 1
+0 l FingersSphere2dRandomizedHardLong 0:6 FL lf_steps2 --mu0 1e-3 --warm-ip 20 --sig-ddp 0.1 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 1
+0 l FingersSphere2dRandomizedHardLong 0:6 S1p lf_steps2 --mu0 1e-3 --warm-ip 20 --lm 1 --par-ls 1 --ro-every 2
+0 l PushBox2d 0:6 FLg lf_steps2 --mu0 1e-2 --ip-mu 0.1 --ip-mumin 0.1 --warm-ip 20 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 1
+0 l PushBox2d 0:6 FLc lf_steps2 --mu0 1e-2 --ip-mu 0.1 --ip-mumin 0.1 --warm-ip 20 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 1 --lin-dev cpu

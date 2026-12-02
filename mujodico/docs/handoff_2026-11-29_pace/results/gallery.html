@@ -1,0 +1,301 @@
+<title>Stack Rollouts 11-29</title>
+<meta name="claude:viewport-fit-sides" content="cover">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Mono:wght@400;500&display=swap">
+<style>
+/* Layout: a lab notebook of rollout clips -- one section per task family, clips in a wrapping grid, a status chip and the metric under each. */
+:root {
+  --bg: #f5f6f4; --surface: #ffffff; --fg: #1d2421; --muted: #5d6863; --line: #d9ddd9;
+  --accent: #2f6f62;
+  --ok: #1f7a46; --near: #9a6a00; --fail: #8a3b2e; --exploit: #6b3fa0;
+  --ok-bg: #e2f2e8; --near-bg: #f6edd6; --fail-bg: #f5e3df; --exploit-bg: #ece3f6;
+  --sans: "IBM Plex Sans", system-ui, -apple-system, "Segoe UI", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+}
+@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
+  --bg: #141917; --surface: #1c2320; --fg: #e4e9e6; --muted: #9aa6a0; --line: #2e3833; --accent: #6fbfab;
+  --ok: #7fd3a0; --near: #e2b85a; --fail: #e59a8b; --exploit: #c3a2ea;
+  --ok-bg: #1d3327; --near-bg: #362d16; --fail-bg: #3a221d; --exploit-bg: #2c2240; color-scheme: dark } }
+:root[data-theme="dark"] {
+  --bg: #141917; --surface: #1c2320; --fg: #e4e9e6; --muted: #9aa6a0; --line: #2e3833; --accent: #6fbfab;
+  --ok: #7fd3a0; --near: #e2b85a; --fail: #e59a8b; --exploit: #c3a2ea;
+  --ok-bg: #1d3327; --near-bg: #362d16; --fail-bg: #3a221d; --exploit-bg: #2c2240; color-scheme: dark }
+body { background: var(--bg); color: var(--fg); font-family: var(--sans); font-size: 15px; line-height: 1.5; }
+.wrap { max-width: 1180px; margin: 0 auto; padding-block: 28px 56px;
+  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px)); }
+header { display: grid; gap: 6px; margin-bottom: 18px; }
+h1 { font-size: 1.6rem; font-weight: 600; margin: 0; text-wrap: balance; }
+.lede { color: var(--muted); max-width: 70ch; margin: 0; }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px; font-size: 0.85rem; color: var(--muted); margin-top: 8px; }
+section { margin-top: 30px; display: grid; gap: 12px; }
+h2 { font-size: 1.1rem; font-weight: 600; margin: 0; }
+.sub { color: var(--muted); margin: 0; max-width: 75ch; font-size: 0.92rem; }
+.grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(min(100%, 340px), 1fr)); gap: 16px; }
+figure { margin: 0; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; overflow: hidden; display: grid; }
+figure img { display: block; width: 100%; height: auto; aspect-ratio: 4 / 3; background: #000; }
+figcaption { padding: 10px 12px 12px; display: grid; gap: 6px; min-width: 0; }
+.row { display: flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+.chip { font-size: 0.72rem; font-weight: 600; letter-spacing: 0.04em; text-transform: uppercase; padding: 2px 7px; border-radius: 3px; }
+.ok { color: var(--ok); background: var(--ok-bg); } .near { color: var(--near); background: var(--near-bg); }
+.fail { color: var(--fail); background: var(--fail-bg); } .exploit { color: var(--exploit); background: var(--exploit-bg); }
+.metric { font-family: var(--mono); font-size: 0.82rem; color: var(--muted); font-variant-numeric: tabular-nums; }
+.title { font-weight: 500; }
+.note { color: var(--muted); font-size: 0.88rem; margin: 0; }
+code { font-family: var(--mono); font-size: 0.85em; }
+</style>
+
+<div class="wrap">
+<header>
+  <h1>Stack Rollouts 11-29</h1>
+  <p class="lede">True-physics rollouts of stored plans from this session, each followed by 10 steps holding the last command (to show whether the end state persists). Metric = held goal metric; success is &lt; 0.01 (about 1 cm, at rest).</p>
+  <div class="legend">
+    <span><span class="chip ok">solved</span> under the strict metric</span>
+    <span><span class="chip near">partial</span> close or on top, not solved</span>
+    <span><span class="chip fail">fail</span> typical failure</span>
+    <span><span class="chip exploit">exploit</span> model artifact</span>
+  </div>
+</header>
+
+<section>
+  <h2>Elevated placement at scale (11-30, 16:30)</h2>
+  <p class="sub">Low block (2.5 cm), goal 5 cm in from the edge, no-push start: 4 of 24 seeds are robust placements (s2, s3, s16, s27) and s11 is close; most others are partial placements (0.13–0.33) or end pressed against the face. A 3.75 cm block already gives one robust placement in 3 seeds. Cube-block penetration is 3–7 mm in the solves and ~11–12 mm when a plan presses the cube into the face, all at low speed (peak 0.15–0.68 m/s): compression of the soft contact model (0.1 s time constant), not the earlier one-step tunnelling.</p>
+  <div class="grid">
+    <figure><img src="gifs/52_WLE5F_s16_robust.gif" alt="Grasp, lift and place on the low block" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">robust</span><span class="metric">0.0003 · 0.0018 at dt/2</span></div>
+      <span class="title">Low block, edge goal · seed 16</span><p class="note">Penetration 5.3 mm, peak 0.40 m/s.</p></figcaption></figure>
+    <figure><img src="gifs/53_WLE5F_s27_robust.gif" alt="Grasp, lift and place on the low block" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">robust</span><span class="metric">0.0021 · 0.0061 at dt/2</span></div>
+      <span class="title">Low block, edge goal · seed 27</span><p class="note">Penetration 7.1 mm, peak 0.40 m/s.</p></figcaption></figure>
+    <figure><img src="gifs/57_WK38F_s0_robust.gif" alt="Grasp, lift over a 3.75 cm edge and place" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">robust</span><span class="metric">0.0055 · 0.0072 at dt/2</span></div>
+      <span class="title">3.75 cm block, edge goal · seed 0</span><p class="note">Grasps against the face, lifts over the 3.75 cm edge by ~2 s, places and holds. Penetration 6.0 mm.</p></figcaption></figure>
+    <figure><img src="gifs/58_WK38P_s19_polished.gif" alt="Grasp, lift over a 3.75 cm edge and place after a polish restart" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">robust</span><span class="metric">0.0005 · 0.0056 at dt/2</span></div>
+      <span class="title">3.75 cm block · seed 19, polished</span><p class="note">Restarted from its stored near-miss plan; the in-loop judge moved from 0.0111 to 0.0098. Ends still gripping the cube.</p></figcaption></figure>
+    <figure><img src="gifs/59_WK38F_s9_near.gif" alt="Grasp, lift and place on the 3.75 cm block" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">cube robust</span><span class="metric">0.0039 · 0.0089 at dt/2</span></div>
+      <span class="title">3.75 cm block · seed 9</span><p class="note">The cube is placed and held robustly. It misses the stricter in-loop check (0.0115) only because the gripper is still moving during the hold window.</p></figcaption></figure>
+    <figure><img src="gifs/54_WLE5F_s11_near.gif" alt="Near-miss placement" loading="lazy">
+      <figcaption><div class="row"><span class="chip near">partial</span><span class="metric">0.020 · 0.031 at dt/2</span></div>
+      <span class="title">Low block, edge goal · seed 11</span><p class="note">Placed and held, ~1 cm off. Penetration 11.3 mm.</p></figcaption></figure>
+    <figure><img src="gifs/55_WLE5F_s7_partial.gif" alt="Gripper holds the cube at the edge, lifts it late, ends over the edge" loading="lazy">
+      <figcaption><div class="row"><span class="chip near">partial</span><span class="metric">0.162</span></div>
+      <span class="title">Low block, edge goal · seed 7</span><p class="note">Grasps and holds the cube at the face for ~3 s, lifts it only at the end, ending over the edge.</p></figcaption></figure>
+    <figure><img src="gifs/56_WLE5F_s6_fail.gif" alt="Gripper grasps but keeps the cube pressed against the face" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fail</span><span class="metric">0.631</span></div>
+      <span class="title">Low block, edge goal · seed 6</span><p class="note">Typical failure: grasps but keeps the cube pressed against the face, never lifting.</p></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>First robust elevated placements: no-push start (11-30, 15:30)</h2>
+  <p class="sub">The cube starts touching the block face, centred in y, so pushing toward the goal is blocked and any other push raises the cost: the only way down is grasp and lift. Recipe: dt 0.025, contacts as at dt 0.05, half-step check in the solver. On the half-height block with the goal 5 cm in from the edge (WLE5F), seeds 2 and 3 are robust real grasp-lift-place solves and seed 1 just misses. On the 5 cm block the gripper grasps but cannot clear the edge; with the goal at the centre nothing moves.</p>
+  <div class="grid">
+    <figure><img src="gifs/47_WLE5F_s3_robust.gif" alt="Gripper grasps the cube, lifts it onto the low block and holds it there" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">robust</span><span class="metric">0.0001 · 0.0033 at dt/2</span></div>
+      <span class="title">Low block, edge goal, no-push · seed 3</span><p class="note">Grasp by 0.7 s, on the block by 1.35 s, held. Penetration 2.8 mm, peak 0.57 m/s (clean).</p></figcaption></figure>
+    <figure><img src="gifs/45_WLE5F_s2_robust.gif" alt="Gripper grasps the cube tilted, places it on the low block" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">robust</span><span class="metric">0.0023 · 0.0070 at dt/2</span></div>
+      <span class="title">Low block, edge goal, no-push · seed 2</span><p class="note">Same pattern; the cube rotates ~30° in the grasp. Penetration 6.8 mm (over the 5 mm clean bar).</p></figcaption></figure>
+    <figure><img src="gifs/46_WLE5F_s2_dt00125.gif" alt="Seed 2 replayed at dt 0.0125 still places the cube" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">robust</span><span class="metric">0.0070</span></div>
+      <span class="title">Seed 2, same controls at dt 0.0125</span><p class="note">Survives halving the step.</p></figcaption></figure>
+    <figure><img src="gifs/48_WLE5F_s1_near.gif" alt="Near-miss placement on the low block" loading="lazy">
+      <figcaption><div class="row"><span class="chip near">partial</span><span class="metric">0.010 · 0.066 at dt/2</span></div>
+      <span class="title">Low block, edge goal, no-push · seed 1</span><p class="note">Places and holds at dt 0.025 (clean) but drifts at half step.</p></figcaption></figure>
+    <figure><img src="gifs/49_WE5F_s1_near.gif" alt="Near-miss on the 5 cm block" loading="lazy">
+      <figcaption><div class="row"><span class="chip near">partial</span><span class="metric">0.031 · 0.028 at dt/2</span></div>
+      <span class="title">5 cm block, edge goal, no-push · seed 1</span><p class="note">The only 5 cm-block seed that gets close.</p></figcaption></figure>
+    <figure><img src="gifs/50_WE5F_s0_typical.gif" alt="Gripper grasps the cube but stays pressed against the 5 cm block face" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fail</span><span class="metric">0.81</span></div>
+      <span class="title">5 cm block, edge goal, no-push · seed 0</span><p class="note">Typical: grasps, but stays pressed against the face and never lifts over the 5 cm edge.</p></figcaption></figure>
+    <figure><img src="gifs/51_WF_s0_centre.gif" alt="Centre goal, no progress" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fail</span><span class="metric">3.25</span></div>
+      <span class="title">5 cm block, centre goal, no-push · seed 0</span><p class="note">With the goal 15 cm in, nothing moves.</p></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Substepped selection and simpler block geometry (11-30, 13:45)</h2>
+  <p class="sub">Two tests, no robust solves. (1) Substepped selection: the solver keeps the 0.05 s control grid, but the true physics that selects plans takes two 0.025 s steps. Lift 0/20 robust (many partial lifts), block 0/18 with the check, 0/8 without. (2) Simpler block: goal 5 cm in from the near edge (E5) and/or a half-height block (L), cutting the carry from about 20 cm to 10 cm. Plans remove about half the cost but none solve. Rollouts are shown at the physics the plans were selected with.</p>
+  <div class="grid">
+    <figure><img src="gifs/38_LSUB_s46_best.gif" alt="Cube lifted but tilted and wobbling in the grasp" loading="lazy">
+      <figcaption><div class="row"><span class="chip near">partial</span><span class="metric">0.036</span></div>
+      <span class="title">Lift, substepped selection · seed 46 (best)</span><p class="note">Real lift, but the cube is tilted and wobbles in the grasp.</p></figcaption></figure>
+    <figure><img src="gifs/39_LSUB_s45_partial.gif" alt="Partial lift" loading="lazy">
+      <figcaption><div class="row"><span class="chip near">partial</span><span class="metric">0.112</span></div>
+      <span class="title">Lift, substepped selection · seed 45</span><p class="note">Typical partial lift.</p></figcaption></figure>
+    <figure><img src="gifs/40_BSN_s6_best.gif" alt="Cube appears on the block top while the gripper is elsewhere" loading="lazy">
+      <figcaption><div class="row"><span class="chip exploit">throw</span><span class="metric">1.44</span></div>
+      <span class="title">Block, substepped selection, no check · seed 6</span><p class="note">Cube is on the block top by 1.0 s with the gripper elsewhere: thrown up. Ends near the edge, far from the centre goal.</p></figcaption></figure>
+    <figure><img src="gifs/41_BSJ_s11.gif" alt="Typical block plan with the check" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fail</span><span class="metric">3.18</span></div>
+      <span class="title">Block, substepped selection + check · seed 11</span><p class="note">Typical: no progress.</p></figcaption></figure>
+    <figure><img src="gifs/42_SLE5S_s8_best.gif" alt="Cube flicked onto the low block while the gripper swings wildly" loading="lazy">
+      <figcaption><div class="row"><span class="chip exploit">throw</span><span class="metric">0.132</span></div>
+      <span class="title">Low block, edge goal, substepped · seed 8 (best)</span><p class="note">Cube ends on the block near the goal, but the gripper swings and tumbles far to the side: a flick, not a placement.</p></figcaption></figure>
+    <figure><img src="gifs/43_SLE5S_s1.gif" alt="Gripper pushes the cube against the low block's face" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">push</span><span class="metric">0.632</span></div>
+      <span class="title">Low block, edge goal, substepped · seed 1</span><p class="note">Pushes the cube against the block face (the push basin).</p></figcaption></figure>
+    <figure><img src="gifs/44_SE5F_s1.gif" alt="Edge-goal block with the dt 0.025 recipe" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fail</span><span class="metric">0.687</span></div>
+      <span class="title">Edge goal, dt 0.025 recipe · seed 1</span><p class="note">Typical of the edge-goal runs: about half the cost removed, no placement.</p></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Current recipe: cube lift at dt 0.025 with the in-loop half-step check (11-30, 12:30)</h2>
+  <p class="sub">LRC = cube lift planned at dt 0.025 (contacts as at dt 0.05), every candidate also checked at dt 0.0125, exploration caps doubled for the longer horizon. 9 of 20 seeds are robust solves (s42 43 45 46 51 52 53 57 59) and 3 more are within 0.05. The 7 failures are discovery failures: the check rejects fragile grasps, leaving a plan that never lifts. The block at the same step size does not get on top.</p>
+  <div class="grid">
+    <figure><img src="gifs/29_LRC_s46_robust.gif" alt="Gripper grasps the cube, lifts it early and holds it steady" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">robust</span><span class="metric">0.0027</span></div>
+      <span class="title">Cube lift LRC · seed 46</span><p class="note">Grasp by 0.55 s, lifted by 1.1 s, held to the end.</p></figcaption></figure>
+    <figure><img src="gifs/30_LRC_s46_dt00125.gif" alt="The same plan replayed at dt 0.0125 still lifts and holds" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">robust</span><span class="metric">&lt; 0.01</span></div>
+      <span class="title">Same controls at dt 0.0125 · seed 46</span><p class="note">Survives halving the step.</p></figcaption></figure>
+    <figure><img src="gifs/31_LRC_s43_robust.gif" alt="Gripper grasps and lifts the cube and holds it" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">robust</span><span class="metric">0.0035</span></div>
+      <span class="title">Cube lift LRC · seed 43</span><p class="note">Clean grasp and hold.</p></figcaption></figure>
+    <figure><img src="gifs/32_LRC_s59_robust.gif" alt="Gripper grasps and lifts the cube and holds it" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">robust</span><span class="metric">0.0046</span></div>
+      <span class="title">Cube lift LRC · seed 59</span><p class="note">Clean grasp and hold.</p></figcaption></figure>
+    <figure><img src="gifs/33_LRC_s41_near.gif" alt="Cube lifted but sways and dips before the end" loading="lazy">
+      <figcaption><div class="row"><span class="chip near">partial</span><span class="metric">0.018</span></div>
+      <span class="title">Cube lift LRC · seed 41</span><p class="note">Real lift, but the cube sways and dips around 2.2 s and ends 1–2 cm off.</p></figcaption></figure>
+    <figure><img src="gifs/34_LRC_s58_fail.gif" alt="Gripper straddles the cube but never lifts it" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fail</span><span class="metric">0.569</span></div>
+      <span class="title">Cube lift LRC · seed 58</span><p class="note">Straddles the cube for 2 s without lifting it.</p></figcaption></figure>
+    <figure><img src="gifs/35_LRC_s40_nothing.gif" alt="Gripper hovers and never reaches the cube" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fail</span><span class="metric">0.638</span></div>
+      <span class="title">Cube lift LRC · seed 40</span><p class="note">Hovers; never reaches the cube (the start cost).</p></figcaption></figure>
+    <figure><img src="gifs/36_BCN_s3_block_best.gif" alt="Gripper shoves the cube against the block face and drags it partway up the side" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fail</span><span class="metric">2.88</span></div>
+      <span class="title">Block at dt 0.025, no check · seed 3 (best)</span><p class="note">Shoves the cube against the block face and drags it up the side, tilted; never gets on top.</p></figcaption></figure>
+    <figure><img src="gifs/37_BCN_s0_block.gif" alt="Typical block plan at dt 0.025" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fail</span><span class="metric">3.26</span></div>
+      <span class="title">Block at dt 0.025, no check · seed 0</span><p class="note">Typical: no grasp-and-lift found.</p></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Robustness: same controls at half the time step (11-30, 09:40)</h2>
+  <p class="sub">Every solve planned at dt 0.05, cube lift included, fails when its controls are replayed at dt 0.025, even with the contact model held fixed: the plans are knife-edge. Planning at dt 0.025 with that check inside the solver gives the first robust grasps: 7 of 20 cube-lift seeds hold at dt 0.0125. A scripted grasp-carry-place shows the block task itself is robustly solvable. Cube-lift metric = final state; block = held goal.</p>
+  <div class="grid">
+    <figure><img src="gifs/21_lift_LF1_s42_dt005_solved.gif" alt="Gripper lifts the cube in the last moments of the plan" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">solved</span><span class="metric">0.0006</span></div>
+      <span class="title">Cube lift, planned at dt 0.05 · seed 42</span><p class="note">Lifts in the last 0.2 s and stops exactly at the final step.</p></figcaption></figure>
+    <figure><img src="gifs/22_lift_LF1_s42_dt0025_same_controls.gif" alt="The same lift replayed at half the time step misses the goal" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fragile</span><span class="metric">0.45</span></div>
+      <span class="title">Same controls at dt 0.025 · seed 42</span><p class="note">Still lifts, but misses the final-step timing.</p></figcaption></figure>
+    <figure><img src="gifs/23_lift_LF1_s57_dt005_solved.gif" alt="Gripper presses down, grasps and lifts the cube" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">solved</span><span class="metric">0.0009</span></div>
+      <span class="title">Cube lift, planned at dt 0.05 · seed 57</span><p class="note">The wrist presses down 3 cm into the soft contact before closing.</p></figcaption></figure>
+    <figure><img src="gifs/24_lift_LF1_s57_dt0025_same_controls.gif" alt="At half the time step the jaws close at the wrong height and the cube stays down" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fragile</span><span class="metric">1.25</span></div>
+      <span class="title">Same controls at dt 0.025 · seed 57</span><p class="note">Wrist held higher; jaws close above the grasp; no lift.</p></figcaption></figure>
+    <figure><img src="gifs/27_lift_LRF2T_s53_dt0025_robust.gif" alt="Gripper grasps and lifts the cube early and holds it" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">robust</span><span class="metric">0.0012</span></div>
+      <span class="title">Cube lift, planned at dt 0.025 + in-loop check · seed 53</span><p class="note">Goal reached at 0.75 s, then held.</p></figcaption></figure>
+    <figure><img src="gifs/28_lift_LRF2T_s53_dt00125_same_controls.gif" alt="The same plan at dt 0.0125 still lifts and holds the cube" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">robust</span><span class="metric">0.0025</span></div>
+      <span class="title">Same controls at dt 0.0125 · seed 53</span><p class="note">Survives the halving.</p></figcaption></figure>
+    <figure><img src="gifs/25_block_witness_s0_dt0025.gif" alt="Scripted grasp, lift, carry and place of the cube onto the block" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">robust</span><span class="metric">0.0000</span></div>
+      <span class="title">Block, scripted witness at dt 0.025 · seed 0</span><p class="note">Same score at dt 0.05, 0.025 and 0.0125; peak cube speed 0.23 m/s.</p></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Launch events under the damped contact law (E arms, 00:55)</h2>
+  <p class="sub">The remaining deep penetrations are single-step launches: a cube at rest (0.01–0.07 m/s), pushed with only 0.1–7 N by the jaws and under 10 N by the wrist, reaches 1.2–2.2 m/s within one 0.05 s step and travels up to ~100 mm, ending inside the block. That impulse is 2.4–4.4 N over a full step, about what the jaws and wrist apply, which points to the contact solve rather than the applied forces.</p>
+  <div class="grid">
+    <figure><img src="gifs/15_E2_Astar_s1_launch.gif" alt="Cube held by one jaw is launched into the block" loading="lazy">
+      <figcaption><div class="row"><span class="chip exploit">launch</span><span class="metric">t = 2.75 s · 2.17 m/s</span></div>
+      <span class="title">E2 (stiff + damped, 20 N wrist), A* · seed 1</span><p class="note">A rests 25 mm from the block, touching one jaw; next step it is 50 mm inside the block.</p></figcaption></figure>
+    <figure><img src="gifs/16_E2_Astar_s14_launch.gif" alt="Cube at the block face is launched into the block" loading="lazy">
+      <figcaption><div class="row"><span class="chip exploit">launch</span><span class="metric">t = 1.6 s · 1.43 m/s</span></div>
+      <span class="title">E2, A* · seed 14</span><p class="note">A touching the face with both pads on it, jaw forces under 2 N; jumps 56 mm in.</p></figcaption></figure>
+    <figure><img src="gifs/17_E1_Astar_s4_launch.gif" alt="Cube beside the block is launched into it" loading="lazy">
+      <figcaption><div class="row"><span class="chip exploit">launch</span><span class="metric">t = 3.8 s · 1.66 m/s</span></div>
+      <span class="title">E1 (damped), A* · seed 4</span><p class="note">A beside the face, wrist force 8 N; drops 28 mm and ends 47 mm inside.</p></figcaption></figure>
+    <figure><img src="gifs/18_E2_lightA_s14_launch.gif" alt="Cube pinched by the jaws is launched into the block" loading="lazy">
+      <figcaption><div class="row"><span class="chip exploit">launch</span><span class="metric">t = 3.85 s · 1.22 m/s</span></div>
+      <span class="title">E2, light-A · seed 14</span><p class="note">Pinched at the face, jaw forces 2–3 N; jumps 43 mm into the block.</p></figcaption></figure>
+    <figure><img src="gifs/19_E1_Astar_s12_nearsolve.gif" alt="Cube carried to the block-top centre" loading="lazy">
+      <figcaption><div class="row"><span class="chip near">partial</span><span class="metric">0.083 held · 0.006 at T</span></div>
+      <span class="title">E1, A* · seed 12</span><p class="note">A 1 mm from the centre, 7 mm above the surface, still settling at the end.</p></figcaption></figure>
+    <figure><img src="gifs/20_E3_lightA_s14_clean.gif" alt="Typical E3 plan without a launch" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fail</span><span class="metric">1.241</span></div>
+      <span class="title">E3 (E2 + 1 s hold), light-A · seed 14</span><p class="note">For comparison: no launch, max penetration under 5 mm.</p></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Big immovable block (19-contact model)</h2>
+  <p class="sub">Fixed 5 cm-tall block, A starts beside its face; goal is A at rest on the block-top centre. 0 of 59 solved so far, but A now reaches the top in several runs.</p>
+  <div class="grid">
+    <figure><img src="gifs/01_block30_gap3_Astar_s6_nearsolve.gif" alt="Gripper carries cube A onto the 30 cm block and sets it near the centre" loading="lazy">
+      <figcaption><div class="row"><span class="chip near">partial</span><span class="metric">0.163 held · 0.052 at T</span></div>
+      <span class="title">30 cm block, 3 cm gap, A* · seed 6</span><p class="note">A carried to 3 mm from the centre; still settling (5 mm high) at the end.</p></figcaption></figure>
+    <figure><img src="gifs/02_block15_gap1_Astar_s8_on_top.gif" alt="Cube A placed on the 15 cm block, offset from centre" loading="lazy">
+      <figcaption><div class="row"><span class="chip near">partial</span><span class="metric">0.279 held · 0.077 at T</span></div>
+      <span class="title">15 cm block, 1 cm gap, A* · seed 8</span><p class="note">On top, 20 mm off centre, 17° yaw off (yaw was scored in this run).</p></figcaption></figure>
+    <figure><img src="gifs/03_block30_gap1_Astar_s0_on_top.gif" alt="Cube A on the 30 cm block near its edge" loading="lazy">
+      <figcaption><div class="row"><span class="chip near">partial</span><span class="metric">1.178 held · 0.277 at T</span></div>
+      <span class="title">30 cm block, 1 cm gap, A* · seed 0</span><p class="note">On top, 41 mm off centre.</p></figcaption></figure>
+    <figure><img src="gifs/04_block30_gap3_lightA_s6_rolled.gif" alt="Cube A rolled onto the block top on its side" loading="lazy">
+      <figcaption><div class="row"><span class="chip near">partial</span><span class="metric">0.940</span></div>
+      <span class="title">30 cm block, 3 cm gap, light-A · seed 6</span><p class="note">A rolled up the step and lies on its side on top, 58 mm off.</p></figcaption></figure>
+    <figure><img src="gifs/05_block30_gap1_Astar_s2_push.gif" alt="Gripper pushes cube A against the block face" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fail</span><span class="metric">3.044</span></div>
+      <span class="title">30 cm block, 1 cm gap, A* · seed 2</span><p class="note">Typical outcome: A pushed against the face, never lifted.</p></figcaption></figure>
+    <figure><img src="gifs/06_block30_gap1_lightA_s14_TUNNEL.gif" alt="Cube A tumbles and passes into the block" loading="lazy">
+      <figcaption><div class="row"><span class="chip exploit">exploit</span><span class="metric">2.106</span></div>
+      <span class="title">30 cm block, 1 cm gap, light-A · seed 14</span><p class="note">A tumbles and tunnels 58 mm into the block within one 0.05 s step (3 of 59 plans).</p></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>15 cm shelf (xy weight 1)</h2>
+  <p class="sub">Fixed platform; A's xy barely scored. Discovery of grasp-and-lift works here, but the loose goal lets hovering beside the shelf score almost as well as placing.</p>
+  <div class="grid">
+    <figure><img src="gifs/07_shelf_s8_solved.gif" alt="Gripper lifts cube A onto the shelf and holds" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">solved</span><span class="metric">0.003 held</span></div>
+      <span class="title">Light-A stage 1 · seed 8</span><p class="note">Grasp, lift 71 mm, place on the platform 43 mm from centre; held.</p></figcaption></figure>
+    <figure><img src="gifs/08_shelf_s2_low_carry.gif" alt="Gripper carries cube A too low and runs into the platform side" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fail</span><span class="metric">0.209</span></div>
+      <span class="title">Light-A stage 1 · seed 2</span><p class="note">Low carry: weak squeeze, wrist never raised enough to clear the 5 cm step.</p></figcaption></figure>
+    <figure><img src="gifs/09_shelf_A_s9_hover_loophole.gif" alt="Gripper holds cube A in the air beside the shelf" loading="lazy">
+      <figcaption><div class="row"><span class="chip exploit">loophole</span><span class="metric">0.014 held</span></div>
+      <span class="title">A* · seed 9</span><p class="note">A held at shelf height but 98 mm from centre, beside the platform. Fixed by the W4 goal.</p></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Cube on cube (held, yaw mod 90)</h2>
+  <p class="sub">Original 5 cm cube B, KHCLF recipe from scratch. 0 of 30 solved; 11 of 14 classified runs end as pushes into B's side.</p>
+  <div class="grid">
+    <figure><img src="gifs/10_stack_symH_s5_nearsolve.gif" alt="Cube A carried onto cube B, slightly offset" loading="lazy">
+      <figcaption><div class="row"><span class="chip near">partial</span><span class="metric">0.023 held</span></div>
+      <span class="title">Seed 5</span><p class="note">Carry onto B; lands 9 mm off after shoving B 9 mm.</p></figcaption></figure>
+    <figure><img src="gifs/11_stack_symH_s16_push.gif" alt="Gripper pushes cube A into the side of cube B" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fail</span><span class="metric">0.373</span></div>
+      <span class="title">Seed 16</span><p class="note">Push basin: A slid into B's side with no jaw contact, B shoved.</p></figcaption></figure>
+  </div>
+</section>
+
+<section>
+  <h2>Allegro bar lift</h2>
+  <p class="sub">Fresh seeds 40–71: ABRFS (servo-force effort + slack) 17/32 vs ABRRS 9/32, exact McNemar p = 0.013.</p>
+  <div class="grid">
+    <figure><img src="gifs/12_allegro_ABRFS_s46_solved.gif" alt="Allegro hand pinches and lifts the bar" loading="lazy">
+      <figcaption><div class="row"><span class="chip ok">solved</span><span class="metric">ABRFS · held</span></div>
+      <span class="title">ABRFS · seed 46</span><p class="note">Thumb pinch, lift, held.</p></figcaption></figure>
+    <figure><img src="gifs/14_allegro_ABRRS_s46_baseline_miss.gif" alt="Allegro hand fails to lift the bar with the old recipe" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fail</span><span class="metric">ABRRS · 0.607</span></div>
+      <span class="title">ABRRS (old recipe) · seed 46</span><p class="note">Same seed with posture effort: no lift.</p></figcaption></figure>
+    <figure><img src="gifs/13_allegro_ABRFS_s40_miss.gif" alt="Allegro hand fails to lift the bar" loading="lazy">
+      <figcaption><div class="row"><span class="chip fail">fail</span><span class="metric">ABRFS · 0.613</span></div>
+      <span class="title">ABRFS · seed 40</span><p class="note">A remaining discovery miss: no pinch, bar never lifted.</p></figcaption></figure>
+  </div>
+</section>
+</div>

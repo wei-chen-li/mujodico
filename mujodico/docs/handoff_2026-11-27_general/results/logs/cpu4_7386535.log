@@ -1,0 +1,35 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-27-2026 13:23:36
+Job ID:    7386535
+User ID:   gchou3
+Account:   gtisc
+Job name:  gen4_cpu4
+Partition: ice-cpu
+QOS:       coe-ice
+---------------------------------------
+START D_B_GripperCubeLift_0 7386535
+START D_I_GripperCubeLift_0 7386535
+START D_R_GripperCubeLift_0 7386535
+START D_G_GripperCubeLift_0 7386535
+FINISH D_G_GripperCubeLift_0 0 733
+START H_BASE_GripperCapsuleCarry_0 7386535
+FINISH D_I_GripperCubeLift_0 0 765
+START H_REACH_GripperCapsuleCarry_0 7386535
+FINISH D_B_GripperCubeLift_0 0 781
+START H_MODEL_GripperCapsuleCarry_0 7386535
+FINISH D_R_GripperCubeLift_0 0 1428
+START H_MODEL_GripperCubeStack_0 7386535
+FINISH H_BASE_GripperCapsuleCarry_0 0 4332
+[2026-11-27T14:52:37.720] error: *** JOB 7386535 ON atl1-1-02-010-6-1 CANCELLED AT 2026-11-27T14:52:37 DUE to SIGNAL Terminated ***
+---------------------------------------
+Begin Slurm Epilog: Nov-27-2026 14:52:40
+Job ID:        7386535
+User ID:       gchou3
+Account:       gtisc
+Job name:      gen4_cpu4
+Resources:     cpu=16,mem=96G,node=1
+Rsrc Used:     cput=23:44:16,vmem=0,walltime=01:29:01,mem=34285024K,energy_used=0
+Partition:     ice-cpu
+QOS:           coe-ice
+Nodes:         atl1-1-02-010-6-1
+---------------------------------------

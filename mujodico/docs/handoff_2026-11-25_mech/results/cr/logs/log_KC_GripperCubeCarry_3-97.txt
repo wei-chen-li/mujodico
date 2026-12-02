@@ -1,0 +1,50 @@
+round patch: {'ROUND_G': 1.0, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'normal'}
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+TRACE (2, 1.0, 1, 424948.4428, 5.03935, 1.81475, 0.03, 75.0)
+TRACE (4, 1.0, 1, 73608.65852, 1.64898, 1.64898, 0.5, 18750.0)
+TRACE (6, 1.0, 1, 64895.84301, 10.60945, 1.64898, 1.0, 1171.875)
+TRACE (8, 1.0, 1, 64205.29276, 9.27777, 1.64898, 0.25, 10546.875)
+TRACE (10, 1.0, 1, 62717.57844, 9.33213, 1.64898, 1.0, 2636.71875)
+TRACE (12, 0.1, 1, 79223.42267, 3.20856, 1.64898, 0.1, 100.0)
+TRACE (14, 0.1, 1, 14996.57723, 2.23627, 1.64898, 1.0, 2500.0)
+TRACE (16, 0.1, 1, 14199.72205, 2.27125, 1.64898, 0.03, 750000.0)
+TRACE (18, 0.1, 1, 13000.53119, 2.15744, 1.64898, 0.03, 1000000.0)
+TRACE (20, 0.1, 1, 11719.32735, 1.85838, 1.64898, 1.0, 250000.0)
+TRACE (22, 0.1, 1, 11350.03728, 1.06134, 1.06134, 1.0, 250000.0)
+TRACE (24, 0.1, 1, 11250.03041, 1.06389, 1.06134, 0.25, 1000000.0)
+TRACE (40, 0.01, 1, 13028.95244, 0.67578, 0.67578, 0.5, 30000.0)
+TRACE (42, 0.01, 1, 7595.65657, 0.65659, 0.65659, 0.25, 270000.0)
+TRACE (44, 0.01, 1, 7396.46159, 0.65923, 0.65659, 1.0, 250000.0)
+TRACE (46, 0.01, 1, 6345.98845, 0.65287, 0.65287, 0.5, 250000.0)
+TRACE (48, 0.01, 1, 6289.20637, 0.65067, 0.65067, 0.5, 750000.0)
+TRACE (50, 0.01, 1, 6283.13175, 0.65032, 0.65032, 0.1, 1000000.0)
+TRACE (52, 0.01, 1, 6275.07627, 0.65004, 0.65004, 0.1, 1000000.0)
+TRACE (54, 0.01, 1, 6257.78839, 0.6496, 0.6496, 0.25, 1000000.0)
+TRACE (56, 0.01, 1, 6251.82757, 0.64933, 0.64933, 0.1, 1000000.0)
+TRACE (58, 0.01, 1, 6238.93291, 0.6491, 0.6491, 0.1, 1000000.0)
+TRACE (60, 0.01, 1, 6235.48512, 0.64905, 0.64905, 0.03, 1000000.0)
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 50, in _dump
+    with open(_DUMP.format(seed=sd_), 'wb') as fh_: pickle.dump(_DREC, fh_)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 122] Disk quota exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/plfv_dump.py", line 69, in <module>
+    runpy.run_path(os.path.abspath(LF), run_name='__main__')
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 1099, in <module>
+    best = run_round(U_from, False); tot_it, tot_ip = best['it'], best['ip_its']
+           ^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 1060, in run_round
+    Sip, hand, its_c = explore(Ur, Xr, Cr, sig_c, 0, v_cap if v_cap > 0 else warm_ip,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 724, in explore
+    _dump('ip', it=it_ip, sig=sig_, p=p, r=r, X=Sip.cur.x, W=Sip.cur.w, Uro=Wg)
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 50, in _dump
+    with open(_DUMP.format(seed=sd_), 'wb') as fh_: pickle.dump(_DREC, fh_)
+OSError: [Errno 122] Disk quota exceeded

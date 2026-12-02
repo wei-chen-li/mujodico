@@ -1,0 +1,34 @@
+/storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/lib/python3.13/site-packages/jax/_src/ops/scatter.py:105: FutureWarning: scatter inputs have incompatible types: cannot safely cast value from dtype=int64 to dtype=int32 with jax_numpy_dtype_promotion=standard. In future JAX releases this will result in an error.
+  warnings.warn(
+_tl_stack_sp: 1 stages, shape (1, 126, 124), nnz 140, dense would be 0.00 GiB
+_tl_stack_sp: 7 stages, shape (7, 268, 248), nnz 2095, dense would be 0.00 GiB
+_tl_stack_sp: 1 stages, shape (1, 142, 124), nnz 170, dense would be 0.00 GiB
+cc compact (host, sparse): 8 edges, core 36 of 144 rows per edge (288 coupled rows)
+setup 139.4s (build 24.0, jit 65.2)
+ROW {"model": "grip3d", "N": 8, "seed": 40, "kw": {}, "x0": [0.0, 0.0, 0.025, -0.08508241860384885, -0.0222996770580476, -0.11019961394408895, -0.11080462888697197, 0.15], "status": "nonfinite", "its": 49, "solve_wall": 7.35381715092808, "lb": 8.041018002866451, "setup_s": 139.42674142401665, "gpu": "cuda:0", "ml_nan": 0, "mm_nan": 1296, "round_viol": 0.8705626791084253}
+ROW {"model": "grip3d", "N": 8, "seed": 41, "kw": {}, "x0": [0.0, 0.0, 0.025, -0.07514570905595865, 0.010332464377040586, -0.10867277513763628, -0.07534096114076408, 0.15], "status": "nonfinite", "its": 52, "solve_wall": 4.955259947106242, "lb": 7.746991079818258, "setup_s": 139.42674142401665, "gpu": "cuda:0", "ml_nan": 0, "mm_nan": 1296, "round_viol": 0.871945371167202}
+total 152.3s
+PEAK {"peak_gb": 1.3054511547088623, "limit_gb": 59.41796875}
+	Command being timed: "timeout 1800 /storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/bin/python scripts/geo/mroot_geo.py --model grip3d --N 8 --seeds 40-41 --cover supp --out results/geo/e3_g3supp_N8"
+	User time (seconds): 698.90
+	System time (seconds): 9.54
+	Percent of CPU this job got: 457%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 2:34.85
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 4568264
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 124
+	Minor (reclaiming a frame) page faults: 1634230
+	Voluntary context switches: 717565
+	Involuntary context switches: 71203
+	Swaps: 0
+	File system inputs: 5456
+	File system outputs: 42024
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

@@ -1,0 +1,79 @@
+fulllaw patch v2 applied
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeLiftM03'}
+GENERAL_RESTORATION: zero-equality dynamics auxiliaries, bounded restoration steps
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+BLUR_SCHED: 1:320:100 early model margin 0.010000002000000001
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 55.3633, 55.3633] acq [0.278, 0.278, 1.119, 0.098, 0.098, 0.024, 5.536, 5.536]
+TRACE (2, 1.0, 1, 286.67202, 23.98394, 0.63753, 0.5, 1.0)
+TRACE (4, 1.0, 1, 286.67324, 5.12064, 0.63753, 0.03, 7.5)
+TRACE (6, 1.0, 1, 286.51595, 0.71875, 0.63753, 0.5, 22.5)
+TRACE (8, 1.0, 1, 286.35037, 0.6526, 0.63753, 1.0, 16.875)
+TRACE (10, 1.0, 1, 286.06461, 0.65506, 0.63753, 1.0, 42.1875)
+TRACE (12, 1.0, 1, 286.03494, 0.65505, 0.63753, 0.03, 379687.5)
+TRACE (14, 1.0, 1, 285.99516, 0.65506, 0.63753, 0.5, 379687.5)
+TRACE (17, 1.0, 2, 2554.80661, 0.63849, 0.63753, 0.5, 10.0)
+TRACE (20, 0.1, 2, 2560.09384, 0.63664, 0.63664, 0.25, 3000.0)
+TRACE (22, 0.1, 2, 2507.61646, 0.61684, 0.61684, 0.25, 27000.0)
+TRACE (24, 0.1, 2, 2447.39119, 0.60641, 0.60641, 0.25, 20250.0)
+TRACE (26, 0.1, 2, 2445.76192, 0.60834, 0.60641, 0.03, 151875.0)
+TRACE (28, 0.1, 2, 2444.70083, 0.60629, 0.60629, 1.0, 9492.1875)
+TRACE (30, 0.1, 2, 2444.33405, 0.6061, 0.6061, 1.0, 71191.40625)
+TRACE (32, 0.1, 2, 2443.44783, 0.60596, 0.60596, 1.0, 4449.462890625)
+TRACE (34, 0.1, 2, 2443.1347, 0.60642, 0.60596, 0.25, 13348.388671875)
+TRACE (36, 0.1, 2, 2442.91325, 0.60636, 0.60596, 0.25, 400451.66015625)
+TRACE (38, 0.1, 2, 2442.49348, 0.60617, 0.60596, 0.25, 1000000.0)
+TRACE (41, 0.010000000000000002, 2, 2452.50901, 0.60537, 0.60537, 0.1, 300000.0)
+TRACE (43, 0.010000000000000002, 2, 2450.34142, 0.60481, 0.60481, 1.0, 18750.0)
+TRACE (49, 1.0, 1, 276.10756, 0.60672, 0.60481, 0.25, 90.0)
+TRACE (51, 1.0, 1, 275.96662, 0.60624, 0.60481, 0.5, 2700.0)
+TRACE (53, 1.0, 1, 275.93254, 0.60679, 0.60481, 0.1, 27000.0)
+TRACE (56, 1.0, 2, 2454.04805, 0.60595, 0.60481, 0.1, 1000.0)
+TRACE (58, 1.0, 2, 2446.58471, 0.60712, 0.60481, 0.03, 30000.0)
+TRACE (60, 1.0, 2, 2446.42403, 0.60727, 0.60481, 0.25, 270000.0)
+TRACE (66, 0.1, 1, 276.92768, 0.60619, 0.60481, 0.5, 300.0)
+TRACE (68, 0.1, 1, 276.81484, 0.61145, 0.60481, 1.0, 22500.0)
+TRACE (70, 0.1, 1, 276.7619, 0.60627, 0.60481, 0.25, 16875.0)
+TRACE (72, 0.1, 1, 276.70044, 0.60657, 0.60481, 0.1, 42187.5)
+TRACE (81, 0.001, 1, 279.76578, 0.60477, 0.60477, 0.03, 300.0)
+TRACE (84, 0.001, 2, 2456.86759, 0.60477, 0.60477, 0.03, 3000.0)
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-27_general/scripts/launch_existing.py", line 18, in <module>
+    exec(compile(source,str(old),'exec'),namespace)
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/plfv_dump.py", line 95, in <module>
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rp.py", line 1383, in <module>
+    stp = lp_step(np.asarray(best['u']), D_)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rp.py", line 1363, in lp_step
+    br = _grb_step(u_, D_, branch_only=True)
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts/lpec_step.py", line 176, in step
+    m = build(us)
+        ^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts/lpec_step.py", line 114, in build
+    dfc, fx, fu, fc, Lx, Lu, gap, gx, lx, lu, hxx, huu, lN, hNN = [np.asarray(a) for a in lin_fn(*jax.device_put((X, us, CF, P), DEV))]
+                                                                                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts/lpec_step.py", line 86, in linearize
+    out = jax.vmap(st)(X[:-1], U, CF, X[1:])
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/scripts/lpec_step.py", line 79, in st
+    fv = trans.dynamics(x, w)
+         ^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-27_general/scripts/restore_patch.py", line 30, in dynamics
+    def dynamics(x,w):
+                       
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/jax/_src/numpy/array_methods.py", line 774, in _operator_mul
+    return ufuncs.multiply(self, cast(ArrayLike, other))
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/jax/_src/numpy/ufunc_api.py", line 183, in __call__
+    return call(*args)
+           ^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/jax/_src/numpy/ufuncs.py", line 1390, in multiply
+    return lax.mul(x, y) if x.dtype != bool else lax.bitwise_and(x, y)
+           ^^^^^^^^^^^^^
+TypeError: mul got incompatible shapes for broadcasting: (42,), (0,).
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

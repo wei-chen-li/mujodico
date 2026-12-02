@@ -52,6 +52,17 @@ if float(os.environ.get('PLAN_INERTIA', '1') or 1) != 1.0 or os.environ.get('PLA
   sys.path.insert(0, os.path.join(HERE, '..', '..', 'handoff_2026-11-24_pace', 'scripts'))
   import support_patch
   support_patch.apply()
+if os.environ.get('TGATE') or os.environ.get('TRUE_STEP'):   # 2026-12-01 (handoff_2026-11-30_liftstack, NOTES.md): opt-in law validity fixes
+  os.environ['IPPAS_EXPORT'] = ''
+  sys.path.insert(0, os.path.join(HERE, '..', '..', 'handoff_2026-11-30_liftstack', 'scripts'))
+  if os.environ.get('TGATE'):   # TGATE=<m_t mm>: no friction direction across a gap (true AND planning law)
+    import tgate_patch
+    tgate_patch.enable(float(os.environ['TGATE']) * 1e-3)
+    print('TGATE: friction gated beyond', os.environ['TGATE'], 'mm', flush=True)
+  if os.environ.get('TRUE_STEP') == 'sap':   # true step = SAP's own velocity (no readout jumps)
+    import truestep_patch
+    truestep_patch.enable()
+    print('TRUE_STEP: SAP-velocity true step', flush=True)
 import bench_tasks  # noqa: registers the tasks
 if os.environ.get('FFM'):   # planning-model far-field margin override (process-local; the true-law judge does not use LMS_KW)
   sys.path.insert(0, os.path.dirname(os.path.abspath(LF)))

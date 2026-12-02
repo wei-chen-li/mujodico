@@ -1,0 +1,13 @@
+11:46:42 START r FingersSphere2dRandomizedHardLong 0:24 Rc_s3 --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --stop-tol 0.003
+11:48:12 END Rc_s3 FingersSphere2dRandomizedHardLong rc=0 ok 24/24 its_med 63 t_med 1.94 t_tot 84
+11:48:12 START t FingersSphere2dRandomizedHardLong 0:24 Tc_s3 --roll-cpu 1 --stop-tol 0.003
+11:50:16 END Tc_s3 FingersSphere2dRandomizedHardLong rc=0 ok 24/24 its_med 66 t_med 2.67 t_tot 110
+11:50:16 START r FingersSphere2dRandomizedHardLong 0:24 Rc_gn --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --hess-after 0,0,0
+11:52:01 END Rc_gn FingersSphere2dRandomizedHardLong rc=0 ok 24/24 its_med 84 t_med 2.03 t_tot 100
+11:52:01 START t FingersSphere2dRandomizedHardLong 0:24 Tc_gn --roll-cpu 1 --hess-after 0,0,0
+11:54:13 END Tc_gn FingersSphere2dRandomizedHardLong rc=0 ok 24/24 its_med 104 t_med 3.45 t_tot 118
+11:54:13 START r FingersSphere2dRandomizedHardLong 0:24 Rc_k10 --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10
+11:56:15 END Rc_k10 FingersSphere2dRandomizedHardLong rc=0 ok 24/24 its_med 66 t_med 2.77 t_tot 117
+11:56:15 START r FingersSphere2dRandomizedHardLong 0:24 Rc_k10s3 --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003
+11:57:42 END Rc_k10s3 FingersSphere2dRandomizedHardLong rc=0 ok 24/24 its_med 33 t_med 1.16 t_tot 82
+11:57:42 QUEUE DONE /home/gchou/PycharmProjects/mujodico-main-dev/mujodico/docs/handoff_2026-11-22/results/trust_ratio/spec_q3.txt

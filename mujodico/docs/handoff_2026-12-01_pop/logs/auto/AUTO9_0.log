@@ -1,0 +1,21 @@
+joint speed limits {'wx': np.float64(0.05), 'wy': np.float64(0.05), 'wz': np.float64(0.05), 'wrx': np.float64(0.667), 'wry': np.float64(0.667), 'wrz': np.float64(0.667), 'ffj0': np.float64(0.167), 'ffj1': np.float64(0.167), 'ffj2': np.float64(0.167), 'ffj3': np.float64(0.167), 'mfj0': np.float64(0.167), 'mfj1': np.float64(0.167), 'mfj2': np.float64(0.167), 'mfj3': np.float64(0.167), 'rfj0': np.float64(0.167), 'rfj1': np.float64(0.167), 'rfj2': np.float64(0.167), 'rfj3': np.float64(0.167), 'thj0': np.float64(0.167), 'thj1': np.float64(0.167), 'thj2': np.float64(0.167), 'thj3': np.float64(0.167)}
+{"label": "AUTO9", "task": "AllegroPenBoardLift20", "seed": 0, "plan": 0, "slack": 0.03107193374127236, "ik_err_max": 1.4077594016243726e-05, "final": 0.23415630297776546, "ok": false, "lift_delay": 0.8, "ilc": 1, "fit": true, "t": 26.9, "contacts": {"30": [12, 12, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], "41": [12, 12, 12, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3], "52": [12, 12, 12, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4, 4], "63": [12, 12, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3, 3]}, "key": 10.234156302977766}
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/plan.py", line 382, in <module>
+    if __name__ == '__main__': main()
+                               ^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/plan.py", line 354, in main
+    X2, e2, cps2, path2 = ik_plan(S, K_, Bc, cand, IKs, r_mf=r_mf, corr=corr)
+                          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/plan.py", line 206, in ik_plan
+    kg = min(B['k_lift'], N - 1); pose_g, tg_g, fr_g = targets_at(kg); q_grasp, _ = IKs.solve(x, pose_g, tg_g, fr_g)
+                                                                                    ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-12-01_pop/scripts/auto/plan.py", line 153, in solve
+    sol = least_squares(res, x0, bounds=(lo, hi), max_nfev=300, xtol=1e-10, ftol=1e-12)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/scipy/_lib/_util.py", line 662, in inner
+    return func(*args, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/scipy/optimize/_lsq/least_squares.py", line 946, in least_squares
+    raise ValueError("Residuals are not finite in the initial point.")
+ValueError: Residuals are not finite in the initial point.

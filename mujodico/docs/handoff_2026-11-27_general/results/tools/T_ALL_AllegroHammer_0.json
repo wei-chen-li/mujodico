@@ -1,0 +1,935 @@
+{
+  "label": "T_ALL",
+  "task": "AllegroHammer",
+  "seed": 0,
+  "configuration": {
+    "task": "AllegroHammer",
+    "seed": 0,
+    "label": "T_ALL",
+    "out": "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-27_general/results/tools",
+    "goal": "fixed",
+    "restore": 1,
+    "radius": 1.0,
+    "inertia_fix": 0,
+    "reach": 1.0,
+    "cap": 1.0,
+    "adaptive": 1,
+    "exact": 1,
+    "hessian_rows": "dynamics",
+    "select": "feasible-cost",
+    "model_path": "both",
+    "normal_blur": 1,
+    "hold_goal_restoration": 1,
+    "state_bounds": 0,
+    "iters": 100,
+    "stages": 12,
+    "first_iters": 400,
+    "chunk": 40,
+    "full_law": 1,
+    "smoke": false
+  },
+  "initial_metric": 0.15648892912439835,
+  "history": [
+    {
+      "stage": 0,
+      "iteration": 40,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.053028714903599825,
+      "true_metric": 0.15648973147032127,
+      "replay_mismatch": 0.38996159082966614,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 0.7326769653635722,
+        "dyn": 0.06075059871201682,
+        "physical_dyn": 0.060745197940327234,
+        "inequality": 0.04402903952294104,
+        "auxiliary": 0.02261201806798656,
+        "initial": 0.0
+      },
+      "elapsed": 376.2369797397405,
+      "original_cost": 20.958024315481875
+    },
+    {
+      "stage": 0,
+      "iteration": 80,
+      "status": "0",
+      "mode": 0,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.01522003014937535,
+      "true_metric": 0.15648973120453755,
+      "replay_mismatch": 0.24582053294286374,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 0.11027115628938645,
+        "dyn": 0.28197884620311403,
+        "physical_dyn": 0.2819783739784525,
+        "inequality": 0.006220058202559978,
+        "auxiliary": 0.03615950525009131,
+        "initial": 0.0
+      },
+      "elapsed": 382.5003327638842,
+      "original_cost": 17.57507315810851
+    },
+    {
+      "stage": 0,
+      "iteration": 120,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.009091473199629288,
+      "true_metric": 0.1564897296720995,
+      "replay_mismatch": 0.3347906329880031,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 1.7137765538540328,
+        "dyn": 0.18919138797828028,
+        "physical_dyn": 0.18917474968109224,
+        "inequality": 9.14716976942783e-05,
+        "auxiliary": 0.01469574027585785,
+        "initial": 0.0
+      },
+      "elapsed": 387.2888140687719,
+      "original_cost": 11.498135370405723
+    },
+    {
+      "stage": 0,
+      "iteration": 160,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.00899992841307103,
+      "true_metric": 0.15648972966919153,
+      "replay_mismatch": 0.47681504291839777,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 0.027407417988814117,
+        "dyn": 0.023155023534330535,
+        "physical_dyn": 0.023155703868364828,
+        "inequality": 4.315893572766967e-05,
+        "auxiliary": 0.00619718941587063,
+        "initial": 0.0
+      },
+      "elapsed": 392.702978879679,
+      "original_cost": 10.895243065667918
+    },
+    {
+      "stage": 0,
+      "iteration": 200,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.008997400293196805,
+      "true_metric": 0.15648972953148949,
+      "replay_mismatch": 1.1742055849979822,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 0.004204913326140036,
+        "dyn": 0.005857767951147223,
+        "physical_dyn": 0.005857626456644292,
+        "inequality": 0.0,
+        "auxiliary": 0.0010347134463200864,
+        "initial": 0.0
+      },
+      "elapsed": 397.9123319745995,
+      "original_cost": 10.793058279567356
+    },
+    {
+      "stage": 0,
+      "iteration": 240,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.008817554258166374,
+      "true_metric": 0.15648972948453643,
+      "replay_mismatch": 3.440810508455439,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 1.0257216916865788,
+        "dyn": 1.457676816643015,
+        "physical_dyn": 1.4575663976914708,
+        "inequality": 0.025604918972035578,
+        "auxiliary": 0.015418324093246127,
+        "initial": 0.0
+      },
+      "elapsed": 403.582766847685,
+      "original_cost": 11.086317693769018
+    },
+    {
+      "stage": 0,
+      "iteration": 280,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.008856950450505652,
+      "true_metric": 0.15648972935303984,
+      "replay_mismatch": 6.381215215772232,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 0.3033295080964604,
+        "dyn": 0.1651707532866587,
+        "physical_dyn": 0.1651816121530142,
+        "inequality": 0.0,
+        "auxiliary": 0.0087226604817047,
+        "initial": 0.0
+      },
+      "elapsed": 409.79836147790775,
+      "original_cost": 11.484612075768542
+    },
+    {
+      "stage": 0,
+      "iteration": 320,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.006992464614607088,
+      "true_metric": 0.15648972838059508,
+      "replay_mismatch": 5.437799734769615,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 11.972111471277596,
+        "dyn": 0.48224462318220374,
+        "physical_dyn": 0.48067438434235904,
+        "inequality": 0.054836472597145185,
+        "auxiliary": 0.0461569423294073,
+        "initial": 0.0
+      },
+      "elapsed": 415.75158305699006,
+      "original_cost": 11.410235266863035
+    },
+    {
+      "stage": 0,
+      "iteration": 360,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.006991292962328504,
+      "true_metric": 0.15648972838124758,
+      "replay_mismatch": 5.458864392791331,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 12.006643951157386,
+        "dyn": 9.419524732087736e-08,
+        "physical_dyn": 0.05610043026030828,
+        "inequality": 0.06676659980147016,
+        "auxiliary": 0.056100430199438486,
+        "initial": 0.0
+      },
+      "elapsed": 421.8197626885958,
+      "original_cost": 11.412946565444898
+    },
+    {
+      "stage": 0,
+      "iteration": 400,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.004423612092401668,
+      "true_metric": 0.1564897283816349,
+      "replay_mismatch": 5.534007511522417,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 12.00302984420175,
+        "dyn": 9.947856373371256e-08,
+        "physical_dyn": 0.05696734786411126,
+        "inequality": 0.06603017448806589,
+        "auxiliary": 0.05696734785694803,
+        "initial": 0.0
+      },
+      "elapsed": 428.0211980128661,
+      "original_cost": 11.28573999177282
+    },
+    {
+      "event": "stage-end",
+      "stage": 0,
+      "target": 0.0,
+      "accepted": false,
+      "restorations": 17,
+      "observed_entries": 2,
+      "observed_returns": 1
+    },
+    {
+      "stage": 1,
+      "iteration": 40,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.010486993835063137,
+      "true_metric": 0.15648972940289715,
+      "replay_mismatch": 0.5986085642318322,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 0.06480933044826172,
+        "dyn": 0.32383606800157405,
+        "physical_dyn": 0.32383458757253136,
+        "inequality": 0.001486994914300559,
+        "auxiliary": 0.009541489206928057,
+        "initial": 0.0
+      },
+      "elapsed": 434.6465360117145,
+      "original_cost": 12.651092605359592
+    },
+    {
+      "stage": 1,
+      "iteration": 80,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.008976213933907485,
+      "true_metric": 0.15648972885764803,
+      "replay_mismatch": 0.42713125047481487,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 1.7479204553399208,
+        "dyn": 0.011297401031795634,
+        "physical_dyn": 0.011304501526288735,
+        "inequality": 0.00022757031834917283,
+        "auxiliary": 0.00814836628619327,
+        "initial": 0.0
+      },
+      "elapsed": 441.00049123866484,
+      "original_cost": 11.09733169725462
+    },
+    {
+      "stage": 1,
+      "iteration": 100,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.008987938219896905,
+      "true_metric": 0.15648972880678952,
+      "replay_mismatch": 0.6402977574016543,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 0.18764625997138468,
+        "dyn": 0.15652712087832582,
+        "physical_dyn": 0.15652713900657103,
+        "inequality": 4.092882702489733e-05,
+        "auxiliary": 0.006544439350923516,
+        "initial": 0.0
+      },
+      "elapsed": 444.2548908586614,
+      "original_cost": 10.8869803067487
+    },
+    {
+      "event": "stage-end",
+      "stage": 1,
+      "target": 0.0,
+      "accepted": false,
+      "restorations": 8,
+      "observed_entries": 1,
+      "observed_returns": 0
+    },
+    {
+      "stage": 2,
+      "iteration": 40,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.01048699388646561,
+      "true_metric": 0.15648972940289718,
+      "replay_mismatch": 0.5986085393316711,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 0.06480932476291337,
+        "dyn": 0.32383609999727014,
+        "physical_dyn": 0.3238346195677415,
+        "inequality": 0.0014869949657026066,
+        "auxiliary": 0.009541489385282285,
+        "initial": 0.0
+      },
+      "elapsed": 450.85430768178776,
+      "original_cost": 12.65109263384189
+    },
+    {
+      "stage": 2,
+      "iteration": 80,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.008975715674576995,
+      "true_metric": 0.1564897288582403,
+      "replay_mismatch": 0.4279563141905338,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 1.763526630703244,
+        "dyn": 0.011290246224742576,
+        "physical_dyn": 0.011297346440752138,
+        "inequality": 0.00022759608564942936,
+        "auxiliary": 0.008145072015521105,
+        "initial": 0.0
+      },
+      "elapsed": 457.8606875156984,
+      "original_cost": 11.09723623455887
+    },
+    {
+      "stage": 2,
+      "iteration": 100,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.008988143846331221,
+      "true_metric": 0.1564897288325031,
+      "replay_mismatch": 0.5212497188174869,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 0.12706637745303834,
+        "dyn": 0.41859715094879485,
+        "physical_dyn": 0.41859552170725034,
+        "inequality": 0.0001300418912453078,
+        "auxiliary": 0.006782579879790463,
+        "initial": 0.0
+      },
+      "elapsed": 460.89274092391133,
+      "original_cost": 10.86272782630435
+    },
+    {
+      "event": "stage-end",
+      "stage": 2,
+      "target": 0.0,
+      "accepted": false,
+      "restorations": 8,
+      "observed_entries": 1,
+      "observed_returns": 0
+    },
+    {
+      "stage": 3,
+      "iteration": 40,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.010486993807643978,
+      "true_metric": 0.15648972940289715,
+      "replay_mismatch": 0.5986085779026324,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 0.06480933357641712,
+        "dyn": 0.323836050701049,
+        "physical_dyn": 0.3238345702722614,
+        "inequality": 0.0014869948868816308,
+        "auxiliary": 0.009541489115755504,
+        "initial": 0.0
+      },
+      "elapsed": 467.5034028496593,
+      "original_cost": 12.651092590247634
+    },
+    {
+      "stage": 3,
+      "iteration": 80,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.008976492812040332,
+      "true_metric": 0.15648972885732385,
+      "replay_mismatch": 0.42687631672932286,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 1.7371618972277452,
+        "dyn": 0.011301221207325324,
+        "physical_dyn": 0.011308321853280288,
+        "inequality": 0.00022755652964838097,
+        "auxiliary": 0.008150256664359186,
+        "initial": 0.0
+      },
+      "elapsed": 473.50639465264976,
+      "original_cost": 11.097385003826226
+    },
+    {
+      "stage": 3,
+      "iteration": 100,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.008988028176178631,
+      "true_metric": 0.15648972880447515,
+      "replay_mismatch": 0.7443084883599809,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 0.3653922806450637,
+        "dyn": 0.2974799247287574,
+        "physical_dyn": 0.2974803554450628,
+        "inequality": 6.34979689382127e-05,
+        "auxiliary": 0.00649201863963688,
+        "initial": 0.0
+      },
+      "elapsed": 477.43993520271033,
+      "original_cost": 10.883144207297644
+    },
+    {
+      "event": "stage-end",
+      "stage": 3,
+      "target": 0.0,
+      "accepted": false,
+      "restorations": 8,
+      "observed_entries": 1,
+      "observed_returns": 0
+    },
+    {
+      "stage": 4,
+      "iteration": 40,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.010486993858314553,
+      "true_metric": 0.15648972940289718,
+      "replay_mismatch": 0.598608552936048,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 0.06480932789377068,
+        "dyn": 0.3238360824067512,
+        "physical_dyn": 0.3238346019774881,
+        "inequality": 0.0014869949375517708,
+        "auxiliary": 0.009541489289233413,
+        "initial": 0.0
+      },
+      "elapsed": 483.9828167166561,
+      "original_cost": 12.651092618252811
+    },
+    {
+      "stage": 4,
+      "iteration": 80,
+      "status": "0",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.008975987254107302,
+      "true_metric": 0.1564897288579157,
+      "replay_mismatch": 0.4274427622458329,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 1.7556648269419295,
+        "dyn": 0.011294207425156605,
+        "physical_dyn": 0.011301307794635736,
+        "inequality": 0.00022758174805181507,
+        "auxiliary": 0.008146854340599167,
+        "initial": 0.0
+      },
+      "elapsed": 489.7906197118573,
+      "original_cost": 11.097288374546965
+    },
+    {
+      "stage": 4,
+      "iteration": 99,
+      "status": "restoration_failed",
+      "mode": 0,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.00898861084468641,
+      "true_metric": 0.15648972882213083,
+      "replay_mismatch": 0.8482425283425148,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 0.2735877157268264,
+        "dyn": 0.2867308315691085,
+        "physical_dyn": 0.28672993705668287,
+        "inequality": 0.0001581355381629378,
+        "auxiliary": 0.006611325197937477,
+        "initial": 0.0
+      },
+      "elapsed": 494.11721557890996,
+      "original_cost": 10.887529076536856
+    },
+    {
+      "event": "stage-end",
+      "stage": 4,
+      "target": 0.0,
+      "accepted": false,
+      "restorations": 8,
+      "observed_entries": 1,
+      "observed_returns": 1
+    },
+    {
+      "stage": 5,
+      "iteration": 22,
+      "status": "restoration_failed",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.011189663997960756,
+      "true_metric": 0.15648972872419142,
+      "replay_mismatch": 0.9785114245618316,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 1.2038424851216618,
+        "dyn": 1.2109542300090563,
+        "physical_dyn": 1.210863926287675,
+        "inequality": 0.0021896379086876715,
+        "auxiliary": 0.01630774076781384,
+        "initial": 0.0
+      },
+      "elapsed": 498.7648902218789,
+      "original_cost": 11.735710143145685
+    },
+    {
+      "event": "stage-end",
+      "stage": 5,
+      "target": 0.0,
+      "accepted": false,
+      "restorations": 2,
+      "observed_entries": 1,
+      "observed_returns": 0
+    },
+    {
+      "stage": 6,
+      "iteration": 22,
+      "status": "restoration_failed",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.011189664081727635,
+      "true_metric": 0.15648972872419142,
+      "replay_mismatch": 0.9785114249955826,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 1.2038425354803715,
+        "dyn": 1.2109542564726665,
+        "physical_dyn": 1.210863952758575,
+        "inequality": 0.0021896379924548712,
+        "auxiliary": 0.016307739767150088,
+        "initial": 0.0
+      },
+      "elapsed": 503.0980962999165,
+      "original_cost": 11.735710148734753
+    },
+    {
+      "event": "stage-end",
+      "stage": 6,
+      "target": 0.0,
+      "accepted": false,
+      "restorations": 2,
+      "observed_entries": 1,
+      "observed_returns": 0
+    },
+    {
+      "stage": 7,
+      "iteration": 22,
+      "status": "restoration_failed",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.011189663505834842,
+      "true_metric": 0.15648972872419142,
+      "replay_mismatch": 0.9785114203285987,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 1.2038421933426542,
+        "dyn": 1.210954076038147,
+        "physical_dyn": 1.2108637722734221,
+        "inequality": 0.0021896374165598625,
+        "auxiliary": 0.016307746625726913,
+        "initial": 0.0
+      },
+      "elapsed": 507.30368173960596,
+      "original_cost": 11.735710110201135
+    },
+    {
+      "event": "stage-end",
+      "stage": 7,
+      "target": 0.0,
+      "accepted": false,
+      "restorations": 2,
+      "observed_entries": 1,
+      "observed_returns": 0
+    },
+    {
+      "stage": 8,
+      "iteration": 22,
+      "status": "restoration_failed",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.011189664242443508,
+      "true_metric": 0.15648972872419142,
+      "replay_mismatch": 0.9785114265938561,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 1.2038426307398413,
+        "dyn": 1.2109543065445627,
+        "physical_dyn": 1.2108640028447724,
+        "inequality": 0.0021896381531713825,
+        "auxiliary": 0.01630773785721153,
+        "initial": 0.0
+      },
+      "elapsed": 511.66883145598695,
+      "original_cost": 11.735710159549685
+    },
+    {
+      "event": "stage-end",
+      "stage": 8,
+      "target": 0.0,
+      "accepted": false,
+      "restorations": 2,
+      "observed_entries": 1,
+      "observed_returns": 0
+    },
+    {
+      "stage": 9,
+      "iteration": 22,
+      "status": "restoration_failed",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.011189663891637796,
+      "true_metric": 0.15648972872419142,
+      "replay_mismatch": 0.9785114233119845,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 1.2038424236415401,
+        "dyn": 1.2109541968305388,
+        "physical_dyn": 1.2108638931000026,
+        "inequality": 0.0021896378023643134,
+        "auxiliary": 0.016307742031668446,
+        "initial": 0.0
+      },
+      "elapsed": 516.3120518219657,
+      "original_cost": 11.735710136068812
+    },
+    {
+      "event": "stage-end",
+      "stage": 9,
+      "target": 0.0,
+      "accepted": false,
+      "restorations": 2,
+      "observed_entries": 1,
+      "observed_returns": 0
+    },
+    {
+      "stage": 10,
+      "iteration": 22,
+      "status": "restoration_failed",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.011189663879892522,
+      "true_metric": 0.15648972872419142,
+      "replay_mismatch": 0.9785114233077506,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 1.2038424154929073,
+        "dyn": 1.2109541932366543,
+        "physical_dyn": 1.2108638895047736,
+        "inequality": 0.0021896377906189864,
+        "auxiliary": 0.016307742169574105,
+        "initial": 0.0
+      },
+      "elapsed": 520.6882900209166,
+      "original_cost": 11.73571013521156
+    },
+    {
+      "event": "stage-end",
+      "stage": 10,
+      "target": 0.0,
+      "accepted": false,
+      "restorations": 2,
+      "observed_entries": 1,
+      "observed_returns": 0
+    },
+    {
+      "stage": 11,
+      "iteration": 22,
+      "status": "restoration_failed",
+      "mode": 1,
+      "sigma": 1.0,
+      "reach_weight": 1.0,
+      "allowance": 0.009,
+      "realism": 0.0,
+      "plan_metric": 0.011189663695866173,
+      "true_metric": 0.15648972872419142,
+      "replay_mismatch": 0.9785114215434283,
+      "raw_control_violation": 0.0,
+      "residuals": {
+        "eq": 1.2038423076779587,
+        "dyn": 1.210954135629569,
+        "physical_dyn": 1.2108638318816036,
+        "inequality": 0.002189637606591929,
+        "auxiliary": 0.016307744361701654,
+        "initial": 0.0
+      },
+      "elapsed": 525.1544126416557,
+      "original_cost": 11.735710122957336
+    },
+    {
+      "event": "stage-end",
+      "stage": 11,
+      "target": 0.0,
+      "accepted": false,
+      "restorations": 2,
+      "observed_entries": 1,
+      "observed_returns": 0
+    }
+  ],
+  "true_goal": 0.15648892912439835,
+  "true_ok": false,
+  "iterations": 953,
+  "restorations": 63,
+  "time": 525.1556092635728,
+  "final_continuation": 0.0,
+  "final_allowance": 0.009,
+  "joint_motion": {
+    "wx": {
+      "plan_excursion": 0.016080371857055638,
+      "true_excursion": 3.491062502962575e-20
+    },
+    "wy": {
+      "plan_excursion": 0.01813325673217317,
+      "true_excursion": 0.0
+    },
+    "wz": {
+      "plan_excursion": 0.11453254699071239,
+      "true_excursion": 0.0
+    },
+    "wrx": {
+      "plan_excursion": 0.03618980243844493,
+      "true_excursion": 8.158904668593097e-20
+    },
+    "wry": {
+      "plan_excursion": 0.27894494510572043,
+      "true_excursion": 5.031134628049123e-19
+    },
+    "wrz": {
+      "plan_excursion": 0.05643087040454405,
+      "true_excursion": 2.0349470389663693e-19
+    },
+    "ffj0": {
+      "plan_excursion": 0.029742680042844652,
+      "true_excursion": 0.0
+    },
+    "ffj1": {
+      "plan_excursion": 0.09861396875468997,
+      "true_excursion": 0.0
+    },
+    "ffj2": {
+      "plan_excursion": 0.0413287890911716,
+      "true_excursion": 0.0
+    },
+    "ffj3": {
+      "plan_excursion": 0.03445500292852368,
+      "true_excursion": 0.0
+    },
+    "mfj0": {
+      "plan_excursion": 0.01910123766280615,
+      "true_excursion": 0.0
+    },
+    "mfj1": {
+      "plan_excursion": 0.06789947581672207,
+      "true_excursion": 0.0
+    },
+    "mfj2": {
+      "plan_excursion": 0.070521602882896,
+      "true_excursion": 0.0
+    },
+    "mfj3": {
+      "plan_excursion": 0.02646988163140375,
+      "true_excursion": 0.0
+    },
+    "rfj0": {
+      "plan_excursion": 0.05116465248570454,
+      "true_excursion": 0.0
+    },
+    "rfj1": {
+      "plan_excursion": 0.048585820048519635,
+      "true_excursion": 0.0
+    },
+    "rfj2": {
+      "plan_excursion": 0.058100444325245554,
+      "true_excursion": 0.0
+    },
+    "rfj3": {
+      "plan_excursion": 0.057230943287372216,
+      "true_excursion": 0.0
+    },
+    "thj0": {
+      "plan_excursion": 0.07205876812875989,
+      "true_excursion": 0.0
+    },
+    "thj1": {
+      "plan_excursion": 0.13021579837557123,
+      "true_excursion": 0.0
+    },
+    "thj2": {
+      "plan_excursion": 0.2209387462934259,
+      "true_excursion": 0.0
+    },
+    "thj3": {
+      "plan_excursion": 0.045354345148787,
+      "true_excursion": 0.0
+    }
+  }
+}

@@ -1,0 +1,15 @@
+import os,signal,json
+allowed={'7386327','7386328','7386388'}
+for name in os.listdir('/proc'):
+ if not name.isdigit():continue
+ try:
+  raw=open('/proc/'+name+'/cmdline','rb').read().split(b'\0');argv=[a.decode(errors='replace') for a in raw if a]
+  if not any(a.endswith('/scripts/run_general.py') for a in argv) or '--label' not in argv:continue
+  label=argv[argv.index('--label')+1]
+  if label.startswith('D_'):continue
+  env=dict(item.split(b'=',1) for item in open('/proc/'+name+'/environ','rb').read().split(b'\0') if b'=' in item)
+  job=env.get(b'SLURM_JOB_ID',b'').decode()
+  if job not in allowed:continue
+  print(json.dumps(dict(pid=int(name),job=job,label=label,reason='all-curvature calibration superseded by matched dynamics-curvature screen')),flush=True)
+  os.kill(int(name),signal.SIGTERM)
+ except (OSError,ValueError,IndexError):pass

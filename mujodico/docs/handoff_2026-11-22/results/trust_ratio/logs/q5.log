@@ -1,0 +1,15 @@
+12:13:34 START r FingersSphere2dRandomizedHardLong 0:24 F2a --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25
+12:14:35 END F2a FingersSphere2dRandomizedHardLong rc=0 ok 23/24 its_med 33 t_med 1.24 t_tot 56
+12:14:35 START r FingersSphere2dRandomized 0:24 F2a --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25
+12:15:17 END F2a FingersSphere2dRandomized rc=0 ok 24/24 its_med 43 t_med 1.01 t_tot 37
+12:15:17 START r PushSphere2d 0:10 F2a --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25
+12:15:40 END F2a PushSphere2d rc=0 ok 10/10 its_med 58 t_med 0.80 t_tot 18
+12:15:40 START r PushSphere2dHard 0:10 F2a --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25
+12:16:01 END F2a PushSphere2dHard rc=0 ok 10/10 its_med 43 t_med 0.46 t_tot 16
+12:16:02 START r AllegroBallTableHard 0:10 F2a --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25
+12:16:36 END F2a AllegroBallTableHard rc=0 ok 10/10 its_med 22 t_med 0.82 t_tot 29
+12:16:36 START r PushMultiSphere2d 0:6 F2a --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25
+12:16:56 END F2a PushMultiSphere2d rc=0 ok 6/6 its_med 73 t_med 0.87 t_tot 15
+12:16:56 START r PushBox2d 0:6 F2pa --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --project lqr
+12:17:20 END F2pa PushBox2d rc=0 ok 6/6 its_med 65 t_med 0.77 t_tot 19
+12:17:20 START r PushSquareKnobTable 0:20 F210pa --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25 --ladder 10,1,0.1,0.01,0.001 --descend-on-stall --project lqr

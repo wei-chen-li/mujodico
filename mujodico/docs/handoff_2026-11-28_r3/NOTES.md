@@ -219,3 +219,6 @@ Allegro: only the arms WITH the hold objective (ABRR*) produce held solves (ABRR
 Next (proposed): (1) full KHCLF s2-9 and its unseen seeds; (2) why 8/10 KHCLF straddles do not survive the switch
   (an_geo --prof on the census pkls: when is the straddle lost, under which model); (3) ABRRS on more seeds (s10-19) to see
   whether 2/9 held is real; (4) adopt PB_CLEAN / STAGE2_FIX as defaults only after the lift gate (FPJMR) passes with them.
+- 01:50 FINAL census (s0-9 each): KHCLF CARRY 2 / PUSH 3 / NONE 4 / FLICK 1; KHRLF (mass ramp) NONE 5 / PUSH 5, no carry
+  (straddle at end 2/10; it DOES rotate the wrist, yaw change median 21 deg); KHCLFY (yaw floor) CARRY 1 (s5: held 77 steps,
+  58 airborne, metric 3.98) / PUSH 6 / NONE 2 / FLICK 1.  Neither change beats KHCLF; both mostly add pushes.

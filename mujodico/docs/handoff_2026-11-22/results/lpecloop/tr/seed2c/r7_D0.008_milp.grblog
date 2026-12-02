@@ -1,0 +1,75 @@
+
+Gurobi 13.0.3 (linux64) logging started Mon Nov 23 00:42:13 2026
+
+Set parameter LogFile to value "mujodico/docs/handoff_2026-11-22/results/lpecloop/tr/seed2c/r7_D0.008_milp.grblog"
+Gurobi Optimizer version 13.0.3 build v13.0.3rc0 (linux64 - "Ubuntu 24.04.3 LTS")
+
+CPU model: Intel(R) Core(TM) Ultra 7 265KF, instruction set [SSE2|AVX|AVX2]
+Thread count: 20 physical cores, 20 logical processors, using up to 20 threads
+
+Non-default parameters:
+TimeLimit  300
+DualReductions  0
+LogToConsole  0
+
+Optimize a model with 13078 rows, 16310 columns and 359555 nonzeros (Min)
+Model fingerprint: 0xdfd84acd
+Model has 3804 linear objective coefficients
+Variable types: 16297 continuous, 13 integer (13 binary)
+Coefficient statistics:
+  Matrix range     [1e-09, 5e+03]
+  Objective range  [2e-18, 1e+02]
+  Bounds range     [1e-07, 5e+01]
+  RHS range        [2e-29, 5e-02]
+Warning: Model contains large matrix coefficient range
+         Consider reformulating model or setting NumericFocus parameter
+         to avoid numerical issues.
+
+Presolve removed 52 rows and 97 columns
+Presolve time: 0.45s
+Presolved: 13026 rows, 16213 columns, 322326 nonzeros
+Variable types: 16200 continuous, 13 integer (13 binary)
+Root relaxation presolved: 12977 rows, 16197 columns, 321640 nonzeros
+
+Deterministic concurrent LP optimizer: primal and dual simplex
+Showing primal log only...
+
+Warning: Markowitz tolerance tightened to 0.5
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   14820    4.3187823e+00   1.185656e+03   5.288904e+13      5s
+   18033    1.2285712e+01   3.334155e+02   1.880878e+12     10s
+Concurrent spin time: 2.18s (can be avoided by choosing Method=3)
+
+Solved with dual simplex
+
+Root simplex log...
+
+Iteration    Objective       Primal Inf.    Dual Inf.      Time
+   15445   -3.8654018e+00   0.000000e+00   0.000000e+00     11s
+
+Extra simplex iterations after uncrush: 15
+
+Root relaxation: objective -3.865402e+00, 15445 iterations, 10.66 seconds (26.04 work units)
+
+    Nodes    |    Current Node    |     Objective Bounds      |     Work
+ Expl Unexpl |  Obj  Depth IntInf | Incumbent    BestBd   Gap | It/Node Time
+
+     0     0   -3.86540    0    6          -   -3.86540      -     -   11s
+H    0     0                      -3.1155552   -3.86540  24.1%     -   11s
+     0     0   -3.54378    0    5   -3.11556   -3.54378  13.7%     -   12s
+     0     0   -3.54378    0    5   -3.11556   -3.54378  13.7%     -   12s
+     0     2   -3.54378    0    5   -3.11556   -3.54378  13.7%     -   13s
+*   10     3               4      -3.2039656   -3.32104  3.65%  13.3   14s
+
+Explored 21 nodes (15647 simplex iterations) in 14.32 seconds (32.55 work units)
+Thread count was 20 (of 20 available processors)
+
+Solution count 3: -3.20397 -3.20397 -3.11556 
+No other solutions better than -3.20397
+
+Optimal solution found (tolerance 1.00e-04)
+Warning: max constraint violation (4.5512e-06) exceeds tolerance
+Best objective -3.203967186244e+00, best bound -3.203965552338e+00, gap 0.0000%

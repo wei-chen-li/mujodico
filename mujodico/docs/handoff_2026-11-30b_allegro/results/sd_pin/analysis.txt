@@ -1,0 +1,62 @@
+198 plans analysed; 138 coarse solves (metric < 0.01)
+
+== coarse solves: POSE-robust at dt/2: 55 robust, 83 not.  AUC = P(error of a non-robust plan > error of a robust plan)
+   feature          ALL         bar-40   bar-lift-20   bar-push-20         brush        oldbar           pen   screwdriver  spatula-lift
+   ep_max          0.61     0.58(4/19)   0.56(24/20)   0.51(12/16)     1.00(1/1)     0.56(3/6)             -     0.79(7/8)    0.30(4/11)
+   ep_med          0.68     0.83(4/19)   0.68(24/20)   0.40(12/16)     1.00(1/1)     0.83(3/6)             -     0.70(7/8)    0.64(4/11)
+   ep_sum          0.69     0.87(4/19)   0.71(24/20)   0.45(12/16)     1.00(1/1)     0.89(3/6)             -     0.57(7/8)    0.43(4/11)
+   ep_tail_max     0.68     0.86(4/19)   0.66(24/20)   0.53(12/16)     1.00(1/1)     0.56(3/6)             -     0.57(7/8)    0.34(4/11)
+   ev_max          0.53     0.42(4/19)   0.52(24/20)   0.52(12/16)     1.00(1/1)     0.50(3/6)             -     0.50(7/8)    0.43(4/11)
+   ev_med          0.67     0.86(4/19)   0.64(24/20)   0.37(12/16)     1.00(1/1)     0.78(3/6)             -     0.66(7/8)    0.61(4/11)
+   ev_sum          0.62     0.84(4/19)   0.68(24/20)   0.43(12/16)     1.00(1/1)     0.72(3/6)             -     0.38(7/8)    0.50(4/11)
+   ev_tail_max     0.62     0.66(4/19)   0.57(24/20)   0.64(12/16)     1.00(1/1)     0.50(3/6)             -     0.43(7/8)    0.48(4/11)
+   eq_max          0.53     0.62(4/19)   0.34(24/20)   0.40(12/16)     0.00(1/1)     0.67(3/6)             -     0.54(7/8)    0.41(4/11)
+   eq_med          0.65     0.80(4/19)   0.58(24/20)   0.46(12/16)     1.00(1/1)     0.72(3/6)             -     0.75(7/8)    0.52(4/11)
+   eqd_max         0.56     0.50(4/19)   0.39(24/20)   0.59(12/16)     0.00(1/1)     0.61(3/6)             -     0.39(7/8)    0.66(4/11)
+   eqd_med         0.64     0.83(4/19)   0.59(24/20)   0.43(12/16)     1.00(1/1)     0.50(3/6)             -     0.61(7/8)    0.66(4/11)
+   eqd_tail_max    0.58     0.70(4/19)   0.53(24/20)   0.49(12/16)     1.00(1/1)     0.50(3/6)             -     0.55(7/8)    0.57(4/11)
+
+== coarse solves: REST-robust at dt/2: 12 robust, 126 not.  AUC = P(error of a non-robust plan > error of a robust plan)
+   feature          ALL         bar-40   bar-lift-20   bar-push-20         brush        oldbar           pen   screwdriver  spatula-lift
+   ep_max          0.69              -    0.69(8/36)    0.48(2/26)             -     0.75(1/8)             -    0.64(1/14)             -
+   ep_med          0.76              -    0.65(8/36)    0.62(2/26)             -     0.88(1/8)             -    0.86(1/14)             -
+   ep_sum          0.77              -    0.71(8/36)    0.60(2/26)             -     0.88(1/8)             -    0.86(1/14)             -
+   ep_tail_max     0.83              -    0.70(8/36)    0.79(2/26)             -     1.00(1/8)             -    0.79(1/14)             -
+   ev_max          0.55              -    0.60(8/36)    0.25(2/26)             -     0.62(1/8)             -    0.64(1/14)             -
+   ev_med          0.72              -    0.57(8/36)    0.63(2/26)             -     0.88(1/8)             -    0.79(1/14)             -
+   ev_sum          0.69              -    0.63(8/36)    0.56(2/26)             -     0.62(1/8)             -    0.50(1/14)             -
+   ev_tail_max     0.80              -    0.64(8/36)    0.81(2/26)             -     1.00(1/8)             -    0.79(1/14)             -
+   eq_max          0.51              -    0.35(8/36)    0.38(2/26)             -     0.88(1/8)             -    0.43(1/14)             -
+   eq_med          0.66              -    0.55(8/36)    0.60(2/26)             -     0.75(1/8)             -    0.79(1/14)             -
+   eqd_max         0.63              -    0.63(8/36)    0.73(2/26)             -     0.62(1/8)             -    0.14(1/14)             -
+   eqd_med         0.62              -    0.55(8/36)    0.62(2/26)             -     0.25(1/8)             -    0.64(1/14)             -
+   eqd_tail_max    0.72              -    0.61(8/36)    0.92(2/26)             -     0.88(1/8)             -    0.93(1/14)             -
+
+== Spearman rank correlation with log10(pose metric at dt/2), all 195 plans (coarse < 0.05)
+   ep_max         rho +0.19   (vs coarse metric: rho +0.17)
+   ep_med         rho +0.26   (vs coarse metric: rho +0.12)
+   ep_sum         rho +0.37   (vs coarse metric: rho +0.15)
+   ep_tail_max    rho +0.38   (vs coarse metric: rho +0.17)
+   ev_max         rho +0.19   (vs coarse metric: rho +0.19)
+   ev_med         rho +0.24   (vs coarse metric: rho +0.11)
+   ev_sum         rho +0.33   (vs coarse metric: rho +0.12)
+   ev_tail_max    rho +0.32   (vs coarse metric: rho +0.12)
+   eq_max         rho +0.01   (vs coarse metric: rho +0.06)
+   eq_med         rho +0.19   (vs coarse metric: rho +0.17)
+   eqd_max        rho +0.08   (vs coarse metric: rho +0.14)
+   eqd_med        rho +0.22   (vs coarse metric: rho +0.16)
+   eqd_tail_max   rho +0.22   (vs coarse metric: rho +0.09)
+   [coarse metric itself vs dt/2 pose metric: rho +0.03]
+
+== distribution over coarse solves (min / median / 90% / max) and the exploit plans
+   ep_max            2.126    7.424   17.728  171.233
+   ep_tail_max       0.313    2.212    6.730  171.233
+   ev_max            0.111    0.388    0.638   23.231
+   ev_tail_max       0.018    0.130    0.297   17.206
+   eqd_tail_max      0.123    0.555    1.302    2.703
+   EXPLOIT SPT20N s0: ep_max 40.7 mm (k132) ev_max 2.03 m/s (k132) ep_tail 3.73 ev_tail 0.191; pct of solves' ev_max: 97%
+   EXPLOIT SPT20N s1: ep_max 62.4 mm (k200) ev_max 3.12 m/s (k200) ep_tail 5.39 ev_tail 0.268; pct of solves' ev_max: 98%
+   EXPLOIT SPT20N s2: ep_max 13.7 mm (k37) ev_max 0.86 m/s (k180) ep_tail 0.00 ev_tail 0.000; pct of solves' ev_max: 95%
+   EXPLOIT SPSTK10 s0: ep_max 7.6 mm (k40) ev_max 0.43 m/s (k40) ep_tail 1.74 ev_tail 0.099; pct of solves' ev_max: 63%
+
+== position of the worst velocity-disagreement step in solves (fraction of horizon): quartiles [0.06 0.09 0.21]

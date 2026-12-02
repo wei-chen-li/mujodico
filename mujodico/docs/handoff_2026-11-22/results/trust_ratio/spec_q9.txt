@@ -1,0 +1,13 @@
+0 r FingersSphere2dRandomized 0:24 F4 gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --stop-tol 0.003 --post-ok 2
+0 r PushSphere2d 0:10 F4 gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --stop-tol 0.003 --post-ok 2
+0 r PushSphere2dHard 0:10 F4 gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --stop-tol 0.003 --post-ok 2
+0 r AllegroBallTableHard 0:10 F4 gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --stop-tol 0.003 --post-ok 2
+0 r PushMultiSphere2d 0:6 F4 gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --stop-tol 0.003 --post-ok 2
+0 r PushBox2d 0:6 F4p gate --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --stop-tol 0.003 --post-ok 2 --project lqr
+0 r FingersSphere2dRandomizedHardLong 0:24 F5 gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.1 --kmin 2
+0 r FingersSphere2dRandomized 0:24 F5 gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.1 --kmin 2
+0 r PushSphere2d 0:10 F5 gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.1 --kmin 2
+0 r PushSphere2dHard 0:10 F5 gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.1 --kmin 2
+0 r AllegroBallTableHard 0:10 F5 gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.1 --kmin 2
+0 r PushMultiSphere2d 0:6 F5 gate --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.1 --kmin 2
+0 r PushBox2d 0:6 F5p gate --mu0 0.1 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.1 --kmin 2 --project lqr

@@ -21,6 +21,8 @@ def apply():
   wj0 = float(os.environ.get('SMOOTH_JV', '0')); wo = float(os.environ.get('SMOOTH_OV', '0'))
   kappa = float(os.environ.get('SMOOTH_KAPPA', '0') or 0)   # 2026-11-25: scale-free form, wj = kappa * max diag(task.Q)
   vmax = float(os.environ.get('SMOOTH_VMAX', '0.3'))
+  aw = float(os.environ.get('SMOOTH_AW', '0') or 0)   # 2026-11-30: hinge on free-body ANGULAR speed above SMOOTH_WMAX (rad/s)
+  wmax = float(os.environ.get('SMOOTH_WMAX', '2.0'))
   cls = T.LiftedMultipleShootingTranscription
   if getattr(cls, '_smooth_patched', False):
     return
@@ -75,6 +77,9 @@ def apply():
         v = jp.stack([x[ovi + i] for i in range(3)], 1)
         sp = jp.sqrt(jp.sum(v * v, 1) + 1e-12)
         c = c + wo * jp.sum(jp.maximum(sp - vmax, 0.0) ** 2)
+        if aw > 0:
+          w_ = jp.stack([x[ovi + 3 + i] for i in range(3)], 1)
+          c = c + aw * jp.sum(jp.maximum(jp.sqrt(jp.sum(w_ * w_, 1) + 1e-12) - wmax, 0.0) ** 2)
       return c
     sc = self.stage_cost
     self.stage_cost = lambda x, ww, params: sc(x, ww, params) + term(x)

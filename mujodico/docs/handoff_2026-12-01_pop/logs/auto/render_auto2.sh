@@ -1,0 +1,8 @@
+cd /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev; source pace_env.sh >/dev/null 2>&1; export JAX_PLATFORMS=cpu
+P=mujodico/docs/handoff_2026-12-01_pop; R=$P/results; G=$R/geo; A=$R/auto; PY=".venv/bin/python $P/scripts/geo/render_wrap.py"
+$PY honest $G/gifs/auto2_cube.gif x GripperCubeLift:42:$A/ILV3_GripperCubeLift_42.npz:"Cube s42, automated, no polish (dt)" GripperCubeLift:42:$A/ILV3_GripperCubeLift_42.npz:"Same controls at dt/2":2 > $G/gifs/rb1.log 2>&1 &
+$PY honest $G/gifs/auto2_screwdriver.gif x AllegroScrewdriverLift20H:10:$A/ILV3_AllegroScrewdriverLift20H_10.npz:"Screwdriver s10, automated, no polish" AllegroScrewdriverLift20H:18:$A/ILV3_AllegroScrewdriverLift20H_18.npz:"Screwdriver s18, automated, no polish" > $G/gifs/rb2.log 2>&1 &
+$PY honest $G/gifs/auto2_spatula.gif x AllegroSpatulaFlipLift20:1:$A/ILV2_AllegroSpatulaFlipLift20_1.npz:"Spatula lift s1, automated, no polish (dt)" AllegroSpatulaFlipLift20:1:$A/ILV2_AllegroSpatulaFlipLift20_1.npz:"Same controls at dt/2":2 > $G/gifs/rb3.log 2>&1 &
+$PY honest $G/gifs/auto2_pen.gif x AllegroPenBoardLift20:12:$A/W4E_AllegroPenBoardLift20_12.npz:"Pen lift s12, automated, no polish" AllegroPenBoardLift20:15:$A/W4E_AllegroPenBoardLift20_15.npz:"Pen lift s15, automated, no polish" > $G/gifs/rb4.log 2>&1 &
+$PY honest $G/gifs/auto2_fail.gif x AllegroBrushSweepLift20:0:$A/W4E_AllegroBrushSweepLift20_0.npz:"Brush lift s0 fails (fingers off plan)" GripperCubeStack:3:$A/ILV_GripperCubeStack_3.npz:"Stack s3 fails (A thrown in transfer)" > $G/gifs/rb5.log 2>&1 &
+wait; echo "RENDER_DONE auto2" >> $P/logs/auto/bench/done.log

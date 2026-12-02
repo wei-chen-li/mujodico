@@ -40,6 +40,7 @@ import jax, jax.numpy as jp
 _DUMP = os.environ.get('DUMP'); _DUMP_MAX = int(os.environ.get('DUMP_MAX_DDP', '0') or 0); _DREC = []; _DSEED = [None]
 _DKINDS = set(os.environ.get('DUMP_KINDS', '').split(',')) - {''}   # 2026-11-26: e.g. ip,ddp0,ro (census only) for full runs
 class _StopFirst(Exception): pass
+_ITER_CAP = int(os.environ.get('ITER_CAP', '0') or 0)   # 2026-11-30 (handoff_2026-11-30_speed) opt-in hard cap on IP + LFDDP iterations per round (debug lane)
 def _dump(kind, **kw):
   if not _DUMP: return
   if _DKINDS and kind not in _DKINDS: return
@@ -1025,6 +1026,8 @@ if __name__ == '__main__':
         sys.exit(0)
       while it < budget + bx + v_budget * n_v and handoff != 'done' and r_inc > stop_tol and ip_its - ip_free + it < total_budget + bx + v_budget * n_v \
           and not (_rob and its_ok is not None and ip_its + it - its_ok > _rob_extra):
+        if _ITER_CAP > 0 and ip_its + it >= _ITER_CAP:   # 2026-11-30 ITER_CAP: debug-lane early stop (calibrated on its-to-solve)
+          reason = 'itercap'; events.append(('itercap', ip_its + it)); break
         # 2026-11-24 LPEC screening (env LPEC_PROBE > 0): an LPEC round's re-solve is a probe of LPEC_PROBE iterations
         # (IP + LFDDP); it continues only if it has already beaten the pre-round best by the acceptance margin tau.
         # (Screening the raw step's true goal instead would have dropped 64 of 65 accepted rounds: the re-solve does the work.)
@@ -1348,7 +1351,11 @@ if __name__ == '__main__':
     # branch-step fallback: every smoothed level is exhausted short of the goal.  The best plan of all rounds is the
     # incumbent (monotone); a round is accepted if it lowers the best true goal by the fraction tau.  With --lpec-par k,
     # the next k trust radii of the shrink sequence (D, D/2.5, D/6.25) are tried at once, as concurrent rounds.
-    while lpec and best['r'] >= 0.01 and len(lp_log) < lpec and best['reason'] != 'rx-exit':
+    # 2026-11-30: LPEC_MAXR as in lfddp_v_dump_rs.py (skip LPEC rounds while the best true goal is above it; 0 = LPEC off)
+    _lpec_maxr = float(os.environ.get('LPEC_MAXR', 'inf') or 'inf')
+    if lpec and best['r'] > _lpec_maxr: print(f'LPEC_MAXR: skip LPEC rounds (best {best["r"]:.4f} > {_lpec_maxr})', flush=True)
+    if lpec and best['reason'] == 'itercap': print('ITER_CAP: skip LPEC rounds', flush=True)
+    while lpec and best['r'] >= 0.01 and best['r'] <= _lpec_maxr and len(lp_log) < lpec and best['reason'] not in ('rx-exit', 'itercap'):
       if lp_step is None:
         if os.environ.get('LPEC_EXT') == '1':   # 2026-11-24: extended LPEC (candidate press + release branches; use --lpec-solver grb)
           sys.path.insert(0, os.path.join(os.path.dirname(os.path.abspath(__file__)), '..', '..', 'handoff_2026-11-24_pace', 'scripts'))

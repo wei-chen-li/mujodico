@@ -1,0 +1,35 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeLiftM03'}
+sub patch: {'LIFT_SUB': 2, 'coarse dt': 0.05}
+EXPORT_PATCHED: export cache ON (default dir), salt cc18207d26b5 over 22 docs modules, flags ['GripperCubeLift', '--warm', 'pip', '--warm-ip', '80', '--lm', '1', '--mistrust', '1', '--dwell', '10', '--par-ls', '1', '--ro-every', '2', '--cycle', '2', '--mu0', '1e-3', '--vcycle', '10', '--v-budget', '400', '--v-guard', '3', '--ip-readout', 'lqr', '--v-level', 'tr', '--v-reset', 'always', '--prog-stall', '1', '--v-bud-cycle', '1', '--v-restart', 'auto', '--ip-hess-cycle', '0', '--lpec', '6', '--lpec-solver', 'fast', '--lpec-par', '3', '--lpec-par-lazy', '1', '--ip-guard', '1', '--ip-cap-first', '330', '--ip-guard-tau', '0.3', '--handoff-from', 'autobest', '--effort-amax', '0.1', '--effort-act', '6,7', '--ip-reproject', '8'], 102 env vars
+sub_patch: planning model (far-field margin 0.0100000000) as 2 sub-steps of 0.025 s, cf held, impulse-consistent
+TRUE_SUB: true law dt 0.05 as 2 substeps of 0.025
+sub_patch: planning model (far-field margin 0.0100000010) as 2 sub-steps of 0.025 s, cf held, impulse-consistent
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+sub_patch: planning model (far-field margin 0.0100000020) as 2 sub-steps of 0.025 s, cf held, impulse-consistent
+BLUR_SCHED: 1:320:100 early model margin 0.010000002000000001
+JUDGE_FINE: dt 0.05 -> 0.0125, horizon 50 -> 200
+VGUARD: free bodies 2, |xy| <= 0.5 m, z <= 0.5 m, speed <= 3.0 m/s, ang speed <= inf rad/s, penalty 10.0
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 55.3633, 55.3633] acq [0.278, 0.278, 1.119, 0.098, 0.098, 0.024, 5.536, 5.536]
+E1130 14:02:52.157597 3252349 slow_operation_alarm.cc:73] 
+********************************
+[Compiling module jit_call for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+E1130 14:07:57.345088 3251510 slow_operation_alarm.cc:140] The operation took 7m5.191289983s
+
+********************************
+[Compiling module jit_call for GPU] Very slow compile? If you want to file a bug, run with envvar XLA_FLAGS=--xla_dump_to=/tmp/foo and attach the results.
+********************************
+TRACE (3, 0.010000000000000002, 0, 2517014.48649, 8.78033, 0.63849, 0.5, 3e-06)
+TRACE (6, 0.0010000000000000002, 0, 3782105.66844, 3.14219, 0.63849, 0.25, 30.0)
+TRACE (9, 0.0010000000000000002, 1, 2574014.43734, 0.63849, 0.63849, 0.25, 3e-06)
+TRACE (12, 0.0010000000000000002, 2, 6092777.03297, 0.63849, 0.63849, 0.25, 9e-06)
+TRACE (15, 0.0010000000000000002, 2, 6742574.11058, 0.63849, 0.63849, 0.25, 3e-06)
+TRACE (17, 0.0010000000000000002, 2, 3999531.67887, 0.63849, 0.63849, 1.0, 2.25e-06)
+TRACE (19, 0.0010000000000000002, 2, 2363091.07389, 0.63849, 0.63849, 0.5, 0.1)
+TRACE (22, 0.0010000000000000002, 2, 6707749.49057, 0.63849, 0.63849, 0.25, 9e-06)
+TRACE (25, 0.1, 0, 1047393.76613, 0.63849, 0.63849, 0.1, 9.999999999999999e-05)
+TRACE (28, 0.010000000000000002, 0, 2629109.63574, 1.39079, 0.63849, 0.5, 3e-06)
+TRACE (31, 0.0010000000000000002, 0, 4081048.34399, 0.63849, 0.63849, 1.0, 2.5)
+TRACE (34, 0.0010000000000000002, 1, 2574014.43734, 0.63849, 0.63849, 0.25, 3e-06)
+TRACE (37, 0.0010000000000000002, 2, 6424917.07146, 0.63849, 0.63849, 0.25, 0.00030000000000000003)

@@ -1,0 +1,24 @@
+bodies: pen(free, tool, 25 g), pin0(slide, target, 5 g), pin1(slide, target, 5 g), pin2(slide, target, 5 g), pin3(slide, target, 5 g), pin4(slide, target, 5 g)
+env candidates: tool sup0 table, tool sup1 table (2)
+body-body candidates: pin0:pin0_head-pen:pen_tip mu 0.00, pin1:pin1_head-pen:pen_tip mu 0.00, pin2:pin2_head-pen:pen_tip mu 0.00, pin3:pin3_head-pen:pen_tip mu 0.00, pin4:pin4_head-pen:pen_tip mu 0.00
+  pin0: damping [1.], range [array([-0.012,  0.002])], gravcomp 1.0
+  pin1: damping [1.], range [array([-0.012,  0.002])], gravcomp 1.0
+  pin2: damping [1.], range [array([-0.012,  0.002])], gravcomp 1.0
+  pin3: damping [1.], range [array([-0.012,  0.002])], gravcomp 1.0
+  pin4: damping [1.], range [array([-0.012,  0.002])], gravcomp 1.0
+rest metric 0.466
+tool object path: straight
+
+******************************************************************************
+This program contains Ipopt, a library for large-scale nonlinear optimization.
+ Ipopt is released as open source code under the Eclipse Public License (EPL).
+         For more information visit https://github.com/coin-or/Ipopt
+******************************************************************************
+
+cand 1 lead 2: kl 3, windows {5: (5, 6), 4: (7, 8), 1: (9, 9), 2: (10, 11), 3: (12, 13)}, tool-guess residual cost {6: np.float64(0.0065), 7: np.float64(0.0081), 8: np.float64(0.0), 9: np.float64(0.0), 10: np.float64(0.0), 11: np.float64(0.0), 12: np.float64(0.0), 13: np.float64(0.0), 14: np.float64(0.0)}
+ROW {"label": "S4_P4", "task": "AllegroPenBoardT20H", "seed": 0, "grasp": [4, 3, 4, 3], "lead": 2, "round": 0, "windows": {"pin4": [5, 6], "pin3": [7, 8], "pin0": [9, 9], "pin1": [10, 11], "pin2": [12, 13]}, "viol_groups": {}, "nlp": "Solve_Succeeded", "nlp_iters": 65, "nlp_s": 45.8, "nlp_viol": 0.0, "nlp_ok": true, "plan_metric": 0.00011591707107244747, "base_rot_max": 0.4547539719667772, "f_bb": {"pin4:pin4_head-pen:pen_tip@5": 0.0002, "pin4:pin4_head-pen:pen_tip@6": 0.03, "pin3:pin3_head-pen:pen_tip@7": 0.0002, "pin3:pin3_head-pen:pen_tip@8": 0.0314, "pin0:pin0_head-pen:pen_tip@9": 0.0356, "pin1:pin1_head-pen:pen_tip@10": 0.0319, "pin1:pin1_head-pen:pen_tip@11": 0.0158, "pin2:pin2_head-pen:pen_tip@12": 0.0309, "pin2:pin2_head-pen:pen_tip@13": 0.0153}}
+ROW {"label": "S4_P4", "task": "AllegroPenBoardT20H", "seed": 0, "grasp": [4, 3, 4, 3], "lead": 2, "round": 1, "windows": {"pin4": [5, 6], "pin3": [7, 8], "pin0": [9, 9], "pin1": [10, 11], "pin2": [12, 13]}, "viol_groups": {}, "nlp": "Solve_Succeeded", "nlp_iters": 64, "nlp_s": 47.8, "nlp_viol": 1e-05, "nlp_ok": true, "plan_metric": 0.00012065172108866462, "base_rot_max": 0.4547899192918959, "f_bb": {"pin4:pin4_head-pen:pen_tip@5": 0.0002, "pin4:pin4_head-pen:pen_tip@6": 0.03, "pin3:pin3_head-pen:pen_tip@7": 0.0003, "pin3:pin3_head-pen:pen_tip@8": 0.0313, "pin0:pin0_head-pen:pen_tip@9": 0.0355, "pin1:pin1_head-pen:pen_tip@10": 0.0368, "pin1:pin1_head-pen:pen_tip@11": 0.016, "pin2:pin2_head-pen:pen_tip@12": 0.0306, "pin2:pin2_head-pen:pen_tip@13": 0.0158}}
+cand 1 lead 4: kl 3, windows {5: (7, 7), 4: (8, 9), 1: (10, 10), 2: (11, 12), 3: (13, 13)}, tool-guess residual cost {8: np.float64(0.0237), 9: np.float64(0.0), 10: np.float64(0.0003), 11: np.float64(0.0), 12: np.float64(0.0), 13: np.float64(0.0), 14: np.float64(0.0)}
+ROW {"label": "S4_P4", "task": "AllegroPenBoardT20H", "seed": 0, "grasp": [4, 3, 4, 3], "lead": 4, "round": 0, "windows": {"pin4": [7, 7], "pin3": [8, 9], "pin0": [10, 10], "pin1": [11, 12], "pin2": [13, 13]}, "viol_groups": {}, "nlp": "Solve_Succeeded", "nlp_iters": 72, "nlp_s": 45.8, "nlp_viol": 0.0, "nlp_ok": true, "plan_metric": 9.895667952520938e-05, "base_rot_max": 0.42889784892154614, "f_bb": {"pin4:pin4_head-pen:pen_tip@7": 0.03, "pin3:pin3_head-pen:pen_tip@8": 0.0039, "pin3:pin3_head-pen:pen_tip@9": 0.0299, "pin0:pin0_head-pen:pen_tip@10": 0.0341, "pin1:pin1_head-pen:pen_tip@11": 0.0315, "pin1:pin1_head-pen:pen_tip@12": 0.017, "pin2:pin2_head-pen:pen_tip@13": 0.0317}}
+ROW {"label": "S4_P4", "task": "AllegroPenBoardT20H", "seed": 0, "grasp": [4, 3, 4, 3], "lead": 4, "round": 1, "windows": {"pin4": [7, 7], "pin3": [8, 9], "pin0": [10, 10], "pin1": [11, 12], "pin2": [13, 13]}, "viol_groups": {}, "nlp": "Solve_Succeeded", "nlp_iters": 57, "nlp_s": 48.6, "nlp_viol": 0.0, "nlp_ok": true, "plan_metric": 9.925533465937985e-05, "base_rot_max": 0.4216369026700521, "f_bb": {"pin4:pin4_head-pen:pen_tip@7": 0.03, "pin3:pin3_head-pen:pen_tip@8": 0.0093, "pin3:pin3_head-pen:pen_tip@9": 0.0255, "pin0:pin0_head-pen:pen_tip@10": 0.0334, "pin1:pin1_head-pen:pen_tip@11": 0.0331, "pin1:pin1_head-pen:pen_tip@12": 0.0168, "pin2:pin2_head-pen:pen_tip@13": 0.0311}}
+SUMMARY {"label": "S4_P4", "task": "AllegroPenBoardT20H", "seed": 0, "summary": true, "lp_s": 0.0, "wall": 378.5, "n_tried": 1, "n_static_rejected": 0, "n_nlp_ok": 4, "final": null, "ok": false, "robust": false}

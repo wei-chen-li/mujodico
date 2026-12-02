@@ -1,0 +1,10 @@
+fulllaw patch v2 applied
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeLiftM03'}
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+BLUR_SCHED: 1:320:100 early model margin 0.010000002000000001
+EFFORT rho [1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 55.3633, 55.3633] acq [0.278, 0.278, 1.119, 0.098, 0.098, 0.024, 5.536, 5.536]
+TRACE (2, 0.1, 0, 41.50531, 0.21991, 0.21991, 0.1, 30.0)
+TRACE (4, 0.1, 0, 29.0622, 0.01602, 0.01602, 1.0, 7.5)
+TRACE (6, 0.1, 0, 26.16642, 0.00203, 0.00203, 1.0, 0.46875)
+{"select_key": null, "task": "GripperCubeLift", "label": "XI", "seed": 0, "true_goal": 0.002028906954449478, "true_ok": true, "it": 6, "ip_its": 240, "its_ok": 246, "t_ok": 364.10837269201875, "reason": "done", "handoff": "stall", "time": 364.11024668300524, "diag": {"sig": 0.1, "mu": 0.001, "boosts": 0, "plan_goal_sigmin": 0.0020483674274033724, "plan_goal_sig": 0.0022581815510890387, "term_cost": 0.08193469709613645, "barrier": 5.521131688340928, "true_vs_plan_state_gap": 0.0005641419186989544}, "timing": {"ip": 300.765, "lin": 27.311, "bwd": 0.571, "fwd": 12.609, "true": 16.635, "xfer": 0.006, "ro": 0.0, "n_bwd": 10, "n_ls": 10}, "events": [["handoff-stall", 240, 0.1, 0]], "cycles": 0, "fine_cycles": 0, "cyc_log": [], "lpec": [], "r_round0": 0.002028906954449478, "robust": null}

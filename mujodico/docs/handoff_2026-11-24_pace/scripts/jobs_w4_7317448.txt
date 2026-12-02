@@ -1,0 +1,11 @@
+JAX_PLATFORMS=cpu LFV=bench ROUND_G=1 ROUND_GJ=1 ROUND_MODE=cyl GripperCubeLift 10:11 RBc w3.jsonl
+JAX_PLATFORMS=cpu LFV=bench ROUND_G=1 ROUND_GJ=1 ROUND_MODE=cyl GripperCubeLift 17:18 RBc w3.jsonl
+JAX_PLATFORMS=cpu LFV=bench ROUND_G=1 ROUND_GJ=1 ROUND_MODE=normal GripperCubeLift 4:5 RBn w4.jsonl
+JAX_PLATFORMS=cpu LFV=bench ROUND_G=1 ROUND_GJ=1 ROUND_MODE=normal GripperCubeLift 15:16 RBn w4.jsonl
+JAX_PLATFORMS=cpu LFV=bench ROUND_G=1 ROUND_GJ=1 ROUND_MODE=normal SMOOTH_KAPPA=0.01 GripperCubeLift 6:7 RJn w4.jsonl
+JAX_PLATFORMS=cpu LFV=bench ROUND_G=1 ROUND_GJ=1 ROUND_MODE=normal SMOOTH_KAPPA=0.01 GripperCubeLift 17:18 RJn w4.jsonl
+JAX_PLATFORMS=cpu LFV=bench SELECT=robust ROB_ALPHA=0.1 ROB_EXTRA=200 SMOOTH_KAPPA=0.03 GripperCubeLift 8:9 KJ1P w4.jsonl --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/closure/plans_kj1/KJ1_GripperCubeLift_{seed}.npz
+JAX_PLATFORMS=cpu LFV=bench SELECT=robust ROB_ALPHA=0.1 ROB_EXTRA=200 SMOOTH_KAPPA=0.03 GripperCubeLift 19:20 KJ1P w4.jsonl --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/closure/plans_kj1/KJ1_GripperCubeLift_{seed}.npz
+JAX_PLATFORMS=cpu LFV=bench GripperCubeLift 10:11 RBhf w4.jsonl --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/mh/handoff_w1/RB_GripperCubeLift_{seed}.npz --lpec-start fine --sig0 0.1
+JAX_PLATFORMS=cpu LFV=bench ROUND_G=0.5 ROUND_GJ=0.5 GripperCubeLift 1:2 RBa05 w4.jsonl --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/mh/handoff_w1/RB_GripperCubeLift_{seed}.npz --total-budget 150
+JAX_PLATFORMS=cpu LFV=bench ROUND_G=0.5 ROUND_GJ=0.5 GripperCubeLift 12:13 RBa05 w4.jsonl --from-us /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-24_pace/results/mh/handoff_w1/RB_GripperCubeLift_{seed}.npz --total-budget 150

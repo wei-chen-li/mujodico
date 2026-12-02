@@ -1,0 +1,14 @@
+closure_kin.py GripperCubeLift 0:20 ../results/closure/e12.jsonl --tier A1 --label A1
+closure_kin.py GripperPegInsert 0:20 ../results/closure/e12.jsonl --tier A1 --label A1
+closure_kin.py GripperCubeLift 0:20 ../results/closure/e12.jsonl --tier A2 --levels 0.1:0,0.05:0.3,0.02:0.7,0.01:1 --label A2
+closure_kin.py GripperPegInsert 0:20 ../results/closure/e12.jsonl --tier A2 --levels 0.1:0,0.05:0.3,0.02:0.7,0.01:1 --label A2
+closure_kin.py GripperCubeLift 0:20 ../results/closure/e12.jsonl --dirs wrench --label wrench
+closure_kin.py GripperPegInsert 0:20 ../results/closure/e12.jsonl --dirs wrench --label wrench
+closure_kin.py GripperCubeLift 0:20 ../results/closure/e12.jsonl --levels 0.05:0,0.05:0,0.05:0,0.05:0 --label fixed5
+closure_kin.py GripperPegInsert 0:20 ../results/closure/e12.jsonl --levels 0.05:0,0.05:0,0.05:0,0.05:0 --label fixed5
+closure_kin.py GripperCubeLift 0:20 ../results/closure/e12.jsonl --ndir 14 --label d14
+closure_kin.py GripperPegInsert 0:20 ../results/closure/e12.jsonl --ndir 14 --label d14
+closure_kin.py GripperCubeLift 0:20 ../results/closure/e12.jsonl --ndir 74 --label d74
+closure_kin.py GripperPegInsert 0:20 ../results/closure/e12.jsonl --ndir 74 --label d74
+closure_kin.py AllegroHammer 0:5 ../results/closure/e13.jsonl
+closure_kin.py AllegroScrewdriver 0:5 ../results/closure/e13.jsonl

@@ -1,0 +1,436 @@
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'AllegroBrushSweepTHHeavy100'}
+far_field_margin override: 0.05
+EXPORT_PATCHED: export cache ON (default dir), salt a1272f4aa902 over 23 docs modules, flags ['AllegroBrushSweepTH', '--warm', 'pip', '--warm-ip', '80', '--lm', '1', '--mistrust', '1', '--dwell', '10', '--par-ls', '1', '--ro-every', '2', '--cycle', '2', '--mu0', '1e-3', '--vcycle', '10', '--v-budget', '400', '--v-guard', '3', '--ip-readout', 'lqr', '--v-level', 'tr', '--v-reset', 'always', '--prog-stall', '1', '--v-bud-cycle', '1', '--v-restart', 'auto', '--ip-hess-cycle', '0', '--lpec', '6', '--lpec-solver', 'fast', '--lpec-par', '3', '--lpec-par-lazy', '1', '--ip-guard', '1', '--ip-cap-first', '170', '--handoff-from', 'auto'], 100 env vars
+E1130 01:39:49.411093 2463942 cuda_blas.cc:197] failed to create cublas handle: the function requires an architectural feature absent from the device
+E1130 01:39:49.473033 2463942 cuda_blas.cc:197] failed to create cublas handle: the function requires an architectural feature absent from the device
+E1130 01:39:49.506101 2463942 cuda_blas.cc:197] failed to create cublas handle: the function requires an architectural feature absent from the device
+W1130 01:39:50.037486 2464374 subprocess_compilation.cc:242] Falling back to the CUDA driver for PTX compilation; ptxas does not support CC 7.0
+W1130 01:39:50.037512 2464374 subprocess_compilation.cc:245] Used ptxas at /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/.venv/lib/python3.12/site-packages/nvidia/cu13/bin/ptxas
+E1130 01:39:50.047181 2463942 config_assigner.cc:536] Could not get config for HLO: %loop_reduce_fusion.1 = f64[8]{0} fusion(%input_concatenate_fusion.11, %constant.552.0, %m_geom_size.1, %input_concatenate_fusion.12), kind=kLoop, calls=
+(param_0.8805: f64[58,3,3], param_1.10126: f64[1,8,3], param_2.6055: f64[58,3], param_3.3522: f64[58,3]) -> f64[8] {
+  %param_0.8805 = f64[58,3,3]{2,1,0} parameter(0)
+  %slice.2485.10 = f64[1,3,3]{2,1,0} slice(%param_0.8805), slice={[4:5], [0:3], [0:3]}, metadata={op_name="jit(fwd_position)/fwd_position/gather" stack_frame_id=242}
+  %param_3.3522 = f64[58,3]{1,0} parameter(3)
+  %slice.2486.7 = f64[1,3]{1,0} slice(%param_3.3522), slice={[0:1], [0:3]}, metadata={stack_frame_id=308}
+  %slice.2487.5 = f64[1,3]{1,0} slice(%param_3.3522), slice={[4:5], [0:3]}, metadata={stack_frame_id=309}
+  %sub.1055.7 = f64[1,3]{1,0} subtract(%slice.2486.7, %slice.2487.5), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/sub" stack_frame_id=310}
+  %bitcast.689.7 = f64[3]{0} bitcast(%sub.1055.7), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/sub" stack_frame_id=310}
+  %broadcast.1918.7 = f64[1,3,3]{2,1,0} broadcast(%bitcast.689.7), dimensions={1}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=243}
+  %multiply.207.5 = f64[1,3,3]{2,1,0} multiply(%slice.2485.10, %broadcast.1918.7), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=243}
+  %bitcast.1615.5 = f64[3,3]{1,0} bitcast(%multiply.207.5)
+  %constant.639.28 = f64[] constant(0), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/abs" stack_frame_id=79}
+  %reduce.130.5 = f64[3]{0} reduce(%bitcast.1615.5, %constant.639.28), dimensions={0}, to_apply=
+  (reduce_sum.395: f64[], reduce_sum.396: f64[]) -> f64[] {
+    %reduce_sum.395 = f64[] parameter(0), metadata={op_name="reduce_sum"}
+    %reduce_sum.396 = f64[] parameter(1), metadata={op_name="reduce_sum"}
+    ROOT %reduce_sum.397.0 = f64[] add(%reduce_sum.395, %reduce_sum.396), metadata={op_name="reduce_sum"}
+  }, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=243}
+  %sub.751.5 = f64[1,8,3]{2,1,0} broadcast(%reduce.130.5), dimensions={2}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/sub" stack_frame_id=311}
+  %param_2.6055 = f64[58,3]{1,0} parameter(2)
+  %slice.2488.4 = f64[1,3]{1,0} slice(%param_2.6055), slice={[4:5], [0:3]}, metadata={stack_frame_id=312}
+  %bitcast.690.9 = f64[3]{0} bitcast(%slice.2488.4), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/mul" stack_frame_id=314}
+  %mul.3192.9 = f64[1,8,3]{2,1,0} broadcast(%bitcast.690.9), dimensions={2}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/mul" stack_frame_id=314}
+  %param_1.10126 = f64[1,8,3]{2,1,0} parameter(1)
+  %broadcast_in_dim.1318.7 = f64[1,8,3]{2,1,0} multiply(%mul.3192.9, %param_1.10126), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/mul;jit(fwd_position)/fwd_position/vmap()/broadcast_in_dim"}
+  %sub.752.5 = f64[1,8,3]{2,1,0} subtract(%sub.751.5, %broadcast_in_dim.1318.7), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/sub" stack_frame_id=311}
+  %slice.2197.22 = f64[1,3,1]{2,1,0} slice(%param_0.8805), slice={[0:1], [0:3], [2:3]}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/slice" stack_frame_id=317}
+  %bitcast.691.12 = f64[3]{0} bitcast(%slice.2197.22), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/slice" stack_frame_id=317}
+  %broadcast.1919.7 = f64[1,3,3]{2,1,0} broadcast(%bitcast.691.12), dimensions={1}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=315}
+  %multiply.208.5 = f64[1,3,3]{2,1,0} multiply(%slice.2485.10, %broadcast.1919.7), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=315}
+  %bitcast.1616.5 = f64[3,3]{1,0} bitcast(%multiply.208.5)
+  %reduce.131.5 = f64[3]{0} reduce(%bitcast.1616.5, %constant.639.28), dimensions={0}, to_apply=
+  (reduce_sum.398: f64[], reduce_sum.399: f64[]) -> f64[] {
+    %reduce_sum.398 = f64[] parameter(0), metadata={op_name="reduce_sum"}
+    %reduce_sum.399 = f64[] parameter(1), metadata={op_name="reduce_sum"}
+    ROOT %reduce_sum.400.0 = f64[] add(%reduce_sum.398, %reduce_sum.399), metadata={op_name="reduce_sum"}
+  }, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=315}
+  %broadcast.1790.3 = f64[1,8,3]{2,1,0} broadcast(%reduce.131.5), dimensions={2}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=318}
+  %multiply.159.3 = f64[1,8,3]{2,1,0} multiply(%sub.752.5, %broadcast.1790.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=318}
+  %bitcast.1598.1 = f64[8,3]{1,0} bitcast(%multiply.159.3)
+  ROOT %reduce.132.1 = f64[8]{0} reduce(%bitcast.1598.1, %constant.639.28), dimensions={1}, to_apply=
+  (reduce_sum.401: f64[], reduce_sum.402: f64[]) -> f64[] {
+    %reduce_sum.401 = f64[] parameter(0), metadata={op_name="reduce_sum"}
+    %reduce_sum.402 = f64[] parameter(1), metadata={op_name="reduce_sum"}
+    ROOT %reduce_sum.403.0 = f64[] add(%reduce_sum.401, %reduce_sum.402), metadata={op_name="reduce_sum"}
+  }, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=318}
+}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=318}. Status: INTERNAL: No candidates could be compiled.
+=== Source Location Trace: ===
+external/xla+/xla/backends/autotuner/autotuner.cc:218
+
+E1130 01:39:50.047405 2463942 config_assigner.cc:536] Could not get config for HLO: %cublas-lt-matmul.4 = (f64[4,3]{1,0}, s8[4194304]{0}) custom-call(%bitcast.722.0, %bitcast.1640.0, %bitcast.721.0), custom_call_target="__cublas$lt$matmul", metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=718}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"alpha_real":1,"beta":0,"dot_dimension_numbers":{"lhs_contracting_dimensions":["1"],"rhs_contracting_dimensions":["0"],"lhs_batch_dimensions":[],"rhs_batch_dimensions":[]},"alpha_imag":0,"precision_config":{"operand_precision":["DEFAULT","DEFAULT"],"algorithm":"ALG_UNSET"},"epilogue":"BIAS","lhs_stride":"12","rhs_stride":"9","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"0","scale_mode":0},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}. Status: INTERNAL: All backends failed to find supported configs:
+ - INTERNAL: BlasLt is unavailable
+=== Source Location Trace: ===
+external/xla+/xla/backends/autotuner/codegen_orchestrator.cc:56
+external/xla+/xla/backends/autotuner/autotuner.cc:180
+
+E1130 01:39:50.047463 2463942 config_assigner.cc:536] Could not get config for HLO: %loop_subtract_fusion.4 = f64[4,3]{1,0} fusion(%get-tuple-element.898, %constant.681.0, %constant.682.0), kind=kLoop, calls=
+(param_0.6056: f64[4,3], param_1.8994: s64[3], param_2.4816: s64[3]) -> f64[4,3] {
+  %param_0.6056 = f64[4,3]{1,0} parameter(0)
+  %slice.2206.11 = f64[4,1]{1,0} slice(%param_0.6056), slice={[0:4], [2:3]}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/slice" stack_frame_id=821}
+  %constant.543.3 = f64[] constant(-0.5)
+  %broadcast.1810.8 = f64[4,1]{1,0} broadcast(%constant.543.3), dimensions={}
+  %gt.2.5 = pred[4,1]{1,0} compare(%slice.2206.11, %broadcast.1810.8), direction=GT, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/gt" stack_frame_id=822}
+  %constant.605.11 = f64[] constant(0.5)
+  %broadcast.1858.16 = f64[4,1]{1,0} broadcast(%constant.605.11), dimensions={}
+  %lt.830.5 = pred[4,1]{1,0} compare(%slice.2206.11, %broadcast.1858.16), direction=LT, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/lt" stack_frame_id=823}
+  %and.590.3 = pred[4,1]{1,0} and(%gt.2.5, %lt.830.5), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/and" stack_frame_id=824}
+  %bitcast.743.5 = pred[4]{0} bitcast(%and.590.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/and" stack_frame_id=824}
+  %broadcast_in_dim.662.5 = pred[4,3]{1,0} broadcast(%bitcast.743.5), dimensions={0}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/broadcast_in_dim" stack_frame_id=825}
+  %param_2.4816 = s64[3]{0} parameter(2)
+  %broadcast_in_dim.663.4 = s64[4,3]{1,0} broadcast(%param_2.4816), dimensions={1}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/broadcast_in_dim" stack_frame_id=825}
+  %param_1.8994 = s64[3]{0} parameter(1)
+  %broadcast_in_dim.664.4 = s64[4,3]{1,0} broadcast(%param_1.8994), dimensions={1}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/broadcast_in_dim" stack_frame_id=825}
+  %select_n.1019.3 = s64[4,3]{1,0} select(%broadcast_in_dim.662.5, %broadcast_in_dim.663.4, %broadcast_in_dim.664.4), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/select_n" stack_frame_id=825}
+  %convert_element_type.133.3 = f64[4,3]{1,0} convert(%select_n.1019.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/convert_element_type" stack_frame_id=826}
+  %multiply.109.3 = f64[4,3]{1,0} multiply(%param_0.6056, %convert_element_type.133.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=827}
+  %constant.639.29 = f64[] constant(0), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/abs" stack_frame_id=79}
+  %reduce.148.1 = f64[4]{0} reduce(%multiply.109.3, %constant.639.29), dimensions={1}, to_apply=
+  (reduce_sum.353: f64[], reduce_sum.354: f64[]) -> f64[] {
+    %reduce_sum.353 = f64[] parameter(0), metadata={op_name="reduce_sum"}
+    %reduce_sum.354 = f64[] parameter(1), metadata={op_name="reduce_sum"}
+    ROOT %reduce_sum.355.0 = f64[] add(%reduce_sum.353, %reduce_sum.354), metadata={op_name="reduce_sum"}
+  }, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=827}
+  %mul.3241.3 = f64[4,3]{1,0} broadcast(%reduce.148.1), dimensions={0}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/mul" stack_frame_id=828}
+  %mul.3242.3 = f64[4,3]{1,0} multiply(%param_0.6056, %mul.3241.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/mul" stack_frame_id=828}
+  ROOT %sub.420.1 = f64[4,3]{1,0} subtract(%convert_element_type.133.3, %mul.3242.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/sub" stack_frame_id=826}
+}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/sub" deduplicated_name="loop_subtract_fusion.4" stack_frame_id=826}. Status: INTERNAL: No candidates could be compiled.
+=== Source Location Trace: ===
+external/xla+/xla/backends/autotuner/autotuner.cc:218
+
+E1130 01:39:50.080432 2463942 config_assigner.cc:536] Could not get config for HLO: %loop_select_fusion.5 = f64[4,3]{1,0} fusion(%loop_subtract_fusion.2, %constant.683.0, %loop_broadcast_fusion.3), kind=kLoop, calls=
+(param_0.6367: f64[4,3], param_1.7209: f64[3], param_2.6158: f64[4,3]) -> f64[4,3] {
+  %param_0.6367 = f64[4,3]{1,0} parameter(0)
+  %param_2.6158 = f64[4,3]{1,0} parameter(2)
+  %eq.449.7 = pred[4,3]{1,0} compare(%param_0.6367, %param_2.6158), direction=EQ, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/eq" stack_frame_id=707}
+  %abs.62.9 = f64[4,3]{1,0} abs(%param_0.6367), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/abs" stack_frame_id=707}
+  %constant.3530.12 = f64[] constant(1e-08), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/add" stack_frame_id=79}
+  %le.60.44 = f64[4,3]{1,0} broadcast(%constant.3530.12), dimensions={}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/le" stack_frame_id=592}
+  %le.67.9 = pred[4,3]{1,0} compare(%abs.62.9, %le.60.44), direction=LE, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/le" stack_frame_id=707}
+  %or.32.7 = pred[4,3]{1,0} or(%eq.449.7, %le.67.9), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/or" stack_frame_id=707}
+  %constant.1167.14 = pred[] constant(true), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))" stack_frame_id=79}
+  %reduce_and.61.12 = pred[4]{0} reduce(%or.32.7, %constant.1167.14), dimensions={1}, to_apply=
+  (reduce_and.79: pred[], reduce_and.80: pred[]) -> pred[] {
+    %reduce_and.79 = pred[] parameter(0), metadata={op_name="reduce_and"}
+    %reduce_and.80 = pred[] parameter(1), metadata={op_name="reduce_and"}
+    ROOT %reduce_and.81.0 = pred[] and(%reduce_and.79, %reduce_and.80), metadata={op_name="reduce_and"}
+  }, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/reduce_and" stack_frame_id=707}
+  %constant.639.64 = f64[] constant(0), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/abs" stack_frame_id=79}
+  %broadcast.1860.115 = f64[4]{0} broadcast(%constant.639.64), dimensions={}
+  %broadcast_in_dim.604.7 = pred[4,3]{1,0} broadcast(%reduce_and.61.12), dimensions={0}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/broadcast_in_dim" stack_frame_id=708}
+  %constant.626.9 = f64[] constant(1)
+  %broadcast_in_dim.587.28 = f64[4,3]{1,0} broadcast(%constant.626.9), dimensions={}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/broadcast_in_dim" stack_frame_id=593}
+  %select_n.1004.7 = f64[4,3]{1,0} select(%broadcast_in_dim.604.7, %broadcast_in_dim.587.28, %param_0.6367), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/select_n" stack_frame_id=708}
+  %mul.744.7 = f64[4,3]{1,0} multiply(%select_n.1004.7, %select_n.1004.7), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(norm))/mul" stack_frame_id=709}
+  %reduce_sum.56.5 = f64[4]{0} reduce(%mul.744.7, %constant.639.64), dimensions={1}, to_apply=
+  (reduce_sum.74: f64[], reduce_sum.75: f64[]) -> f64[] {
+    %reduce_sum.74 = f64[] parameter(0), metadata={op_name="reduce_sum"}
+    %reduce_sum.75 = f64[] parameter(1), metadata={op_name="reduce_sum"}
+    ROOT %reduce_sum.76.0 = f64[] add(%reduce_sum.74, %reduce_sum.75), metadata={op_name="reduce_sum"}
+  }, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(norm))/reduce_sum" stack_frame_id=709}
+  %sqrt.17.5 = f64[4]{0} sqrt(%reduce_sum.56.5), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(norm))/sqrt" stack_frame_id=709}
+  %select_n.1005.5 = f64[4]{0} select(%reduce_and.61.12, %broadcast.1860.115, %sqrt.17.5), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/select_n" stack_frame_id=710}
+  %eq.113.3 = pred[4]{0} compare(%select_n.1005.5, %broadcast.1860.115), direction=EQ, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/eq" stack_frame_id=734}
+  %broadcast_in_dim.608.1 = pred[4,3]{1,0} broadcast(%eq.113.3), dimensions={0}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/broadcast_in_dim" stack_frame_id=739}
+  %param_1.7209 = f64[3]{0} parameter(1)
+  %broadcast_in_dim.610.1 = f64[4,3]{1,0} broadcast(%param_1.7209), dimensions={1}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/broadcast_in_dim" stack_frame_id=739}
+  %constant.540.10 = f64[] constant(1e-06)
+  %broadcast.139.42 = f64[4]{0} broadcast(%constant.540.10), dimensions={}
+  %select.19.5 = f64[4]{0} select(%eq.113.3, %broadcast.139.42, %broadcast.1860.115), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/mul" stack_frame_id=736}
+  %add.1168.3 = f64[4]{0} add(%select_n.1005.5, %select.19.5), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/add" stack_frame_id=737}
+  %div.137.1 = f64[4,3]{1,0} broadcast(%add.1168.3), dimensions={0}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/div" stack_frame_id=738}
+  %div.138.1 = f64[4,3]{1,0} divide(%param_0.6367, %div.137.1), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/div" stack_frame_id=738}
+  ROOT %select_n.1006.1 = f64[4,3]{1,0} select(%broadcast_in_dim.608.1, %broadcast_in_dim.610.1, %div.138.1), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/select_n" stack_frame_id=739}
+}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/select_n" stack_frame_id=739}. Status: INTERNAL: No candidates could be compiled.
+=== Source Location Trace: ===
+external/xla+/xla/backends/autotuner/autotuner.cc:218
+
+E1130 01:39:50.080742 2463942 config_assigner.cc:536] Could not get config for HLO: %input_transpose_fusion = f64[33,33]{1,0} fusion(%constant.4760.0, %get-tuple-element.885.0), kind=kInput, calls=
+(param_0.8856: pred[33,33], param_1.10214: f64[33,33]) -> f64[33,33] {
+  %param_0.8856 = pred[33,33]{1,0} parameter(0)
+  %param_1.10214 = f64[33,33]{0,1} parameter(1)
+  %bitcast.1461.7 = f64[33,33]{1,0} bitcast(%param_1.10214), metadata={op_name="jit(fwd_position)/fwd_position/add" stack_frame_id=563}
+  %constant.639.32 = f64[] constant(0), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/abs" stack_frame_id=79}
+  %broadcast.1914.10 = f64[33,33]{1,0} broadcast(%constant.639.32), dimensions={}, metadata={op_name="jit(fwd_position)/fwd_position/jit(_diag)/jit(_where)/broadcast_in_dim" stack_frame_id=562}
+  %select.113.7 = f64[33,33]{1,0} select(%param_0.8856, %bitcast.1461.7, %broadcast.1914.10), metadata={op_name="jit(fwd_position)/fwd_position/mul" stack_frame_id=565}
+  %transpose.192.3 = f64[33,33]{1,0} transpose(%select.113.7), dimensions={1,0}, metadata={op_name="jit(fwd_position)/fwd_position/mul" stack_frame_id=565}
+  %iota.4.5 = s64[33]{0} iota(), iota_dimension=0, metadata={op_name="jit(fwd_position)/fwd_position/jit(tril)/iota" stack_frame_id=566}
+  %constant.1636.1 = s64[] constant(-1), metadata={op_name="jit(fwd_position)/fwd_position/jit(tril)" stack_frame_id=566}
+  %broadcast.603.5 = s64[33]{0} broadcast(%constant.1636.1), dimensions={}, metadata={op_name="jit(fwd_position)/fwd_position/jit(tril)/add" stack_frame_id=566}
+  %add.1372.5 = s64[33]{0} add(%iota.4.5, %broadcast.603.5), metadata={op_name="jit(fwd_position)/fwd_position/jit(tril)/add" stack_frame_id=566}
+  %broadcast.1915.3 = s64[33,33]{1,0} broadcast(%add.1372.5), dimensions={1}, metadata={op_name="jit(fwd_position)/fwd_position/jit(tril)/iota" stack_frame_id=566}
+  %iota.93.3 = s64[33,33]{1,0} iota(), iota_dimension=0, metadata={op_name="jit(fwd_position)/fwd_position/jit(tril)/iota" stack_frame_id=566}
+  %compare.224.3 = pred[33,33]{1,0} compare(%broadcast.1915.3, %iota.93.3), direction=GE, metadata={op_name="jit(fwd_position)/fwd_position/jit(tril)/ge" stack_frame_id=566}
+  %select.114.1 = f64[33,33]{1,0} select(%compare.224.3, %select.113.7, %broadcast.1914.10), metadata={op_name="jit(fwd_position)/fwd_position/jit(tril)/select_n" stack_frame_id=566}
+  ROOT %add.1115.1 = f64[33,33]{1,0} add(%transpose.192.3, %select.114.1), metadata={op_name="jit(fwd_position)/fwd_position/add" stack_frame_id=567}
+}, metadata={op_name="jit(fwd_position)/fwd_position/add" stack_frame_id=567}. Status: INTERNAL: No candidates could be compiled.
+=== Source Location Trace: ===
+external/xla+/xla/backends/autotuner/autotuner.cc:218
+
+E1130 01:39:50.080811 2463942 config_assigner.cc:536] Could not get config for HLO: %loop_subtract_fusion.1 = f64[7,3]{1,0} fusion(%loop_divide_fusion, %constant.681.0, %constant.682.0), kind=kLoop, calls=
+(param_0.8086: f64[7,3], param_1.10142: s64[3], param_2.6072: s64[3]) -> f64[7,3] {
+  %param_0.8086 = f64[7,3]{1,0} parameter(0)
+  %slice.2203.11 = f64[7,1]{1,0} slice(%param_0.8086), slice={[0:7], [2:3]}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/slice" stack_frame_id=789}
+  %constant.543.2 = f64[] constant(-0.5)
+  %broadcast.1808.5 = f64[7,1]{1,0} broadcast(%constant.543.2), dimensions={}
+  %gt.1.5 = pred[7,1]{1,0} compare(%slice.2203.11, %broadcast.1808.5), direction=GT, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/gt" stack_frame_id=790}
+  %constant.605.2 = f64[] constant(0.5)
+  %broadcast.1798.5 = f64[7,1]{1,0} broadcast(%constant.605.2), dimensions={}
+  %lt.829.5 = pred[7,1]{1,0} compare(%slice.2203.11, %broadcast.1798.5), direction=LT, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/lt" stack_frame_id=791}
+  %and.589.3 = pred[7,1]{1,0} and(%gt.1.5, %lt.829.5), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/and" stack_frame_id=792}
+  %bitcast.739.5 = pred[7]{0} bitcast(%and.589.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/and" stack_frame_id=792}
+  %broadcast_in_dim.640.5 = pred[7,3]{1,0} broadcast(%bitcast.739.5), dimensions={0}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/broadcast_in_dim" stack_frame_id=793}
+  %param_2.6072 = s64[3]{0} parameter(2)
+  %broadcast_in_dim.641.3 = s64[7,3]{1,0} broadcast(%param_2.6072), dimensions={1}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/broadcast_in_dim" stack_frame_id=793}
+  %param_1.10142 = s64[3]{0} parameter(1)
+  %broadcast_in_dim.642.3 = s64[7,3]{1,0} broadcast(%param_1.10142), dimensions={1}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/broadcast_in_dim" stack_frame_id=793}
+  %select_n.1014.3 = s64[7,3]{1,0} select(%broadcast_in_dim.640.5, %broadcast_in_dim.641.3, %broadcast_in_dim.642.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/select_n" stack_frame_id=793}
+  %convert_element_type.125.3 = f64[7,3]{1,0} convert(%select_n.1014.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/convert_element_type" stack_frame_id=794}
+  %multiply.108.3 = f64[7,3]{1,0} multiply(%param_0.8086, %convert_element_type.125.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=795}
+  %constant.639.58 = f64[] constant(0), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/abs" stack_frame_id=79}
+  %reduce.147.1 = f64[7]{0} reduce(%multiply.108.3, %constant.639.58), dimensions={1}, to_apply=
+  (reduce_sum.350: f64[], reduce_sum.351: f64[]) -> f64[] {
+    %reduce_sum.350 = f64[] parameter(0), metadata={op_name="reduce_sum"}
+    %reduce_sum.351 = f64[] parameter(1), metadata={op_name="reduce_sum"}
+    ROOT %reduce_sum.352.0 = f64[] add(%reduce_sum.350, %reduce_sum.351), metadata={op_name="reduce_sum"}
+  }, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=795}
+  %mul.3219.1 = f64[7,3]{1,0} broadcast(%reduce.147.1), dimensions={0}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/mul" stack_frame_id=796}
+  %mul.3220.1 = f64[7,3]{1,0} multiply(%param_0.8086, %mul.3219.1), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/mul" stack_frame_id=796}
+  ROOT %sub.413.1 = f64[7,3]{1,0} subtract(%convert_element_type.125.3, %mul.3220.1), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/sub" stack_frame_id=794}
+}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/sub" stack_frame_id=794}. Status: INTERNAL: No candidates could be compiled.
+=== Source Location Trace: ===
+external/xla+/xla/backends/autotuner/autotuner.cc:218
+
+E1130 01:39:50.080880 2463942 config_assigner.cc:536] Could not get config for HLO: %input_reduce_fusion.4 = pred[] fusion(), kind=kInput, calls=
+() -> pred[] {
+  %iota.85.1 = s32[2]{0} iota(), iota_dimension=0, metadata={stack_frame_id=70}
+  %constant.556.2 = s32[] constant(4)
+  %broadcast.1695.1 = s32[2]{0} broadcast(%constant.556.2), dimensions={}, metadata={stack_frame_id=70}
+  %multiply.132.1 = s32[2]{0} multiply(%iota.85.1, %broadcast.1695.1), metadata={stack_frame_id=70}
+  %iota.77.3 = s32[2]{0} iota(), iota_dimension=0, metadata={stack_frame_id=320}
+  %constant.554.14 = s32[] constant(3)
+  %broadcast.1626.3 = s32[2]{0} broadcast(%constant.554.14), dimensions={}, metadata={stack_frame_id=320}
+  %multiply.124.3 = s32[2]{0} multiply(%iota.77.3, %broadcast.1626.3), metadata={stack_frame_id=320}
+  %compare.217.1 = pred[2]{0} compare(%multiply.132.1, %multiply.124.3), direction=GE, metadata={stack_frame_id=70}
+  %constant.1167.6 = pred[] constant(true), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))" stack_frame_id=79}
+  ROOT %reduce.168.1 = pred[] reduce(%compare.217.1, %constant.1167.6), dimensions={0}, to_apply=
+  (reduce_and.106: pred[], reduce_and.107: pred[]) -> pred[] {
+    %reduce_and.106 = pred[] parameter(0), metadata={op_name="reduce_and"}
+    %reduce_and.107 = pred[] parameter(1), metadata={op_name="reduce_and"}
+    ROOT %reduce_and.108.0 = pred[] and(%reduce_and.106, %reduce_and.107), metadata={op_name="reduce_and"}
+  }, metadata={stack_frame_id=70}
+}, metadata={stack_frame_id=70}. Status: INTERNAL: No candidates could be compiled.
+=== Source Location Trace: ===
+external/xla+/xla/backends/autotuner/autotuner.cc:218
+
+E1130 01:39:50.080911 2463942 config_assigner.cc:536] Could not get config for HLO: %custom-call.4 = (f64[19,3,33]{2,1,0}, s8[4194304]{0}) custom-call(%bitcast.785.0, %loop_subtract_fusion), custom_call_target="__cublas$lt$matmul", metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=988}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"alpha_real":1,"beta":0,"dot_dimension_numbers":{"lhs_contracting_dimensions":["2"],"rhs_contracting_dimensions":["2"],"lhs_batch_dimensions":["0"],"rhs_batch_dimensions":["0"]},"alpha_imag":0,"precision_config":{"operand_precision":["DEFAULT","DEFAULT"],"algorithm":"ALG_UNSET"},"epilogue":"DEFAULT","lhs_stride":"9","rhs_stride":"99","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"0","scale_mode":0},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}. Status: INTERNAL: All backends failed to find supported configs:
+ - INTERNAL: BlasLt is unavailable
+=== Source Location Trace: ===
+external/xla+/xla/backends/autotuner/codegen_orchestrator.cc:56
+external/xla+/xla/backends/autotuner/autotuner.cc:180
+
+E1130 01:39:50.080932 2463942 config_assigner.cc:536] Could not get config for HLO: %input_reduce_fusion.1 = pred[] fusion(%wrapped_gather), kind=kInput, calls=
+(param_0.8857: f64[7,1]) -> pred[] {
+  %param_0.8857 = f64[7,1]{1,0} parameter(0)
+  %bitcast.1.28 = f64[1,7]{1,0} bitcast(%param_0.8857), metadata={op_name="jit(fwd_position)/fwd_position/jit(_take)/gather" stack_frame_id=74}
+  %slice.1212.13 = f64[1,4]{1,0} slice(%bitcast.1.28), slice={[0:1], [3:7]}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/slice" stack_frame_id=75}
+  %constant.639.13 = f64[] constant(0), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/abs" stack_frame_id=79}
+  %eq.331.5 = f64[1,4]{1,0} broadcast(%constant.639.13), dimensions={}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/eq" stack_frame_id=79}
+  %eq.332.5 = pred[1,4]{1,0} compare(%slice.1212.13, %eq.331.5), direction=EQ, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/eq" stack_frame_id=79}
+  %abs.54.3 = f64[1,4]{1,0} abs(%slice.1212.13), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/abs" stack_frame_id=79}
+  %constant.3530.1 = f64[] constant(1e-08), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/add" stack_frame_id=79}
+  %le.56.5 = f64[1,4]{1,0} broadcast(%constant.3530.1), dimensions={}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/le" stack_frame_id=79}
+  %le.57.5 = pred[1,4]{1,0} compare(%abs.54.3, %le.56.5), direction=LE, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/le" stack_frame_id=79}
+  %or.28.3 = pred[1,4]{1,0} or(%eq.332.5, %le.57.5), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/or" stack_frame_id=79}
+  %bitcast.1581.1 = pred[4]{0} bitcast(%or.28.3)
+  %constant.1167.1 = pred[] constant(true), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))" stack_frame_id=79}
+  ROOT %reduce.191.1 = pred[] reduce(%bitcast.1581.1, %constant.1167.1), dimensions={0}, to_apply=
+  (reduce_and.3: pred[], reduce_and.4: pred[]) -> pred[] {
+    %reduce_and.3 = pred[] parameter(0), metadata={op_name="reduce_and"}
+    %reduce_and.4 = pred[] parameter(1), metadata={op_name="reduce_and"}
+    ROOT %reduce_and.5.0 = pred[] and(%reduce_and.3, %reduce_and.4), metadata={op_name="reduce_and"}
+  }, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/reduce_and" stack_frame_id=79}
+}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/reduce_and" stack_frame_id=79}. Status: INTERNAL: No candidates could be compiled.
+=== Source Location Trace: ===
+external/xla+/xla/backends/autotuner/autotuner.cc:218
+
+E1130 01:39:50.080982 2463942 config_assigner.cc:536] Could not get config for HLO: %cublas-lt-matmul.3 = (f64[33,33]{0,1}, s8[4194304]{0}) custom-call(%input_concatenate_fusion.22, %bitcast.632.0, %bitcast.1624.0), custom_call_target="__cublas$lt$matmul", output_to_operand_aliasing={{0}: (2, {})}, metadata={op_name="jit(fwd_position)/fwd_position/dot_general" stack_frame_id=561}, backend_config={"operation_queue_id":"0","gemm_backend_config":{"alpha_real":1,"beta":1,"dot_dimension_numbers":{"lhs_contracting_dimensions":["1"],"rhs_contracting_dimensions":["1"],"lhs_batch_dimensions":[],"rhs_batch_dimensions":[]},"alpha_imag":0,"precision_config":{"operand_precision":["DEFAULT","DEFAULT"],"algorithm":"ALG_UNSET"},"epilogue":"DEFAULT","lhs_stride":"198","rhs_stride":"198","grad_x":false,"grad_y":false,"damax_output":false,"autotune_workspace_size":"0","scale_mode":0},"force_earliest_schedule":false,"reification_cost":[],"device_type":"DEVICE_TYPE_INVALID"}. Status: INTERNAL: All backends failed to find supported configs:
+ - INTERNAL: BlasLt is unavailable
+=== Source Location Trace: ===
+external/xla+/xla/backends/autotuner/codegen_orchestrator.cc:56
+external/xla+/xla/backends/autotuner/autotuner.cc:180
+
+E1130 01:39:50.081000 2463942 config_assigner.cc:536] Could not get config for HLO: %input_reduce_fusion.3 = pred[] fusion(), kind=kInput, calls=
+() -> pred[] {
+  %iota.77.5 = s32[2]{0} iota(), iota_dimension=0, metadata={stack_frame_id=320}
+  %constant.554.2 = s32[] constant(3)
+  %broadcast.1626.5 = s32[2]{0} broadcast(%constant.554.2), dimensions={}, metadata={stack_frame_id=320}
+  %multiply.124.5 = s32[2]{0} multiply(%iota.77.5, %broadcast.1626.5), metadata={stack_frame_id=320}
+  %constant.594.12 = s32[] constant(0)
+  %broadcast.1854.3 = s32[2]{0} broadcast(%constant.594.12), dimensions={}, metadata={stack_frame_id=21}
+  %compare.163.3 = pred[2]{0} compare(%multiply.124.5, %broadcast.1854.3), direction=GE, metadata={stack_frame_id=21}
+  %constant.1167.7 = pred[] constant(true), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))" stack_frame_id=79}
+  ROOT %reduce.155.1 = pred[] reduce(%compare.163.3, %constant.1167.7), dimensions={0}, to_apply=
+  (reduce_and.103: pred[], reduce_and.104: pred[]) -> pred[] {
+    %reduce_and.103 = pred[] parameter(0), metadata={op_name="reduce_and"}
+    %reduce_and.104 = pred[] parameter(1), metadata={op_name="reduce_and"}
+    ROOT %reduce_and.105.0 = pred[] and(%reduce_and.103, %reduce_and.104), metadata={op_name="reduce_and"}
+  }, metadata={stack_frame_id=21}
+}, metadata={stack_frame_id=21}. Status: INTERNAL: No candidates could be compiled.
+=== Source Location Trace: ===
+external/xla+/xla/backends/autotuner/autotuner.cc:218
+
+E1130 01:39:50.087710 2463942 config_assigner.cc:536] Could not get config for HLO: %input_reduce_fusion = f64[1]{0} fusion(%wrapped_gather, %input_reduce_fusion.1), kind=kInput, calls=
+(param_0.8819: f64[7,1], param_1.10148: pred[]) -> f64[1] {
+  %param_1.10148 = pred[] parameter(1)
+  %broadcast_in_dim.295.3 = pred[1,4]{1,0} broadcast(%param_1.10148), dimensions={}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/broadcast_in_dim" stack_frame_id=80}
+  %constant.626.1 = f64[] constant(1)
+  %broadcast.413.3 = f64[1,4]{1,0} broadcast(%constant.626.1), dimensions={}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/broadcast_in_dim" stack_frame_id=80}
+  %param_0.8819 = f64[7,1]{1,0} parameter(0)
+  %bitcast.1.30 = f64[1,7]{1,0} bitcast(%param_0.8819), metadata={op_name="jit(fwd_position)/fwd_position/jit(_take)/gather" stack_frame_id=74}
+  %slice.1212.15 = f64[1,4]{1,0} slice(%bitcast.1.30), slice={[0:1], [3:7]}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/slice" stack_frame_id=75}
+  %select_n.755.3 = f64[1,4]{1,0} select(%broadcast_in_dim.295.3, %broadcast.413.3, %slice.1212.15), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/select_n" stack_frame_id=80}
+  %mul.364.1 = f64[1,4]{1,0} multiply(%select_n.755.3, %select_n.755.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(norm))/mul" stack_frame_id=81}
+  %bitcast.1583.3 = f64[4]{0} bitcast(%mul.364.1)
+  %constant.639.52 = f64[] constant(0), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/abs" stack_frame_id=79}
+  %reduce.192.3 = f64[] reduce(%bitcast.1583.3, %constant.639.52), dimensions={0}, to_apply=
+  (reduce_sum.3: f64[], reduce_sum.4: f64[]) -> f64[] {
+    %reduce_sum.3 = f64[] parameter(0), metadata={op_name="reduce_sum"}
+    %reduce_sum.4 = f64[] parameter(1), metadata={op_name="reduce_sum"}
+    ROOT %reduce_sum.5.0 = f64[] add(%reduce_sum.3, %reduce_sum.4), metadata={op_name="reduce_sum"}
+  }, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(norm))/reduce_sum" stack_frame_id=81}
+  %bitcast.1584.1 = f64[1]{0} bitcast(%reduce.192.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(norm))/reduce_sum" stack_frame_id=81}
+  ROOT %sqrt.13.1 = f64[1]{0} sqrt(%bitcast.1584.1), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(norm))/sqrt" stack_frame_id=81}
+}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(norm))/sqrt" stack_frame_id=81}. Status: INTERNAL: No candidates could be compiled.
+=== Source Location Trace: ===
+external/xla+/xla/backends/autotuner/autotuner.cc:218
+
+E1130 01:39:50.087822 2463942 config_assigner.cc:536] Could not get config for HLO: %loop_divide_fusion.3 = f64[1,3,1]{2,1,0} fusion(%input_concatenate_fusion.11), kind=kLoop, calls=
+(param_0.7791: f64[58,3,3]) -> f64[1,3,1] {
+  %param_0.7791 = f64[58,3,3]{2,1,0} parameter(0)
+  %slice.2197.4 = f64[1,3,1]{2,1,0} slice(%param_0.7791), slice={[0:1], [0:3], [2:3]}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/slice" stack_frame_id=317}
+  %constant.639.60 = f64[] constant(0), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/abs" stack_frame_id=79}
+  %broadcast.1799.5 = f64[1,3,1]{2,1,0} broadcast(%constant.639.60), dimensions={}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/eq" stack_frame_id=747}
+  %eq.482.5 = pred[1,3,1]{2,1,0} compare(%slice.2197.4, %broadcast.1799.5), direction=EQ, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/eq" stack_frame_id=747}
+  %abs.80.5 = f64[1,3,1]{2,1,0} abs(%slice.2197.4), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/abs" stack_frame_id=747}
+  %constant.3530.5 = f64[] constant(1e-08), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/add" stack_frame_id=79}
+  %broadcast.1879.5 = f64[1,3,1]{2,1,0} broadcast(%constant.3530.5), dimensions={}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/le" stack_frame_id=747}
+  %le.86.5 = pred[1,3,1]{2,1,0} compare(%abs.80.5, %broadcast.1879.5), direction=LE, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/le" stack_frame_id=747}
+  %or.41.3 = pred[1,3,1]{2,1,0} or(%eq.482.5, %le.86.5), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/or" stack_frame_id=747}
+  %bitcast.1602.3 = pred[3]{0} bitcast(%or.41.3)
+  %constant.1167.11 = pred[] constant(true), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))" stack_frame_id=79}
+  %reduce.210.3 = pred[] reduce(%bitcast.1602.3, %constant.1167.11), dimensions={0}, to_apply=
+  (reduce_and.109: pred[], reduce_and.110: pred[]) -> pred[] {
+    %reduce_and.109 = pred[] parameter(0), metadata={op_name="reduce_and"}
+    %reduce_and.110 = pred[] parameter(1), metadata={op_name="reduce_and"}
+    ROOT %reduce_and.111.0 = pred[] and(%reduce_and.109, %reduce_and.110), metadata={op_name="reduce_and"}
+  }, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/reduce_and" stack_frame_id=747}
+  %bitcast.1603.5 = pred[1]{0} bitcast(%reduce.210.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/reduce_and" stack_frame_id=747}
+  %constant.625.3 = f64[1]{0} constant({0})
+  %broadcast.1801.5 = pred[1,3,1]{2,1,0} broadcast(%reduce.210.3), dimensions={}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/broadcast_in_dim" stack_frame_id=748}
+  %constant.626.8 = f64[] constant(1)
+  %broadcast.1803.5 = f64[1,3,1]{2,1,0} broadcast(%constant.626.8), dimensions={}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/broadcast_in_dim" stack_frame_id=748}
+  %select_n.1080.5 = f64[1,3,1]{2,1,0} select(%broadcast.1801.5, %broadcast.1803.5, %slice.2197.4), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/select_n" stack_frame_id=748}
+  %mul.1404.3 = f64[1,3,1]{2,1,0} multiply(%select_n.1080.5, %select_n.1080.5), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(norm))/mul" stack_frame_id=749}
+  %bitcast.1604.5 = f64[3]{0} bitcast(%mul.1404.3)
+  %reduce.211.5 = f64[] reduce(%bitcast.1604.5, %constant.639.60), dimensions={0}, to_apply=
+  (reduce_sum.413: f64[], reduce_sum.414: f64[]) -> f64[] {
+    %reduce_sum.413 = f64[] parameter(0), metadata={op_name="reduce_sum"}
+    %reduce_sum.414 = f64[] parameter(1), metadata={op_name="reduce_sum"}
+    ROOT %reduce_sum.415.0 = f64[] add(%reduce_sum.413, %reduce_sum.414), metadata={op_name="reduce_sum"}
+  }, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(norm))/reduce_sum" stack_frame_id=749}
+  %bitcast.1605.5 = f64[1]{0} bitcast(%reduce.211.5), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(norm))/reduce_sum" stack_frame_id=749}
+  %sqrt.18.5 = f64[1]{0} sqrt(%bitcast.1605.5), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(norm))/sqrt" stack_frame_id=749}
+  %select_n.1008.5 = f64[1]{0} select(%bitcast.1603.5, %constant.625.3, %sqrt.18.5), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/select_n" stack_frame_id=750}
+  %eq.103.3 = pred[1]{0} compare(%select_n.1008.5, %constant.625.3), direction=EQ, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/eq" stack_frame_id=751}
+  %constant.624.2 = f64[1]{0} constant({1e-06})
+  %select.20.3 = f64[1]{0} select(%eq.103.3, %constant.624.2, %constant.625.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/mul" stack_frame_id=752}
+  %add.1138.3 = f64[1]{0} add(%select_n.1008.5, %select.20.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/add" stack_frame_id=753}
+  %bitcast.728.3 = f64[] bitcast(%add.1138.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/add" stack_frame_id=753}
+  %broadcast.1805.3 = f64[1,3,1]{2,1,0} broadcast(%bitcast.728.3), dimensions={}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/div" stack_frame_id=754}
+  ROOT %div.29.1 = f64[1,3,1]{2,1,0} divide(%slice.2197.4, %broadcast.1805.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/div" stack_frame_id=754}
+}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/div" stack_frame_id=754}. Status: INTERNAL: No candidates could be compiled.
+=== Source Location Trace: ===
+external/xla+/xla/backends/autotuner/autotuner.cc:218
+
+E1130 01:39:50.087961 2463942 config_assigner.cc:536] Could not get config for HLO: %loop_subtract_fusion.6 = f64[1,3]{1,0} fusion(%loop_divide_fusion.3, %constant.4790.0, %constant.4791.0), kind=kLoop, calls=
+(param_0.8180: f64[1,3,1], param_1.10136: s64[1,3], param_2.6065: s64[1,3]) -> f64[1,3] {
+  %param_0.8180 = f64[1,3,1]{2,1,0} parameter(0)
+  %bitcast.730.32 = f64[1,3]{1,0} bitcast(%param_0.8180), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/div" stack_frame_id=754}
+  %slice.2199.19 = f64[1,1]{1,0} slice(%bitcast.730.32), slice={[0:1], [2:3]}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/slice" stack_frame_id=756}
+  %constant.4788.1 = f64[1,1]{1,0} constant({ {-0.5} })
+  %gt.0.7 = pred[1,1]{1,0} compare(%slice.2199.19, %constant.4788.1), direction=GT, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/gt" stack_frame_id=757}
+  %constant.4789.1 = f64[1,1]{1,0} constant({ {0.5} })
+  %lt.828.7 = pred[1,1]{1,0} compare(%slice.2199.19, %constant.4789.1), direction=LT, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/lt" stack_frame_id=758}
+  %and.588.5 = pred[1,1]{1,0} and(%gt.0.7, %lt.828.7), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/and" stack_frame_id=759}
+  %bitcast.731.5 = pred[] bitcast(%and.588.5), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/and" stack_frame_id=759}
+  %broadcast_in_dim.618.5 = pred[1,3]{1,0} broadcast(%bitcast.731.5), dimensions={}, metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/broadcast_in_dim" stack_frame_id=760}
+  %param_1.10136 = s64[1,3]{1,0} parameter(1)
+  %param_2.6065 = s64[1,3]{1,0} parameter(2)
+  %select_n.1009.3 = s64[1,3]{1,0} select(%broadcast_in_dim.618.5, %param_1.10136, %param_2.6065), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(_where))/select_n" stack_frame_id=760}
+  %convert_element_type.120.3 = f64[1,3]{1,0} convert(%select_n.1009.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/convert_element_type" stack_frame_id=761}
+  %multiply.161.3 = f64[1,3]{1,0} multiply(%bitcast.730.32, %convert_element_type.120.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=762}
+  %bitcast.1606.5 = f64[3]{0} bitcast(%multiply.161.3)
+  %constant.639.46 = f64[] constant(0), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/abs" stack_frame_id=79}
+  %reduce.146.5 = f64[] reduce(%bitcast.1606.5, %constant.639.46), dimensions={0}, to_apply=
+  (reduce_sum.404: f64[], reduce_sum.405: f64[]) -> f64[] {
+    %reduce_sum.404 = f64[] parameter(0), metadata={op_name="reduce_sum"}
+    %reduce_sum.405 = f64[] parameter(1), metadata={op_name="reduce_sum"}
+    ROOT %reduce_sum.406.0 = f64[] add(%reduce_sum.404, %reduce_sum.405), metadata={op_name="reduce_sum"}
+  }, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=762}
+  %mul.3204.3 = f64[1,3]{1,0} broadcast(%reduce.146.5), dimensions={}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/mul" stack_frame_id=763}
+  %mul.3205.3 = f64[1,3]{1,0} multiply(%bitcast.730.32, %mul.3204.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/mul" stack_frame_id=763}
+  ROOT %sub.406.1 = f64[1,3]{1,0} subtract(%convert_element_type.120.3, %mul.3205.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/sub" stack_frame_id=761}
+}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/sub" stack_frame_id=761}. Status: INTERNAL: No candidates could be compiled.
+=== Source Location Trace: ===
+external/xla+/xla/backends/autotuner/autotuner.cc:218
+
+E1130 01:39:50.088026 2463942 config_assigner.cc:536] Could not get config for HLO: %input_reduce_fusion.2 = f64[98]{0} fusion(%input_concatenate_fusion.4, %d_qvel.1), kind=kInput, calls=
+(param_0.8825: f64[98,33], param_1.10146: f64[33]) -> f64[98] {
+  %param_0.8825 = f64[98,33]{1,0} parameter(0)
+  %param_1.10146 = f64[33]{0} parameter(1)
+  %broadcast.1154.3 = f64[98,33]{1,0} broadcast(%param_1.10146), dimensions={1}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=1055}
+  %multiply.111.3 = f64[98,33]{1,0} multiply(%param_0.8825, %broadcast.1154.3), metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=1055}
+  %constant.639.74 = f64[] constant(0), metadata={op_name="jit(fwd_position)/fwd_position/vmap(jit(allclose))/jit(isclose)/abs" stack_frame_id=79}
+  ROOT %reduce.150.1 = f64[98]{0} reduce(%multiply.111.3, %constant.639.74), dimensions={1}, to_apply=
+  (reduce_sum.359: f64[], reduce_sum.360: f64[]) -> f64[] {
+    %reduce_sum.359 = f64[] parameter(0), metadata={op_name="reduce_sum"}
+    %reduce_sum.360 = f64[] parameter(1), metadata={op_name="reduce_sum"}
+    ROOT %reduce_sum.361.0 = f64[] add(%reduce_sum.359, %reduce_sum.360), metadata={op_name="reduce_sum"}
+  }, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=1055}
+}, metadata={op_name="jit(fwd_position)/fwd_position/vmap()/dot_general" stack_frame_id=1055}. Status: INTERNAL: No candidates could be compiled.
+=== Source Location Trace: ===
+external/xla+/xla/backends/autotuner/autotuner.cc:218
+
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/plfv_dump.py", line 130, in <module>
+    runpy.run_path(os.path.abspath(LF), run_name='__main__')
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump_rs.py", line 408, in <module>
+    lms = IppasLiftedMultipleShooting(task, smoothing_schedule=[PHip], max_iter=(max(10, max(warm_ip, ip_cap_first) + 10) if v_guard < 3 else max(total_budget, ip_cap_first + 10)), **LMS_KW)
+          ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/examples/methods/ippas_lifted_multiple_shooting.py", line 295, in __init__
+    self.transcription = methods.LiftedMultipleShootingTranscription(
+                         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-29_local/scripts/feff_patch.py", line 36, in __init__
+    init0(self, task, *a, **k)
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-28_r3/scripts/slack_patch.py", line 35, in __init__
+    init0(self, task, *a, **k)
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-27_diag/scripts/hold_patch.py", line 21, in __init__
+    init0(self, task, *a, **k)
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/examples/methods/transcription_lifted_multiple_shooting.py", line 18, in __init__
+    trajopt.lifted_shooting_transcription(
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/../../handoff_2026-11-23_bench/scripts/../../handoff_2026-11-24_pace/scripts/support_patch.py", line 71, in lifted_shooting_transcription
+    return cur(mjmodel, *a, **k)
+           ^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/trajopt/_src/transcriptions.py", line 127, in lifted_shooting_transcription
+    cf_addresses, contacts = _extract_contact_indices(model)
+                             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/trajopt/_src/transcriptions.py", line 374, in _extract_contact_indices
+    data = jax.jit(mjx.fwd_position)(model, data)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+jax.errors.JaxRuntimeError: INTERNAL: Failed to get configs for: 15 out of 129 instructions. See logs for all failures. Example failure: 
+No candidates could be compiled.
+--------------------
+For simplicity, JAX has removed its internal frames from the traceback of the following exception. Set JAX_TRACEBACK_FILTERING=off to include these.

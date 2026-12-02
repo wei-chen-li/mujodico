@@ -1,0 +1,16 @@
+FRIC: rho 0.0 on 4 contacts (nr 8), far-field margin 0.01
+FRIC: rho 0.5 on 4 contacts (nr 8), far-field margin 0.01
+FRIC contacts: [('pad0', 'cubeA'), ('pad1', 'cubeA'), ('padr0', 'cubeA'), ('padr1', 'cubeA')]
+[PASS] 1a nr = 2 x robot-object contacts (nr 8, ncf 64)
+[PASS] 1b LFDDP-marker model (+1e-9) unchanged 
+[PASS] 1c true-law model unchanged 
+[PASS] 2a eq equal at r = 0 (max diff 0.0e+00)
+[PASS] 2b dynamics equal at r = 0 
+[PASS] 2c d eq / d r = -T (two entries +-1 per column, opposite edges) 
+[PASS] 2d forward-mode vs FD in r (max diff 7.3e-13)
+[PASS] 2e d eq / d cf = I (identity block kept) 
+[PASS] 3 appended inequalities count = 2 nr 
+[PASS] 3b lower/upper rows symmetric about rho*load 
+[FAIL] 4 rho = 0 (forced r): 20 IP its match the unpatched solve (max |dx| 6.7e-01, |du| 1.0e-01, |dcf| 2.7e-02, max |r| 1.4e-06; returned last / last)
+[PASS] 5 rho = 0.5: 20 IP its finite (max |r| 0.000388, returned last)
+SOME CHECKS FAILED

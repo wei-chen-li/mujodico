@@ -1,0 +1,634 @@
+
+===== PushBox2d seed 0 x0 [-0.1, -0.15, 0.22739233746429086, 0.10395734275277407, -0.9180529521276106] =====
+Problem
+  Name                   : mosek_standard_sdp_test_2
+  Objective sense        : maximize        
+  Type                   : CONIC (conic optimization problem)
+  Constraints            : 41331           
+  Affine conic cons.     : 0               
+  Disjunctive cons.      : 0               
+  Cones                  : 0               
+  Scalar variables       : 24556           
+  Matrix variables       : 1313 (scalarized: 182218)
+  Integer variables      : 0               
+
+Optimizer started.
+Presolve started.
+Linear dependency checker started.
+Linear dependency checker terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator - tries                  : 2                 time                   : 0.00            
+Lin. dep.  - tries                  : 1                 time                   : 0.01            
+Lin. dep.  - primal attempts        : 1                 successes              : 1               
+Lin. dep.  - dual attempts          : 0                 successes              : 0               
+Lin. dep.  - primal deps.           : 0                 dual deps.             : 0               
+Presolve terminated. Time: 0.03    
+Optimizer  - threads                : 16              
+Optimizer  - solved problem         : the primal      
+Optimizer  - Constraints            : 41331           
+Optimizer  - Cones                  : 1               
+Optimizer  - Scalar variables       : 19099             conic                  : 19099           
+Optimizer  - Semi-definite variables: 1313              scalarized             : 182218          
+Factor     - setup time             : 2.07            
+Factor     - dense det. time        : 0.90              GP order time          : 0.06            
+Factor     - nonzeros before factor : 1.07e+07          after factor           : 1.09e+07        
+Factor     - dense dim.             : 2                 flops                  : 3.67e+09        
+Factor     - GP saved nzs           : 1.74e+06          GP saved flops         : 1.29e+09        
+ITE PFEAS    DFEAS    GFEAS    PRSTATUS   POBJ              DOBJ              MU       TIME  
+0   8.6e+02  1.0e+00  1.0e+00  0.00e+00   -0.000000000e+00  -0.000000000e+00  1.0e+00  2.29  
+1   8.4e+02  9.8e-01  8.7e-01  2.23e+00   6.861810666e-02   1.435481102e-01   9.8e-01  2.65  
+2   8.1e+02  9.4e-01  8.8e-01  4.79e+00   1.898990903e+01   1.890494513e+01   9.4e-01  3.01  
+3   7.3e+02  8.5e-01  7.9e-01  3.11e+00   2.345941324e+01   2.323797442e+01   8.5e-01  3.36  
+4   5.1e+02  5.9e-01  4.6e-01  1.79e+00   6.076569482e+01   6.057839236e+01   5.9e-01  3.71  
+5   3.1e+02  3.6e-01  2.2e-01  1.54e+00   7.997765901e+01   7.984031148e+01   3.6e-01  4.06  
+6   1.8e+02  2.0e-01  8.6e-02  1.38e+00   7.497248344e+01   7.491366309e+01   2.0e-01  4.50  
+7   6.2e+01  7.2e-02  1.4e-02  1.27e+00   5.294121561e+01   5.293970811e+01   7.2e-02  5.04  
+8   1.9e+01  2.2e-02  1.8e-03  1.27e+00   2.467347152e+01   2.467669954e+01   2.2e-02  5.68  
+9   4.4e+00  5.1e-03  1.7e-04  1.18e+00   1.343951637e+01   1.344050081e+01   5.1e-03  6.20  
+10  1.3e+00  1.5e-03  2.4e-05  1.06e+00   1.074720987e+01   1.074750880e+01   1.5e-03  6.61  
+11  3.3e-01  3.8e-04  3.0e-06  1.02e+00   9.830618879e+00   9.830701665e+00   3.8e-04  7.03  
+12  5.4e-02  6.2e-05  2.0e-07  1.01e+00   9.537093230e+00   9.537107746e+00   6.2e-05  7.42  
+13  2.0e-02  2.3e-05  4.4e-08  1.00e+00   9.497434252e+00   9.497439644e+00   2.3e-05  7.84  
+14  4.1e-03  4.7e-06  4.0e-09  9.98e-01   9.478818805e+00   9.478819914e+00   4.7e-06  8.43  
+15  1.2e-03  1.4e-06  6.8e-10  9.87e-01   9.475519975e+00   9.475520316e+00   1.4e-06  8.93  
+16  7.5e-04  8.6e-07  3.2e-10  9.65e-01   9.475001640e+00   9.475001846e+00   8.6e-07  9.28  
+17  2.8e-04  3.3e-07  7.7e-11  9.58e-01   9.474498196e+00   9.474498275e+00   3.3e-07  9.73  
+18  1.8e-04  2.2e-07  4.3e-11  9.65e-01   9.474398878e+00   9.474398932e+00   2.2e-07  10.12 
+19  1.6e-04  1.9e-07  3.4e-11  9.16e-01   9.474371682e+00   9.474371728e+00   1.9e-07  10.48 
+20  4.4e-05  6.9e-08  7.7e-12  9.53e-01   9.474265717e+00   9.474265734e+00   6.8e-08  11.10 
+21  2.8e-05  4.5e-08  3.9e-12  1.08e+00   9.474249274e+00   9.474249284e+00   4.4e-08  11.59 
+22  3.1e-06  1.9e-08  1.0e-12  9.96e-01   9.474230713e+00   9.474230717e+00   1.8e-08  12.06 
+23  1.0e-06  1.6e-08  6.5e-13  1.00e+00   9.474229492e+00   9.474229496e+00   1.4e-08  12.45 
+24  7.8e-07  1.5e-08  5.7e-13  9.99e-01   9.474229367e+00   9.474229370e+00   1.3e-08  13.15 
+Optimizer terminated. Time: 13.18   
+
+
+Interior-point solution summary
+  Problem status  : PRIMAL_AND_DUAL_FEASIBLE
+  Solution status : OPTIMAL
+  Primal.  obj: 9.4742293673e+00    nrm: 2e+02    Viol.  con: 3e-07    var: 0e+00    barvar: 0e+00  
+  Dual.    obj: 9.4742293703e+00    nrm: 2e+00    Viol.  con: 0e+00    var: 5e-09    barvar: 6e-09  
+
+===== PushBox2d seed 0 x0 [-0.1, -0.15, 0.22739233746429086, 0.10395734275277407, -0.9180529521276106] =====
+Problem
+  Name                   : mosek_standard_sdp_test_2
+  Objective sense        : maximize        
+  Type                   : CONIC (conic optimization problem)
+  Constraints            : 41331           
+  Affine conic cons.     : 0               
+  Disjunctive cons.      : 0               
+  Cones                  : 0               
+  Scalar variables       : 24556           
+  Matrix variables       : 1313 (scalarized: 182218)
+  Integer variables      : 0               
+
+Optimizer started.
+Presolve started.
+Linear dependency checker started.
+Linear dependency checker terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator - tries                  : 2                 time                   : 0.00            
+Lin. dep.  - tries                  : 1                 time                   : 0.01            
+Lin. dep.  - primal attempts        : 1                 successes              : 1               
+Lin. dep.  - dual attempts          : 0                 successes              : 0               
+Lin. dep.  - primal deps.           : 0                 dual deps.             : 0               
+Presolve terminated. Time: 0.03    
+Optimizer  - threads                : 8               
+Optimizer  - solved problem         : the primal      
+Optimizer  - Constraints            : 41331           
+Optimizer  - Cones                  : 1               
+Optimizer  - Scalar variables       : 19099             conic                  : 19099           
+Optimizer  - Semi-definite variables: 1313              scalarized             : 182218          
+Factor     - setup time             : 2.04            
+Factor     - dense det. time        : 0.88              GP order time          : 0.06            
+Factor     - nonzeros before factor : 1.07e+07          after factor           : 1.09e+07        
+Factor     - dense dim.             : 2                 flops                  : 3.67e+09        
+Factor     - GP saved nzs           : 1.74e+06          GP saved flops         : 1.29e+09        
+ITE PFEAS    DFEAS    GFEAS    PRSTATUS   POBJ              DOBJ              MU       TIME  
+0   8.6e+02  1.0e+00  1.0e+00  0.00e+00   -0.000000000e+00  -0.000000000e+00  1.0e+00  2.26  
+1   8.4e+02  9.8e-01  8.7e-01  2.23e+00   6.861810666e-02   1.435481102e-01   9.8e-01  2.70  
+2   8.1e+02  9.4e-01  8.8e-01  4.79e+00   1.898990903e+01   1.890494513e+01   9.4e-01  3.20  
+3   7.3e+02  8.5e-01  7.9e-01  3.11e+00   2.345941324e+01   2.323797442e+01   8.5e-01  3.84  
+4   5.1e+02  5.9e-01  4.6e-01  1.79e+00   6.076569482e+01   6.057839236e+01   5.9e-01  5.07  
+5   3.1e+02  3.6e-01  2.2e-01  1.54e+00   7.997765901e+01   7.984031148e+01   3.6e-01  5.63  
+6   1.8e+02  2.0e-01  8.6e-02  1.38e+00   7.497248344e+01   7.491366309e+01   2.0e-01  6.25  
+7   6.2e+01  7.2e-02  1.4e-02  1.27e+00   5.294121561e+01   5.293970811e+01   7.2e-02  6.91  
+8   1.9e+01  2.2e-02  1.8e-03  1.27e+00   2.467347152e+01   2.467669954e+01   2.2e-02  7.54  
+9   4.4e+00  5.1e-03  1.7e-04  1.18e+00   1.343951637e+01   1.344050082e+01   5.1e-03  8.13  
+10  1.3e+00  1.5e-03  2.4e-05  1.06e+00   1.074720988e+01   1.074750880e+01   1.5e-03  8.60  
+11  3.3e-01  3.8e-04  3.0e-06  1.02e+00   9.830618877e+00   9.830701663e+00   3.8e-04  9.18  
+12  5.4e-02  6.2e-05  2.0e-07  1.01e+00   9.537093230e+00   9.537107746e+00   6.2e-05  10.10 
+13  2.0e-02  2.3e-05  4.4e-08  1.00e+00   9.497434179e+00   9.497439570e+00   2.3e-05  10.86 
+14  4.1e-03  4.7e-06  4.0e-09  9.98e-01   9.478818785e+00   9.478819894e+00   4.7e-06  11.74 
+15  1.2e-03  1.4e-06  6.8e-10  9.87e-01   9.475519791e+00   9.475520132e+00   1.4e-06  12.45 
+16  7.5e-04  8.6e-07  3.2e-10  9.63e-01   9.475002821e+00   9.475003027e+00   8.6e-07  13.09 
+17  2.8e-04  3.3e-07  7.7e-11  9.59e-01   9.474498136e+00   9.474498216e+00   3.3e-07  13.81 
+18  1.8e-04  2.2e-07  4.3e-11  9.66e-01   9.474398703e+00   9.474398757e+00   2.2e-07  14.25 
+19  1.5e-04  1.9e-07  3.4e-11  9.65e-01   9.474369124e+00   9.474369170e+00   1.9e-07  14.69 
+20  4.8e-05  7.0e-08  7.8e-12  9.42e-01   9.474266471e+00   9.474266488e+00   6.9e-08  15.18 
+21  2.4e-05  4.3e-08  3.7e-12  9.90e-01   9.474245623e+00   9.474245633e+00   4.2e-08  15.63 
+22  2.2e-05  2.8e-08  2.0e-12  9.77e-01   9.474236450e+00   9.474236457e+00   2.8e-08  17.10 
+23  1.6e-05  2.2e-08  1.3e-12  9.89e-01   9.474233302e+00   9.474233307e+00   2.2e-08  17.57 
+24  1.9e-06  1.4e-08  5.3e-13  9.98e-01   9.474229225e+00   9.474229228e+00   1.2e-08  18.09 
+25  1.6e-06  1.6e-08  3.1e-13  1.00e+00   9.474228975e+00   9.474228977e+00   8.5e-09  18.57 
+26  1.5e-06  1.6e-08  2.7e-13  1.00e+00   9.474229109e+00   9.474229111e+00   7.9e-09  19.47 
+27  1.3e-06  1.3e-08  2.3e-13  9.80e-01   9.474229298e+00   9.474229299e+00   7.2e-09  20.30 
+28  1.0e-06  1.3e-08  1.6e-13  1.00e+00   9.474229853e+00   9.474229855e+00   5.7e-09  20.97 
+29  1.0e-06  1.3e-08  1.6e-13  1.00e+00   9.474229853e+00   9.474229855e+00   5.7e-09  22.06 
+30  1.0e-06  1.3e-08  1.6e-13  1.00e+00   9.474229853e+00   9.474229855e+00   5.7e-09  23.28 
+Optimizer terminated. Time: 24.42   
+
+
+Interior-point solution summary
+  Problem status  : PRIMAL_AND_DUAL_FEASIBLE
+  Solution status : OPTIMAL
+  Primal.  obj: 9.4742298533e+00    nrm: 3e+02    Viol.  con: 5e-07    var: 0e+00    barvar: 0e+00  
+  Dual.    obj: 9.4742298546e+00    nrm: 2e+00    Viol.  con: 0e+00    var: 2e-09    barvar: 6e-09  
+
+===== PushBox2d seed 0 x0 [-0.1, -0.15, 0.22739233746429086, 0.10395734275277407, -0.9180529521276106] =====
+Problem
+  Name                   : mosek_standard_sdp_test_2
+  Objective sense        : maximize        
+  Type                   : CONIC (conic optimization problem)
+  Constraints            : 41331           
+  Affine conic cons.     : 0               
+  Disjunctive cons.      : 0               
+  Cones                  : 0               
+  Scalar variables       : 24556           
+  Matrix variables       : 1313 (scalarized: 182218)
+  Integer variables      : 0               
+
+Optimizer started.
+Presolve started.
+Linear dependency checker started.
+Linear dependency checker terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator - tries                  : 2                 time                   : 0.00            
+Lin. dep.  - tries                  : 1                 time                   : 0.01            
+Lin. dep.  - primal attempts        : 1                 successes              : 1               
+Lin. dep.  - dual attempts          : 0                 successes              : 0               
+Lin. dep.  - primal deps.           : 0                 dual deps.             : 0               
+Presolve terminated. Time: 0.03    
+Optimizer  - threads                : 8               
+Optimizer  - solved problem         : the primal      
+Optimizer  - Constraints            : 41331           
+Optimizer  - Cones                  : 1               
+Optimizer  - Scalar variables       : 19099             conic                  : 19099           
+Optimizer  - Semi-definite variables: 1313              scalarized             : 182218          
+Factor     - setup time             : 2.23            
+Factor     - dense det. time        : 1.00              GP order time          : 0.06            
+Factor     - nonzeros before factor : 1.07e+07          after factor           : 1.09e+07        
+Factor     - dense dim.             : 2                 flops                  : 3.67e+09        
+Factor     - GP saved nzs           : 1.74e+06          GP saved flops         : 1.29e+09        
+ITE PFEAS    DFEAS    GFEAS    PRSTATUS   POBJ              DOBJ              MU       TIME  
+0   8.6e+02  1.0e+00  1.0e+00  0.00e+00   -0.000000000e+00  -0.000000000e+00  1.0e+00  2.46  
+1   8.4e+02  9.8e-01  8.7e-01  2.23e+00   6.861810666e-02   1.435481102e-01   9.8e-01  2.99  
+2   8.1e+02  9.4e-01  8.8e-01  4.79e+00   1.898990903e+01   1.890494513e+01   9.4e-01  3.40  
+3   7.3e+02  8.5e-01  7.9e-01  3.11e+00   2.345941324e+01   2.323797442e+01   8.5e-01  3.80  
+4   5.1e+02  5.9e-01  4.6e-01  1.79e+00   6.076569482e+01   6.057839236e+01   5.9e-01  4.30  
+5   3.1e+02  3.6e-01  2.2e-01  1.54e+00   7.997765901e+01   7.984031148e+01   3.6e-01  4.72  
+6   1.8e+02  2.0e-01  8.6e-02  1.38e+00   7.497248344e+01   7.491366309e+01   2.0e-01  5.28  
+7   6.2e+01  7.2e-02  1.4e-02  1.27e+00   5.294121561e+01   5.293970811e+01   7.2e-02  5.85  
+8   1.9e+01  2.2e-02  1.8e-03  1.27e+00   2.467347152e+01   2.467669954e+01   2.2e-02  6.34  
+9   4.4e+00  5.1e-03  1.7e-04  1.18e+00   1.343951637e+01   1.344050082e+01   5.1e-03  6.76  
+10  1.3e+00  1.5e-03  2.4e-05  1.06e+00   1.074720988e+01   1.074750880e+01   1.5e-03  7.16  
+11  3.3e-01  3.8e-04  3.0e-06  1.02e+00   9.830618877e+00   9.830701663e+00   3.8e-04  7.60  
+12  5.4e-02  6.2e-05  2.0e-07  1.01e+00   9.537093230e+00   9.537107746e+00   6.2e-05  8.10  
+13  2.0e-02  2.3e-05  4.4e-08  1.00e+00   9.497434179e+00   9.497439570e+00   2.3e-05  8.54  
+14  4.1e-03  4.7e-06  4.0e-09  9.98e-01   9.478818785e+00   9.478819894e+00   4.7e-06  9.23  
+15  1.2e-03  1.4e-06  6.8e-10  9.87e-01   9.475519791e+00   9.475520132e+00   1.4e-06  9.81  
+16  7.5e-04  8.6e-07  3.2e-10  9.63e-01   9.475002821e+00   9.475003027e+00   8.6e-07  10.24 
+17  2.8e-04  3.3e-07  7.7e-11  9.59e-01   9.474498136e+00   9.474498216e+00   3.3e-07  10.80 
+18  1.8e-04  2.2e-07  4.3e-11  9.66e-01   9.474398703e+00   9.474398757e+00   2.2e-07  11.15 
+19  1.5e-04  1.9e-07  3.4e-11  9.65e-01   9.474369124e+00   9.474369170e+00   1.9e-07  11.55 
+20  4.8e-05  7.0e-08  7.8e-12  9.42e-01   9.474266471e+00   9.474266488e+00   6.9e-08  12.09 
+21  2.4e-05  4.3e-08  3.7e-12  9.90e-01   9.474245623e+00   9.474245633e+00   4.2e-08  12.49 
+22  2.2e-05  2.8e-08  2.0e-12  9.77e-01   9.474236450e+00   9.474236457e+00   2.8e-08  13.18 
+23  1.6e-05  2.2e-08  1.3e-12  9.89e-01   9.474233302e+00   9.474233307e+00   2.2e-08  13.57 
+24  1.9e-06  1.4e-08  5.3e-13  9.98e-01   9.474229225e+00   9.474229228e+00   1.2e-08  14.03 
+25  1.6e-06  1.6e-08  3.1e-13  1.00e+00   9.474228975e+00   9.474228977e+00   8.5e-09  14.50 
+26  1.5e-06  1.6e-08  2.7e-13  1.00e+00   9.474229109e+00   9.474229111e+00   7.9e-09  15.08 
+27  1.3e-06  1.3e-08  2.3e-13  9.80e-01   9.474229298e+00   9.474229299e+00   7.2e-09  15.65 
+28  1.0e-06  1.3e-08  1.6e-13  1.00e+00   9.474229853e+00   9.474229855e+00   5.7e-09  16.28 
+29  1.0e-06  1.3e-08  1.6e-13  1.00e+00   9.474229853e+00   9.474229855e+00   5.7e-09  17.49 
+30  1.0e-06  1.3e-08  1.6e-13  1.00e+00   9.474229853e+00   9.474229855e+00   5.7e-09  18.63 
+Optimizer terminated. Time: 19.70   
+
+
+Interior-point solution summary
+  Problem status  : PRIMAL_AND_DUAL_FEASIBLE
+  Solution status : OPTIMAL
+  Primal.  obj: 9.4742298533e+00    nrm: 3e+02    Viol.  con: 5e-07    var: 0e+00    barvar: 0e+00  
+  Dual.    obj: 9.4742298546e+00    nrm: 2e+00    Viol.  con: 0e+00    var: 2e-09    barvar: 6e-09  
+
+===== PushBox2d seed 1 x0 [-0.1, -0.15, 0.20236432494005135, 0.2400927392651871, -0.7116807745607325] =====
+Problem
+  Name                   : mosek_standard_sdp_test_2
+  Objective sense        : maximize        
+  Type                   : CONIC (conic optimization problem)
+  Constraints            : 41331           
+  Affine conic cons.     : 0               
+  Disjunctive cons.      : 0               
+  Cones                  : 0               
+  Scalar variables       : 24556           
+  Matrix variables       : 1313 (scalarized: 182218)
+  Integer variables      : 0               
+
+Optimizer started.
+Presolve started.
+Linear dependency checker started.
+Linear dependency checker terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator - tries                  : 2                 time                   : 0.00            
+Lin. dep.  - tries                  : 1                 time                   : 0.01            
+Lin. dep.  - primal attempts        : 1                 successes              : 1               
+Lin. dep.  - dual attempts          : 0                 successes              : 0               
+Lin. dep.  - primal deps.           : 0                 dual deps.             : 0               
+Presolve terminated. Time: 0.03    
+Optimizer  - threads                : 8               
+Optimizer  - solved problem         : the primal      
+Optimizer  - Constraints            : 41331           
+Optimizer  - Cones                  : 1               
+Optimizer  - Scalar variables       : 19099             conic                  : 19099           
+Optimizer  - Semi-definite variables: 1313              scalarized             : 182218          
+Factor     - setup time             : 2.06            
+Factor     - dense det. time        : 0.91              GP order time          : 0.06            
+Factor     - nonzeros before factor : 1.07e+07          after factor           : 1.09e+07        
+Factor     - dense dim.             : 2                 flops                  : 3.67e+09        
+Factor     - GP saved nzs           : 1.74e+06          GP saved flops         : 1.29e+09        
+ITE PFEAS    DFEAS    GFEAS    PRSTATUS   POBJ              DOBJ              MU       TIME  
+0   8.6e+02  1.0e+00  1.0e+00  0.00e+00   -0.000000000e+00  -0.000000000e+00  1.0e+00  2.30  
+1   8.4e+02  9.8e-01  8.7e-01  2.23e+00   6.861199024e-02   1.435266757e-01   9.8e-01  2.67  
+2   8.1e+02  9.4e-01  8.8e-01  4.78e+00   1.896433350e+01   1.887963410e+01   9.4e-01  3.06  
+3   7.3e+02  8.5e-01  7.9e-01  3.11e+00   2.338493541e+01   2.316387329e+01   8.5e-01  3.52  
+4   5.1e+02  5.9e-01  4.6e-01  1.78e+00   6.134953185e+01   6.116088485e+01   5.9e-01  3.90  
+5   3.1e+02  3.6e-01  2.2e-01  1.52e+00   8.085758103e+01   8.071943721e+01   3.6e-01  4.35  
+6   1.7e+02  1.9e-01  7.9e-02  1.36e+00   7.545662588e+01   7.540131818e+01   1.9e-01  4.73  
+7   6.1e+01  7.1e-02  1.4e-02  1.26e+00   5.367936132e+01   5.367766432e+01   7.1e-02  5.21  
+8   1.7e+01  1.9e-02  1.4e-03  1.28e+00   2.413023227e+01   2.413339229e+01   1.9e-02  5.75  
+9   3.9e+00  4.6e-03  1.4e-04  1.21e+00   1.330569170e+01   1.330658690e+01   4.6e-03  6.25  
+10  8.7e-01  1.0e-03  1.3e-05  1.07e+00   1.073818530e+01   1.073839967e+01   1.0e-03  6.71  
+11  1.1e-01  1.3e-04  5.7e-07  1.02e+00   1.005533294e+01   1.005536384e+01   1.3e-04  7.19  
+12  7.7e-02  8.9e-05  3.2e-07  1.03e+00   1.001639854e+01   1.001641940e+01   8.9e-05  7.65  
+13  2.0e-02  2.3e-05  4.2e-08  1.03e+00   9.957539072e+00   9.957544562e+00   2.3e-05  8.17  
+14  6.2e-03  7.2e-06  7.2e-09  1.02e+00   9.943742279e+00   9.943743958e+00   7.2e-06  8.57  
+15  1.5e-03  1.8e-06  8.8e-10  1.01e+00   9.939056680e+00   9.939057093e+00   1.8e-06  9.00  
+16  4.9e-04  5.7e-07  1.6e-10  9.92e-01   9.938041007e+00   9.938041139e+00   5.7e-07  9.42  
+17  2.6e-04  3.0e-07  6.1e-11  9.77e-01   9.937826210e+00   9.937826280e+00   3.0e-07  9.78  
+18  1.8e-04  2.1e-07  3.7e-11  9.70e-01   9.937761595e+00   9.937761645e+00   2.1e-07  10.14 
+19  4.7e-05  6.3e-08  5.8e-12  9.75e-01   9.937642414e+00   9.937642429e+00   6.1e-08  10.71 
+20  3.8e-05  5.4e-08  4.6e-12  9.97e-01   9.937636749e+00   9.937636762e+00   5.3e-08  12.26 
+21  1.3e-05  2.9e-08  1.7e-12  1.00e+00   9.937621953e+00   9.937621960e+00   2.8e-08  12.58 
+22  7.1e-06  1.9e-08  8.0e-13  1.00e+00   9.937616527e+00   9.937616531e+00   1.7e-08  13.06 
+23  3.2e-06  1.4e-08  3.9e-13  1.00e+00   9.937614538e+00   9.937614540e+00   1.1e-08  13.38 
+24  3.2e-06  1.4e-08  3.9e-13  1.00e+00   9.937614538e+00   9.937614540e+00   1.1e-08  14.26 
+25  3.2e-06  1.4e-08  3.9e-13  1.00e+00   9.937614538e+00   9.937614540e+00   1.1e-08  15.08 
+26  2.8e-06  1.2e-08  3.2e-13  1.00e+00   9.937614378e+00   9.937614380e+00   9.3e-09  15.39 
+27  2.8e-06  1.2e-08  3.2e-13  1.00e+00   9.937614378e+00   9.937614380e+00   9.3e-09  16.32 
+28  1.9e-06  1.1e-08  1.5e-13  1.00e+00   9.937614124e+00   9.937614125e+00   5.7e-09  16.73 
+29  1.8e-06  1.1e-08  1.3e-13  1.00e+00   9.937614215e+00   9.937614217e+00   5.3e-09  17.33 
+30  1.8e-06  1.1e-08  1.3e-13  1.00e+00   9.937614215e+00   9.937614217e+00   5.3e-09  18.28 
+31  1.8e-06  1.1e-08  1.3e-13  1.00e+00   9.937614215e+00   9.937614217e+00   5.3e-09  19.22 
+Optimizer terminated. Time: 20.30   
+
+
+Interior-point solution summary
+  Problem status  : PRIMAL_AND_DUAL_FEASIBLE
+  Solution status : OPTIMAL
+  Primal.  obj: 9.9376142154e+00    nrm: 1e+02    Viol.  con: 7e-07    var: 0e+00    barvar: 0e+00  
+  Dual.    obj: 9.9376142165e+00    nrm: 2e+00    Viol.  con: 0e+00    var: 2e-09    barvar: 4e-09  
+
+===== PushBox2d seed 2 x0 [-0.1, -0.15, 0.15232242684986327, 0.10969822868282467, 0.6284514811885606] =====
+Problem
+  Name                   : mosek_standard_sdp_test_2
+  Objective sense        : maximize        
+  Type                   : CONIC (conic optimization problem)
+  Constraints            : 41331           
+  Affine conic cons.     : 0               
+  Disjunctive cons.      : 0               
+  Cones                  : 0               
+  Scalar variables       : 24556           
+  Matrix variables       : 1313 (scalarized: 182218)
+  Integer variables      : 0               
+
+Optimizer started.
+Presolve started.
+Linear dependency checker started.
+Linear dependency checker terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator - tries                  : 2                 time                   : 0.00            
+Lin. dep.  - tries                  : 1                 time                   : 0.01            
+Lin. dep.  - primal attempts        : 1                 successes              : 1               
+Lin. dep.  - dual attempts          : 0                 successes              : 0               
+Lin. dep.  - primal deps.           : 0                 dual deps.             : 0               
+Presolve terminated. Time: 0.03    
+Optimizer  - threads                : 8               
+Optimizer  - solved problem         : the primal      
+Optimizer  - Constraints            : 41331           
+Optimizer  - Cones                  : 1               
+Optimizer  - Scalar variables       : 19099             conic                  : 19099           
+Optimizer  - Semi-definite variables: 1313              scalarized             : 182218          
+Factor     - setup time             : 2.06            
+Factor     - dense det. time        : 0.86              GP order time          : 0.06            
+Factor     - nonzeros before factor : 1.07e+07          after factor           : 1.09e+07        
+Factor     - dense dim.             : 2                 flops                  : 3.67e+09        
+Factor     - GP saved nzs           : 1.74e+06          GP saved flops         : 1.29e+09        
+ITE PFEAS    DFEAS    GFEAS    PRSTATUS   POBJ              DOBJ              MU       TIME  
+0   8.6e+02  1.0e+00  1.0e+00  0.00e+00   -0.000000000e+00  -0.000000000e+00  1.0e+00  2.32  
+1   8.4e+02  9.8e-01  8.7e-01  2.23e+00   6.862329599e-02   1.435674628e-01   9.8e-01  2.81  
+2   8.1e+02  9.4e-01  8.8e-01  4.79e+00   1.900541003e+01   1.892007656e+01   9.4e-01  3.53  
+3   7.3e+02  8.4e-01  7.9e-01  3.12e+00   2.347480513e+01   2.325298854e+01   8.4e-01  4.63  
+4   5.1e+02  5.9e-01  4.5e-01  1.79e+00   6.065236681e+01   6.046673203e+01   5.9e-01  5.01  
+5   3.1e+02  3.6e-01  2.2e-01  1.55e+00   7.870897585e+01   7.857697050e+01   3.6e-01  5.48  
+6   1.6e+02  1.9e-01  7.7e-02  1.39e+00   7.173433983e+01   7.168301444e+01   1.9e-01  5.92  
+7   5.4e+01  6.3e-02  1.0e-02  1.29e+00   4.268564007e+01   4.268859385e+01   6.3e-02  6.36  
+8   1.3e+01  1.5e-02  8.8e-04  1.29e+00   1.542066800e+01   1.542330361e+01   1.5e-02  6.79  
+9   3.6e+00  4.1e-03  1.2e-04  1.15e+00   8.751345405e+00   8.752138439e+00   4.1e-03  7.21  
+10  9.0e-01  1.0e-03  1.4e-05  1.05e+00   6.731473244e+00   6.731694517e+00   1.0e-03  7.66  
+11  2.4e-01  2.8e-04  1.8e-06  1.02e+00   6.149431544e+00   6.149492740e+00   2.8e-04  8.12  
+12  6.4e-02  7.4e-05  2.5e-07  9.95e-01   5.980160022e+00   5.980176979e+00   7.4e-05  8.56  
+13  1.6e-02  1.8e-05  3.0e-08  9.87e-01   5.930459787e+00   5.930464033e+00   1.8e-05  9.02  
+14  5.1e-03  5.9e-06  5.5e-09  9.84e-01   5.919035759e+00   5.919037148e+00   5.9e-06  9.45  
+15  1.2e-03  1.4e-06  6.7e-10  9.86e-01   5.914717005e+00   5.914717345e+00   1.4e-06  9.91  
+16  3.9e-04  4.6e-07  1.2e-10  9.84e-01   5.913783093e+00   5.913783202e+00   4.6e-07  10.39 
+17  1.4e-04  1.6e-07  2.5e-11  9.79e-01   5.913500878e+00   5.913500917e+00   1.6e-07  10.85 
+18  7.2e-05  9.0e-08  1.0e-11  9.96e-01   5.913431877e+00   5.913431898e+00   8.9e-08  11.22 
+19  4.5e-05  5.8e-08  5.4e-12  9.95e-01   5.913401807e+00   5.913401821e+00   5.7e-08  11.67 
+20  2.2e-05  3.1e-08  2.0e-12  1.00e+00   5.913376528e+00   5.913376535e+00   3.0e-08  12.08 
+21  1.2e-05  2.1e-08  1.0e-12  1.00e+00   5.913367891e+00   5.913367896e+00   1.9e-08  12.45 
+22  2.1e-06  1.6e-08  4.8e-13  9.74e-01   5.913362161e+00   5.913362164e+00   1.1e-08  12.93 
+23  9.7e-07  1.1e-08  2.4e-13  9.99e-01   5.913359624e+00   5.913359625e+00   7.4e-09  13.30 
+Optimizer terminated. Time: 13.32   
+
+
+Interior-point solution summary
+  Problem status  : PRIMAL_AND_DUAL_FEASIBLE
+  Solution status : OPTIMAL
+  Primal.  obj: 5.9133596235e+00    nrm: 4e+01    Viol.  con: 4e-07    var: 0e+00    barvar: 0e+00  
+  Dual.    obj: 5.9133596253e+00    nrm: 2e+00    Viol.  con: 0e+00    var: 3e-09    barvar: 4e-09  
+
+===== PushBox2d seed 0 x0 [-0.1, -0.15, 0.22739233746429086, 0.10395734275277407, -0.9180529521276106] =====
+Problem
+  Name                   : mosek_standard_sdp_test_2
+  Objective sense        : maximize        
+  Type                   : CONIC (conic optimization problem)
+  Constraints            : 41331           
+  Affine conic cons.     : 0               
+  Disjunctive cons.      : 0               
+  Cones                  : 0               
+  Scalar variables       : 24556           
+  Matrix variables       : 1313 (scalarized: 182218)
+  Integer variables      : 0               
+
+Optimizer started.
+Presolve started.
+Linear dependency checker started.
+Linear dependency checker terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator - tries                  : 2                 time                   : 0.00            
+Lin. dep.  - tries                  : 1                 time                   : 0.01            
+Lin. dep.  - primal attempts        : 1                 successes              : 1               
+Lin. dep.  - dual attempts          : 0                 successes              : 0               
+Lin. dep.  - primal deps.           : 0                 dual deps.             : 0               
+Presolve terminated. Time: 0.03    
+Optimizer  - threads                : 8               
+Optimizer  - solved problem         : the primal      
+Optimizer  - Constraints            : 41331           
+Optimizer  - Cones                  : 1               
+Optimizer  - Scalar variables       : 19099             conic                  : 19099           
+Optimizer  - Semi-definite variables: 1313              scalarized             : 182218          
+Factor     - setup time             : 2.44            
+Factor     - dense det. time        : 1.25              GP order time          : 0.06            
+Factor     - nonzeros before factor : 1.07e+07          after factor           : 1.09e+07        
+Factor     - dense dim.             : 2                 flops                  : 3.67e+09        
+Factor     - GP saved nzs           : 1.74e+06          GP saved flops         : 1.29e+09        
+ITE PFEAS    DFEAS    GFEAS    PRSTATUS   POBJ              DOBJ              MU       TIME  
+0   8.6e+02  1.0e+00  1.0e+00  0.00e+00   -0.000000000e+00  -0.000000000e+00  1.0e+00  2.69  
+1   8.4e+02  9.8e-01  8.7e-01  2.23e+00   6.866603028e-02   1.436539647e-01   9.8e-01  3.61  
+2   8.1e+02  9.4e-01  8.7e-01  4.77e+00   1.902397887e+01   1.893736126e+01   9.4e-01  4.48  
+3   7.3e+02  8.4e-01  7.8e-01  3.11e+00   2.369718158e+01   2.347861171e+01   8.4e-01  5.03  
+4   4.9e+02  5.7e-01  4.3e-01  1.79e+00   6.279372154e+01   6.261606867e+01   5.7e-01  5.50  
+5   2.6e+02  3.0e-01  1.6e-01  1.54e+00   8.191364828e+01   8.180919712e+01   3.0e-01  6.23  
+6   8.6e+01  1.0e-01  2.4e-02  1.40e+00   6.471064588e+01   6.470416685e+01   1.0e-01  7.05  
+7   2.7e+01  3.1e-02  2.9e-03  1.38e+00   2.519184720e+01   2.519567974e+01   3.1e-02  8.05  
+8   7.1e+00  8.2e-03  3.2e-04  1.27e+00   9.961378297e+00   9.962726853e+00   8.2e-03  9.51  
+9   1.6e+00  1.9e-03  3.2e-05  1.09e+00   6.251675301e+00   6.252030864e+00   1.9e-03  10.63 
+10  2.6e-01  3.0e-04  1.8e-06  1.03e+00   5.170887318e+00   5.170951908e+00   3.0e-04  11.40 
+11  9.7e-02  1.1e-04  4.1e-07  1.02e+00   5.016700091e+00   5.016724408e+00   1.1e-04  12.15 
+12  2.3e-02  2.6e-05  4.5e-08  1.02e+00   4.946782807e+00   4.946788556e+00   2.6e-05  12.89 
+13  9.3e-03  1.1e-05  1.2e-08  1.02e+00   4.933836551e+00   4.933838896e+00   1.1e-05  13.68 
+14  1.7e-03  2.0e-06  9.5e-10  1.01e+00   4.926462175e+00   4.926462619e+00   2.0e-06  14.21 
+15  2.6e-04  3.0e-07  5.3e-11  1.01e+00   4.924987755e+00   4.924987820e+00   3.0e-07  15.12 
+16  9.8e-05  2.0e-07  2.1e-11  9.60e-01   4.924810219e+00   4.924810260e+00   1.7e-07  15.79 
+17  3.2e-07  1.9e-09  7.3e-16  1.00e+00   4.924733158e+00   4.924733158e+00   1.9e-10  17.06 
+Optimizer terminated. Time: 17.09   
+
+
+Interior-point solution summary
+  Problem status  : PRIMAL_AND_DUAL_FEASIBLE
+  Solution status : OPTIMAL
+  Primal.  obj: 4.9247331577e+00    nrm: 4e+01    Viol.  con: 8e-08    var: 0e+00    barvar: 0e+00  
+  Dual.    obj: 4.9247331578e+00    nrm: 2e+00    Viol.  con: 0e+00    var: 6e-11    barvar: 5e-10  
+
+===== PushBox2d seed 1 x0 [-0.1, -0.15, 0.20236432494005135, 0.2400927392651871, -0.7116807745607325] =====
+Problem
+  Name                   : mosek_standard_sdp_test_2
+  Objective sense        : maximize        
+  Type                   : CONIC (conic optimization problem)
+  Constraints            : 41331           
+  Affine conic cons.     : 0               
+  Disjunctive cons.      : 0               
+  Cones                  : 0               
+  Scalar variables       : 24556           
+  Matrix variables       : 1313 (scalarized: 182218)
+  Integer variables      : 0               
+
+Optimizer started.
+Presolve started.
+Linear dependency checker started.
+Linear dependency checker terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator - tries                  : 2                 time                   : 0.00            
+Lin. dep.  - tries                  : 1                 time                   : 0.01            
+Lin. dep.  - primal attempts        : 1                 successes              : 1               
+Lin. dep.  - dual attempts          : 0                 successes              : 0               
+Lin. dep.  - primal deps.           : 0                 dual deps.             : 0               
+Presolve terminated. Time: 0.03    
+Optimizer  - threads                : 8               
+Optimizer  - solved problem         : the primal      
+Optimizer  - Constraints            : 41331           
+Optimizer  - Cones                  : 1               
+Optimizer  - Scalar variables       : 19099             conic                  : 19099           
+Optimizer  - Semi-definite variables: 1313              scalarized             : 182218          
+Factor     - setup time             : 2.20            
+Factor     - dense det. time        : 0.92              GP order time          : 0.10            
+Factor     - nonzeros before factor : 1.07e+07          after factor           : 1.09e+07        
+Factor     - dense dim.             : 2                 flops                  : 3.67e+09        
+Factor     - GP saved nzs           : 1.74e+06          GP saved flops         : 1.29e+09        
+ITE PFEAS    DFEAS    GFEAS    PRSTATUS   POBJ              DOBJ              MU       TIME  
+0   8.6e+02  1.0e+00  1.0e+00  0.00e+00   -0.000000000e+00  -0.000000000e+00  1.0e+00  2.49  
+1   8.4e+02  9.8e-01  8.7e-01  2.23e+00   6.865989741e-02   1.436324885e-01   9.8e-01  3.06  
+2   8.1e+02  9.4e-01  8.7e-01  4.76e+00   1.899624687e+01   1.890993536e+01   9.4e-01  3.77  
+3   7.3e+02  8.4e-01  7.8e-01  3.10e+00   2.362084985e+01   2.340265569e+01   8.4e-01  4.31  
+4   4.9e+02  5.6e-01  4.2e-01  1.78e+00   6.343515544e+01   6.325616482e+01   5.6e-01  5.06  
+5   2.5e+02  2.9e-01  1.6e-01  1.52e+00   8.282120711e+01   8.271781163e+01   2.9e-01  5.79  
+6   8.7e+01  1.0e-01  2.5e-02  1.39e+00   6.556250297e+01   6.555458520e+01   1.0e-01  6.84  
+7   2.7e+01  3.2e-02  3.1e-03  1.38e+00   2.681626365e+01   2.681981878e+01   3.2e-02  7.73  
+8   7.2e+00  8.4e-03  3.4e-04  1.28e+00   1.094334656e+01   1.094469657e+01   8.4e-03  8.47  
+9   1.4e+00  1.6e-03  2.6e-05  1.09e+00   7.163721719e+00   7.164040764e+00   1.6e-03  9.08  
+10  2.1e-01  2.5e-04  1.3e-06  1.03e+00   6.268486824e+00   6.268541589e+00   2.5e-04  9.92  
+11  1.5e-01  1.7e-04  7.5e-07  1.03e+00   6.215959577e+00   6.215997340e+00   1.7e-04  10.64 
+12  3.6e-02  4.1e-05  9.0e-08  1.02e+00   6.125894244e+00   6.125903473e+00   4.1e-05  11.48 
+13  1.9e-02  2.2e-05  3.4e-08  9.99e-01   6.112137276e+00   6.112142071e+00   2.2e-05  12.22 
+14  6.5e-03  7.5e-06  7.0e-09  9.92e-01   6.102617850e+00   6.102619530e+00   7.5e-06  12.89 
+15  3.6e-03  4.2e-06  2.9e-09  9.72e-01   6.100524409e+00   6.100525357e+00   4.2e-06  13.48 
+16  2.5e-03  2.9e-06  1.7e-09  9.56e-01   6.099740246e+00   6.099740899e+00   2.9e-06  14.32 
+17  7.2e-04  8.3e-07  2.7e-10  9.53e-01   6.098513113e+00   6.098513307e+00   8.3e-07  15.25 
+18  2.9e-04  3.4e-07  7.3e-11  9.06e-01   6.098286311e+00   6.098286392e+00   3.4e-07  16.06 
+19  1.8e-04  2.5e-07  4.6e-11  9.24e-01   6.098253935e+00   6.098253995e+00   2.5e-07  16.86 
+20  4.3e-05  9.7e-08  1.2e-11  8.77e-01   6.098212224e+00   6.098212248e+00   9.6e-08  17.80 
+21  4.0e-05  6.9e-08  7.2e-12  1.03e+00   6.098212891e+00   6.098212909e+00   7.1e-08  20.90 
+22  2.2e-05  6.0e-08  5.9e-12  8.74e-01   6.098213988e+00   6.098214004e+00   6.2e-08  22.37 
+23  1.9e-05  5.6e-08  5.3e-12  9.94e-01   6.098214165e+00   6.098214179e+00   5.8e-08  22.86 
+24  9.2e-06  3.0e-08  1.9e-12  1.00e+00   6.098221601e+00   6.098221608e+00   3.0e-08  23.68 
+25  5.5e-06  1.8e-08  8.7e-13  1.00e+00   6.098228676e+00   6.098228680e+00   1.9e-08  24.03 
+26  4.8e-06  1.6e-08  7.0e-13  1.00e+00   6.098230974e+00   6.098230978e+00   1.7e-08  24.57 
+27  3.2e-06  1.0e-08  3.7e-13  1.00e+00   6.098236909e+00   6.098236911e+00   1.1e-08  24.93 
+28  2.4e-06  9.2e-09  1.8e-13  1.00e+00   6.098242455e+00   6.098242456e+00   7.3e-09  25.96 
+29  1.9e-06  1.1e-08  1.3e-13  1.00e+00   6.098244875e+00   6.098244876e+00   6.1e-09  27.07 
+30  1.5e-06  9.3e-09  1.0e-13  1.00e+00   6.098246525e+00   6.098246526e+00   5.3e-09  28.02 
+31  1.5e-06  9.0e-09  8.7e-14  1.00e+00   6.098247481e+00   6.098247481e+00   5.0e-09  28.80 
+32  1.5e-06  9.0e-09  8.7e-14  1.00e+00   6.098247481e+00   6.098247481e+00   5.0e-09  29.89 
+Optimizer terminated. Time: 30.93   
+
+
+Interior-point solution summary
+  Problem status  : PRIMAL_AND_DUAL_FEASIBLE
+  Solution status : OPTIMAL
+  Primal.  obj: 6.0982474807e+00    nrm: 3e+02    Viol.  con: 6e-07    var: 0e+00    barvar: 0e+00  
+  Dual.    obj: 6.0982474815e+00    nrm: 2e+00    Viol.  con: 0e+00    var: 1e-09    barvar: 4e-09  
+
+===== PushBox2d seed 2 x0 [-0.1, -0.15, 0.15232242684986327, 0.10969822868282467, 0.6284514811885606] =====
+Problem
+  Name                   : mosek_standard_sdp_test_2
+  Objective sense        : maximize        
+  Type                   : CONIC (conic optimization problem)
+  Constraints            : 41331           
+  Affine conic cons.     : 0               
+  Disjunctive cons.      : 0               
+  Cones                  : 0               
+  Scalar variables       : 24556           
+  Matrix variables       : 1313 (scalarized: 182218)
+  Integer variables      : 0               
+
+Optimizer started.
+Presolve started.
+Linear dependency checker started.
+Linear dependency checker terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator started.
+Freed constraints in eliminator : 0
+Eliminator terminated.
+Eliminator - tries                  : 2                 time                   : 0.00            
+Lin. dep.  - tries                  : 1                 time                   : 0.01            
+Lin. dep.  - primal attempts        : 1                 successes              : 1               
+Lin. dep.  - dual attempts          : 0                 successes              : 0               
+Lin. dep.  - primal deps.           : 0                 dual deps.             : 0               
+Presolve terminated. Time: 0.04    
+Optimizer  - threads                : 8               
+Optimizer  - solved problem         : the primal      
+Optimizer  - Constraints            : 41331           
+Optimizer  - Cones                  : 1               
+Optimizer  - Scalar variables       : 19099             conic                  : 19099           
+Optimizer  - Semi-definite variables: 1313              scalarized             : 182218          
+Factor     - setup time             : 2.05            
+Factor     - dense det. time        : 0.87              GP order time          : 0.06            
+Factor     - nonzeros before factor : 1.07e+07          after factor           : 1.09e+07        
+Factor     - dense dim.             : 2                 flops                  : 3.67e+09        
+Factor     - GP saved nzs           : 1.74e+06          GP saved flops         : 1.29e+09        
+ITE PFEAS    DFEAS    GFEAS    PRSTATUS   POBJ              DOBJ              MU       TIME  
+0   8.6e+02  1.0e+00  1.0e+00  0.00e+00   -0.000000000e+00  -0.000000000e+00  1.0e+00  2.28  
+1   8.4e+02  9.8e-01  8.7e-01  2.23e+00   6.867124026e-02   1.436733677e-01   9.8e-01  2.69  
+2   8.1e+02  9.4e-01  8.7e-01  4.77e+00   1.904119034e+01   1.895416983e+01   9.4e-01  3.05  
+3   7.3e+02  8.4e-01  7.8e-01  3.11e+00   2.371447903e+01   2.349553540e+01   8.4e-01  3.41  
+4   4.9e+02  5.6e-01  4.2e-01  1.79e+00   6.271620437e+01   6.254038244e+01   5.6e-01  3.80  
+5   1.4e+02  1.6e-01  5.3e-02  1.55e+00   7.827115713e+01   7.824449026e+01   1.6e-01  4.28  
+6   4.2e+01  4.8e-02  6.1e-03  1.30e+00   3.478945048e+01   3.479399489e+01   4.8e-02  4.96  
+7   1.2e+01  1.4e-02  7.8e-04  1.35e+00   1.111160926e+01   1.111378130e+01   1.4e-02  5.45  
+8   2.9e+00  3.4e-03  7.8e-05  1.15e+00   5.284841013e+00   5.285451649e+00   3.4e-03  5.97  
+9   7.7e-01  8.9e-04  9.8e-06  1.05e+00   3.833322601e+00   3.833498817e+00   8.9e-04  6.49  
+10  5.1e-01  5.9e-04  5.2e-06  1.02e+00   3.642261118e+00   3.642378492e+00   5.9e-04  6.89  
+11  1.5e-01  1.8e-04  8.2e-07  1.01e+00   3.371212073e+00   3.371248949e+00   1.8e-04  7.41  
+12  4.1e-02  4.7e-05  1.1e-07  1.00e+00   3.282343014e+00   3.282353157e+00   4.7e-05  7.99  
+13  9.5e-03  1.1e-05  1.2e-08  1.01e+00   3.256421610e+00   3.256424037e+00   1.1e-05  8.56  
+14  2.6e-03  3.0e-06  1.7e-09  1.00e+00   3.250384537e+00   3.250385203e+00   3.0e-06  9.02  
+15  1.1e-03  1.3e-06  4.7e-10  9.96e-01   3.249081403e+00   3.249081681e+00   1.3e-06  9.46  
+16  6.7e-04  7.7e-07  2.3e-10  9.93e-01   3.248731898e+00   3.248732069e+00   7.7e-07  9.87  
+17  1.9e-04  2.2e-07  3.5e-11  9.94e-01   3.248317385e+00   3.248317434e+00   2.2e-07  10.36 
+18  1.4e-04  1.2e-07  1.5e-11  9.38e-01   3.248271867e+00   3.248271894e+00   1.2e-07  10.79 
+19  1.2e-04  9.7e-08  1.2e-11  9.99e-01   3.248250245e+00   3.248250267e+00   9.9e-08  11.25 
+20  5.0e-05  3.7e-08  2.6e-12  1.02e+00   3.248190908e+00   3.248190917e+00   3.8e-08  11.78 
+21  4.4e-05  3.4e-08  2.3e-12  9.94e-01   3.248188502e+00   3.248188510e+00   3.5e-08  12.68 
+22  2.3e-05  2.2e-08  1.0e-12  9.97e-01   3.248175621e+00   3.248175626e+00   2.0e-08  13.22 
+23  1.6e-05  1.7e-08  6.2e-13  1.00e+00   3.248171123e+00   3.248171126e+00   1.5e-08  13.85 
+24  1.4e-05  1.5e-08  4.4e-13  1.00e+00   3.248168890e+00   3.248168893e+00   1.2e-08  14.38 
+25  1.0e-05  1.3e-08  2.2e-13  1.00e+00   3.248165996e+00   3.248165998e+00   7.3e-09  14.85 
+26  9.3e-06  1.3e-08  1.6e-13  9.99e-01   3.248165230e+00   3.248165231e+00   6.0e-09  15.53 
+27  4.4e-06  8.8e-09  8.5e-14  1.00e+00   3.248164243e+00   3.248164244e+00   4.0e-09  15.85 
+28  4.4e-06  8.8e-09  8.5e-14  1.00e+00   3.248164243e+00   3.248164244e+00   4.0e-09  16.98 
+29  4.2e-06  8.4e-09  7.9e-14  1.00e+00   3.248164220e+00   3.248164221e+00   3.9e-09  17.77 
+30  4.1e-06  8.4e-09  7.9e-14  1.00e+00   3.248164220e+00   3.248164221e+00   3.9e-09  18.57 
+31  4.1e-06  8.4e-09  7.9e-14  1.00e+00   3.248164220e+00   3.248164221e+00   3.9e-09  19.27 
+32  4.1e-06  8.4e-09  7.9e-14  1.00e+00   3.248164220e+00   3.248164221e+00   3.9e-09  19.97 
+33  4.1e-06  8.4e-09  7.9e-14  1.00e+00   3.248164220e+00   3.248164221e+00   3.9e-09  20.95 
+34  3.9e-06  8.3e-09  7.8e-14  1.00e+00   3.248164221e+00   3.248164221e+00   3.9e-09  21.72 
+35  3.9e-06  8.3e-09  7.8e-14  1.00e+00   3.248164221e+00   3.248164222e+00   3.9e-09  22.53 
+36  3.9e-06  8.3e-09  7.8e-14  1.00e+00   3.248164221e+00   3.248164222e+00   3.9e-09  23.40 
+37  3.9e-06  8.3e-09  7.8e-14  1.00e+00   3.248164221e+00   3.248164222e+00   3.9e-09  24.32 
+38  3.9e-06  8.3e-09  7.8e-14  1.00e+00   3.248164221e+00   3.248164222e+00   3.9e-09  25.30 
+39  3.9e-06  8.3e-09  7.8e-14  1.00e+00   3.248164221e+00   3.248164222e+00   3.9e-09  26.30 
+Optimizer terminated. Time: 27.42   
+
+
+Interior-point solution summary
+  Problem status  : PRIMAL_AND_DUAL_FEASIBLE
+  Solution status : OPTIMAL
+  Primal.  obj: 3.2481642210e+00    nrm: 2e+02    Viol.  con: 1e-06    var: 0e+00    barvar: 0e+00  
+  Dual.    obj: 3.2481642218e+00    nrm: 2e+00    Viol.  con: 0e+00    var: 1e-09    barvar: 3e-09  

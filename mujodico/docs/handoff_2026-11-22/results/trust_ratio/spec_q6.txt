@@ -1,0 +1,5 @@
+0 r PushSquareKnobTable 0:20 KV gate --mu0 0.1 --project lqr --start true --k 50 --budget 200 --disc-mode last --disc [{"smoothing":100,"iters":75,"mu_init":0.1,"mu_min":0.1},{"smoothing":10,"iters":75,"mu_init":0.1,"mu_min":0.1}]
+0 r PushSquareKnobTable 0:20 KVf gate --mu0 0.1 --project lqr --start true --k 50 --budget 200 --disc-mode last --disc [{"smoothing":100,"iters":75,"mu_init":0.1,"mu_min":0.1},{"smoothing":10,"iters":75,"mu_init":0.1,"mu_min":0.1}] --roll-cpu 1 --stop-tol 0.003 --post-ok 2
+0 r PushCircularKnob 0:3 F2 heldout --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25
+0 r FingerCircularKnob 0:1 F2 heldout --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25
+0 r AllegroBallTiltLargeC 0:3 F2 heldout --mu0 1e-3 --qf-boost 10 --disc-mode none --start hybrid --disc-mumin 1e-2 --roll-cpu 1 --k 10 --stop-tol 0.003 --post-ok 2 --disc-frac 0.25

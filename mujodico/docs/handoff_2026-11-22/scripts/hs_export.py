@@ -5,7 +5,7 @@ instead, which every process re-traced (~12 s for _loop + ~5 s for _init on Push
 the package fingerprint (solver.export_key: package source, planning model, task arrays, settings), the source of
 homotopy.py / ippas_resume.py / this file, the argument shapes, the JAX version and the backend.  Same StableHLO, so
 the same iterates; set PLF_HS_EXPORT=0 to disable."""
-import os, hashlib, pickle, dataclasses
+import os, hashlib, pickle, dataclasses, threading
 import jax, jax.numpy as jnp
 from mujodico.trajopt._src.fatrop_ref import ippas
 from homotopy import HomotopyIpPas
@@ -53,7 +53,7 @@ class ExportedHomotopyIpPas(HomotopyIpPas):
                                                for l in leaves])
       got = (dataclasses.replace(exp, _get_vjp=None), box['out_def'])
       os.makedirs(self._xdir, exist_ok=True)
-      tmp = f'{path}.{os.getpid()}.tmp'
+      tmp = f'{path}.{os.getpid()}.{threading.get_ident()}.tmp'   # 2026-11-30: + thread id (concurrent LPEC rounds export the same fn)
       with open(tmp, 'wb') as f:
         f.write(pickle.dumps(got))
       os.replace(tmp, path)
@@ -125,7 +125,7 @@ class ExportedJit:
           *[jax.ShapeDtypeStruct(l.shape, l.dtype, weak_type=getattr(l, 'weak_type', False)) for l in leaves])
       got = (dataclasses.replace(exp, _get_vjp=None), box['out_def'])
       os.makedirs(self.xdir, exist_ok=True)
-      tmp = f'{path}.{os.getpid()}.tmp'
+      tmp = f'{path}.{os.getpid()}.{threading.get_ident()}.tmp'   # 2026-11-30: + thread id (concurrent LPEC rounds export the same fn)
       with open(tmp, 'wb') as f:
         f.write(pickle.dumps(got))
       os.replace(tmp, path)

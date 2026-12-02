@@ -1,0 +1,22 @@
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'AllegroBrushSweepTHHeavy100'}
+far_field_margin override: 0.05
+smooth patch: {'SMOOTH_FORM': 'joint', 'SMOOTH_KAPPA': 0.01, 'SMOOTH_JV': 1.0, 'SMOOTH_OV': 10.0, 'SMOOTH_VMAX': 0.5, 'n_joint_vel': 22, 'n_objects': 1}
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 33, t >= 4.980 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [-0.0867, -0.1219, 0.1789])
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] (kp [400.0, 400.0, 400.0, 8.0, 8.0, 8.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], kv/kp [0.1, 0.1, 0.1, 0.075, 0.075, 0.075, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0])
+smooth patch: {'SMOOTH_FORM': 'joint', 'SMOOTH_KAPPA': 0.01, 'SMOOTH_JV': 1.0, 'SMOOTH_OV': 10.0, 'SMOOTH_VMAX': 0.5, 'n_joint_vel': 22, 'n_objects': 1}
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 33, t >= 4.980 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [-0.0867, -0.1219, 0.1789])
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] (kp [400.0, 400.0, 400.0, 8.0, 8.0, 8.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], kv/kp [0.1, 0.1, 0.1, 0.075, 0.075, 0.075, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0])
+smooth patch: {'SMOOTH_FORM': 'joint', 'SMOOTH_KAPPA': 0.01, 'SMOOTH_JV': 1.0, 'SMOOTH_OV': 10.0, 'SMOOTH_VMAX': 0.5, 'n_joint_vel': 22, 'n_objects': 1}
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 33, t >= 4.980 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [-0.0867, -0.1219, 0.1789])
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] (kp [400.0, 400.0, 400.0, 8.0, 8.0, 8.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], kv/kp [0.1, 0.1, 0.1, 0.075, 0.075, 0.075, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0])
+BLUR_SCHED: 1:160:100 early model margin 0.050000002
+support patch: middle-stage model AllegroBrushSweepTHHeavy10
+smooth patch: {'SMOOTH_FORM': 'joint', 'SMOOTH_KAPPA': 0.01, 'SMOOTH_JV': 1.0, 'SMOOTH_OV': 10.0, 'SMOOTH_VMAX': 0.5, 'n_joint_vel': 22, 'n_objects': 1}
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 33, t >= 4.980 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [-0.0867, -0.1219, 0.1789])
+feff_patch: K 1.0 posture x0.1 on actuators [0, 1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16, 17, 18, 19, 20, 21] (kp [400.0, 400.0, 400.0, 8.0, 8.0, 8.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0, 1.0], kv/kp [0.1, 0.1, 0.1, 0.075, 0.075, 0.075, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0, -0.0])
+RAMP: middle model AllegroBrushSweepTHHeavy10 for 100 its, margin 0.050000003
+VGUARD: free bodies 1, |xy| <= 0.5 m, z <= 0.5 m, speed <= 3.0 m/s, penalty 10.0

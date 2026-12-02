@@ -1,0 +1,9 @@
+round patch: {'ROUND_G': 0.001, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'ncorep'}
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'GripperCubeStackSymHHeavy100'}
+[prof] backend cpu devices 16 | imports + patches 7.8 s
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+[prof] GripperCubeStackSymH s0 margin+0: H=90 nx=44 nu=8 nw=72 | build 13.3 s | first solve (trace+compile) 267.9 s | ms/IP-it exact 2408.4 (21 its) GN 623.2 (21 its) | linearize 1794.1 ms
+fcap_patch: 4 robot-object contacts capped at 0.5 N (planning model marker 2)
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 22, t >= 4.225 s), weight 1/6 each
+[prof] GripperCubeStackSymH s0 margin+2e-09: H=90 nx=44 nu=8 nw=72 | build 43.0 s | first solve (trace+compile) 278.7 s | ms/IP-it exact 2368.6 (21 its) GN 573.0 (21 its) | linearize 1837.0 ms
+[prof] total 1120.8 s

@@ -1,0 +1,42 @@
+support patch: {'PLAN_INERTIA': 1.0, 'PLAN_MODEL': 'AllegroHammerHHeavy100'}
+far_field_margin override: 0.05
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 30, t >= 5.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 30, t >= 5.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 30, t >= 5.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+BLUR_SCHED: 1:160:100 early model margin 0.050000002
+support patch: middle-stage model AllegroHammerHHeavy10
+hold_patch: robot-rest weight 1.0; goal held over the last 5 stages (clock qpos 30, t >= 5.780 s), weight 1/6 each
+slack_patch: W 0.001 deadband 3.0 on actuators [0, 1, 2] (kp [400.0, 400.0, 400.0], kv [40.0, 40.0, 40.0], q0 [0.0, -0.05, 0.22])
+RAMP: middle model AllegroHammerHHeavy10 for 100 its, margin 0.050000003
+TRACE (3, 1.0, 2, 38240.44829, 0.15661, 0.15661, 0.03, 0.0009)
+TRACE (5, 1.0, 2, 38239.96653, 0.15661, 0.15661, 0.1, 0.27)
+TRACE (7, 1.0, 2, 38223.43623, 0.15717, 0.15661, 0.03, 8.100000000000001)
+TRACE (9, 1.0, 2, 38199.40584, 0.15677, 0.15661, 0.5, 243.00000000000006)
+TRACE (11, 1.0, 2, 38187.76898, 0.15678, 0.15661, 0.03, 218700.00000000006)
+TRACE (19, 1.0, 1, 4222.73889, 0.15661, 0.15661, 0.03, 0.0009)
+TRACE (21, 1.0, 1, 4222.65522, 0.15661, 0.15661, 0.1, 0.27)
+TRACE (23, 1.0, 1, 4215.88057, 0.15662, 0.15661, 0.1, 67.5)
+TRACE (25, 1.0, 1, 4214.72376, 0.15663, 0.15661, 1.0, 16.875)
+TRACE (27, 1.0, 1, 4212.8796, 0.15661, 0.15661, 0.25, 151.875)
+TRACE (29, 1.0, 1, 4212.25587, 0.15662, 0.15661, 0.5, 151.875)
+TRACE (31, 1.0, 1, 4211.72375, 0.15664, 0.15661, 0.25, 113.90625)
+TRACE (33, 1.0, 1, 4211.16107, 0.15669, 0.15661, 0.25, 85.4296875)
+TRACE (35, 1.0, 1, 4210.74961, 0.15663, 0.15661, 0.25, 256.2890625)
+TRACE (38, 1.0, 2, 38240.63594, 0.15661, 0.15661, 0.03, 2.9999999999999997e-05)
+TRACE (40, 1.0, 2, 38240.13246, 0.15661, 0.15661, 0.03, 0.027)
+TRACE (42, 1.0, 2, 38235.30576, 0.15661, 0.15661, 0.5, 0.27)
+TRACE (44, 1.0, 2, 38205.96572, 0.15695, 0.15661, 0.03, 243.00000000000006)
+TRACE (46, 1.0, 2, 38190.18742, 0.15678, 0.15661, 0.03, 7290.000000000002)
+TRACE (52, 0.010000000000000002, 0, 827.15493, 0.15667, 0.15661, 1.0, 2.5e-07)
+TRACE (54, 0.010000000000000002, 0, 827.06321, 0.15802, 0.15661, 0.03, 90.0)
+TRACE (56, 0.010000000000000002, 0, 825.23462, 0.15729, 0.15661, 1.0, 22.5)
+TRACE (58, 0.010000000000000002, 0, 824.975, 0.15737, 0.15661, 1.0, 168.75)
+TRACE (60, 0.010000000000000002, 0, 824.8479, 0.15735, 0.15661, 1.0, 421.875)
+TRACE (62, 0.010000000000000002, 0, 824.78349, 0.15733, 0.15661, 0.25, 3796.875)
+TRACE (68, 0.01, 1, 4223.04812, 0.15669, 0.15661, 1.0, 2.5e-07)
+TRACE (73, 0.001, 1, 4224.47854, 0.15699, 0.15661, 0.1, 100.0)
+TRACE (75, 0.001, 1, 4224.18756, 0.15804, 0.15661, 0.25, 300.0)
+{"select_key": null, "task": "AllegroHammerH", "label": "TRS", "seed": 2, "metric_T": 0.1564889291213855, "held_sel": 5, "true_goal": 0.15660530506848228, "true_ok": false, "it": 78, "ip_its": 200, "its_ok": null, "t_ok": null, "reason": "exhausted", "handoff": "cap", "time": 1586.4856094671413, "diag": {"sig": 0.001, "mu": 0.001, "boosts": 2, "plan_goal_sigmin": 9.790253362759126, "plan_goal_sig": 9.790253362759126, "term_cost": 65.26835575172748, "barrier": 27.251851670117574, "true_vs_plan_state_gap": 0.1762193164978279}, "timing": {"ip": 1310.991, "lin": 98.175, "bwd": 3.085, "fwd": 74.217, "true": 61.656, "xfer": 0.039, "ro": 0.0, "n_bwd": 111, "n_ls": 93}, "events": [["handoff-cap", 88, 1.0, 1], ["handoff-from", "iterate"], ["converged-boost", 1, 2], ["converged-sharpen", 12, 0.1], ["converged-sharpen", 13, 0.010000000000000002], ["converged-sharpen", 14, 0.0010000000000000002], ["cycle-cap", 15, 9], ["cycle-cap", 16, 9], ["vcycle-cap", 17, 1, 1.0, 0.1566, 0.1566], ["converged-boost", 37, 2], ["converged-sharpen", 48, 0.1], ["converged-sharpen", 49, 0.010000000000000002], ["converged-sharpen", 50, 0.0010000000000000002], ["vcycle-cap", 51, 49, 0.1, 0.1566, 0.1566], ["converged-boost", 63, 1], ["converged-boost", 65, 2], ["converged-sharpen", 66, 0.0010000000000000002], ["vcycle-cap", 67, 11, 0.01, 0.1566, 0.1566], ["converged-boost", 69, 2], ["converged-sharpen", 70, 0.001], ["vcycle-cap", 71, 33, 0.001, 0.1566, 0.1566], ["converged-boost", 77, 2]], "cycles": 4, "fine_cycles": 2, "cyc_log": [{"cyc": 1, "it": 17, "sig": 1.0, "its": 1, "hand": "cap", "start": 0.15660530506848228, "after_ip": 0.15660530506848228, "jc": 0, "accs": [0.0, 0.051, 0.515, 0.153, 1.43]}, {"cyc": 2, "it": 51, "sig": 0.1, "its": 49, "hand": "cap", "start": 0.15660530506848228, "after_ip": 0.15660530506848228, "jc": 1, "accs": [0.0, 0.051, 0.515, 0.153, 1.43]}, {"cyc": 3, "it": 67, "sig": 0.01, "its": 11, "hand": "cap", "start": 0.15660530506848228, "after_ip": 0.15660530506848228, "jc": 2, "accs": [0.0, 0.051, 0.515, 0.153, 1.43]}, {"cyc": 4, "it": 71, "sig": 0.001, "its": 33, "hand": "cap", "start": 0.15660530506848228, "after_ip": 0.15660530506848228, "jc": 3, "accs": [0.0, 0.051, 0.515, 0.153, 1.43]}], "lpec": [{"delta": 0.05, "nbi": 0, "t_lpec": 49.7, "stop": "B-stationary"}], "r_round0": 0.15660530506848228, "robust": null}

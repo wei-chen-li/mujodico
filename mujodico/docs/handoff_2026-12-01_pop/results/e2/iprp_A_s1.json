@@ -1,0 +1,231 @@
+{
+ "model": "pinch_lift",
+ "N": 15,
+ "seed": 1,
+ "kw": {
+  "dmax": 0.03,
+  "pad_dz": 0.02
+ },
+ "solver": "ippas-batched",
+ "K": 16,
+ "n_base": 16,
+ "base_feasible": 1,
+ "n_eval": 16,
+ "log": [
+  {
+   "tag": "viterbi",
+   "modes": [
+    "553000000000000",
+    "444444444444444"
+   ],
+   "feasible": false,
+   "viol": 0.013812196752750718,
+   "cost": Infinity,
+   "status": 5,
+   "cls": null
+  },
+  {
+   "tag": "ffbs2_1",
+   "modes": [
+    "445253000000000",
+    "444411111111111"
+   ],
+   "feasible": false,
+   "viol": 1.2927341905109277,
+   "cost": Infinity,
+   "status": 6,
+   "cls": null
+  },
+  {
+   "tag": "ffbs1_2",
+   "modes": [
+    "553000000000000",
+    "444444441111444"
+   ],
+   "feasible": false,
+   "viol": 0.728680314988094,
+   "cost": Infinity,
+   "status": 6,
+   "cls": null
+  },
+  {
+   "tag": "ffbs2_3",
+   "modes": [
+    "555553330000000",
+    "444444444444411"
+   ],
+   "feasible": false,
+   "viol": 0.728680314988094,
+   "cost": Infinity,
+   "status": 6,
+   "cls": null
+  },
+  {
+   "tag": "ffbs1_4",
+   "modes": [
+    "553000000000000",
+    "444444111111111"
+   ],
+   "feasible": false,
+   "viol": 0.728680314988094,
+   "cost": Infinity,
+   "status": 6,
+   "cls": null
+  },
+  {
+   "tag": "ffbs2_5",
+   "modes": [
+    "553000000000000",
+    "444444444444111"
+   ],
+   "feasible": false,
+   "viol": 0.728680314988094,
+   "cost": Infinity,
+   "status": 6,
+   "cls": null
+  },
+  {
+   "tag": "ffbs1_6",
+   "modes": [
+    "553000000000000",
+    "444444444111111"
+   ],
+   "feasible": false,
+   "viol": 0.728680314988094,
+   "cost": Infinity,
+   "status": 6,
+   "cls": null
+  },
+  {
+   "tag": "ffbs2_7",
+   "modes": [
+    "553000000000003",
+    "444444444444114"
+   ],
+   "feasible": false,
+   "viol": 0.7280916497327864,
+   "cost": Infinity,
+   "status": 6,
+   "cls": null
+  },
+  {
+   "tag": "ffbs1_8",
+   "modes": [
+    "553000000000000",
+    "544444411111111"
+   ],
+   "feasible": false,
+   "viol": 0.728680314988094,
+   "cost": Infinity,
+   "status": 6,
+   "cls": null
+  },
+  {
+   "tag": "ffbs2_9",
+   "modes": [
+    "553000000000000",
+    "444444441111111"
+   ],
+   "feasible": false,
+   "viol": 0.728680314988094,
+   "cost": Infinity,
+   "status": 6,
+   "cls": null
+  },
+  {
+   "tag": "ffbs1_10",
+   "modes": [
+    "555553000000000",
+    "444444444444444"
+   ],
+   "feasible": true,
+   "viol": 6.938893903907228e-18,
+   "cost": 117.33569617663784,
+   "status": 3,
+   "cls": "NONE"
+  },
+  {
+   "tag": "ffbs2_11",
+   "modes": [
+    "555533300000033",
+    "444444441111111"
+   ],
+   "feasible": false,
+   "viol": 0.728680314988094,
+   "cost": Infinity,
+   "status": 6,
+   "cls": null
+  },
+  {
+   "tag": "ffbs1_12",
+   "modes": [
+    "553000000000000",
+    "444444444441111"
+   ],
+   "feasible": false,
+   "viol": 0.728680314988094,
+   "cost": Infinity,
+   "status": 6,
+   "cls": null
+  },
+  {
+   "tag": "ffbs2_13",
+   "modes": [
+    "555555522222222",
+    "444444441111114"
+   ],
+   "feasible": false,
+   "viol": 0.9099191503441515,
+   "cost": Infinity,
+   "status": 6,
+   "cls": null
+  },
+  {
+   "tag": "ffbs1_14",
+   "modes": [
+    "553300000000000",
+    "444444444444445"
+   ],
+   "feasible": false,
+   "viol": 0.025999999000228303,
+   "cost": Infinity,
+   "status": 5,
+   "cls": null
+  },
+  {
+   "tag": "ffbs1_16",
+   "modes": [
+    "553000000000000",
+    "444441111111111"
+   ],
+   "feasible": false,
+   "viol": 0.728680314988094,
+   "cost": Infinity,
+   "status": 6,
+   "cls": null
+  }
+ ],
+ "batch_size": 32,
+ "t_build": 0.415574056096375,
+ "t_solve_batch": 1063.9755275230855,
+ "t_solve_steady": 457.8661650759168,
+ "t_check": 0.22149622533470392,
+ "total_s": 532.3062989022583,
+ "best_cost": 117.33569617663784,
+ "best_cls": "NONE",
+ "best_modes": [
+  "555553000000000",
+  "444444444444444"
+ ],
+ "top_costs": [
+  117.33569617663784
+ ],
+ "top_cls": [
+  "NONE"
+ ],
+ "base_cls": {
+  "LIFT-HELD": 0,
+  "ONE-SIDED": 0,
+  "NONE": 1
+ }
+}

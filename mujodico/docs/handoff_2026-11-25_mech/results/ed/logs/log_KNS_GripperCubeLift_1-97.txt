@@ -1,0 +1,66 @@
+round patch: {'ROUND_G': 1.0, 'ROUND_GJ': 0.0, 'ROUND_SCOPE': 'robot', 'ROUND_MODE': 'normal'}
+closure patch: {'w': 0.3, 'ell': 0.05, 'g': 0.0, 'softmin': 'mean', 'tier': 'A0', 'dirs': 'force', 'obj': 'uniform', 'objects': ['cubeA'], 'geoms': [['pad0', 'pad1', 'padr0', 'padr1']]}
+closure patch: {'w': 0.3, 'ell': 0.05, 'g': 0.0, 'softmin': 'mean', 'tier': 'A0', 'dirs': 'force', 'obj': 'uniform', 'objects': ['cubeA'], 'geoms': [['pad0', 'pad1', 'padr0', 'padr1']]}
+closure patch: {'w': 0.3, 'ell': 0.05, 'g': 0.0, 'softmin': 'mean', 'tier': 'A0', 'dirs': 'force', 'obj': 'uniform', 'objects': ['cubeA'], 'geoms': [['pad0', 'pad1', 'padr0', 'padr1']]}
+ROUND_SPLIT: LFDDP model far-field margin 0.010000001
+{"select_key": null, "task": "GripperCubeLift", "label": "KNS", "seed": 1, "true_goal": 0.6378667249459865, "true_ok": false, "it": 21, "ip_its": 415, "its_ok": null, "t_ok": null, "reason": "exhausted", "handoff": "cap", "time": 565.3156759410631, "diag": {"sig": 0.001, "mu": 0.001, "boosts": 2, "plan_goal_sigmin": 0.6378564921938978, "plan_goal_sig": 0.6378564921938978, "term_cost": 25.51425968775591, "barrier": 5.990774389194889, "true_vs_plan_state_gap": 0.000600853954549202}, "timing": {"ip": 401.381, "lin": 52.091, "bwd": 1.339, "fwd": 46.146, "true": 20.946, "xfer": 0.01, "ro": 0.0, "n_bwd": 168, "n_ls": 1}, "events": [["handoff-cap", 84, 1.0, 1], ["handoff-from", "iterate"], ["converged-boost", 1, 2], ["converged-sharpen", 2, 0.1], ["converged-sharpen", 3, 0.010000000000000002], ["converged-sharpen", 4, 0.0010000000000000002], ["cycle-stall", 5, 20], ["cycle-stall", 6, 20], ["vcycle-cap", 7, 80, 1.0, 0.6379, 0.6379], ["converged-boost", 8, 2], ["converged-sharpen", 9, 0.1], ["converged-sharpen", 10, 0.010000000000000002], ["converged-sharpen", 11, 0.0010000000000000002], ["vcycle-cap", 12, 80, 0.1, 0.6379, 0.6379], ["converged-boost", 13, 2], ["converged-sharpen", 14, 0.010000000000000002], ["converged-sharpen", 15, 0.0010000000000000002], ["vcycle-cap", 16, 80, 0.01, 0.6379, 0.6379], ["converged-boost", 17, 2], ["converged-sharpen", 18, 0.001], ["vcycle-cap", 19, 51, 0.001, 0.6379, 0.6379], ["converged-boost", 20, 2]], "cycles": 4, "fine_cycles": 2, "cyc_log": [{"cyc": 1, "it": 7, "sig": 1.0, "its": 80, "hand": "cap", "start": 0.6378667249459865, "after_ip": 0.6378667249459865, "jc": 0, "accs": [0.0, 0.0, 0.001, 0.012, 2.551]}, {"cyc": 2, "it": 12, "sig": 0.1, "its": 80, "hand": "cap", "start": 0.6378667249459865, "after_ip": 0.6378667249459865, "jc": 1, "accs": [0.0, 0.0, 0.001, 0.012, 2.551]}, {"cyc": 3, "it": 16, "sig": 0.01, "its": 80, "hand": "cap", "start": 0.6378667249459865, "after_ip": 0.6378667249459865, "jc": 2, "accs": [0.0, 0.0, 0.001, 0.012, 2.551]}, {"cyc": 4, "it": 19, "sig": 0.001, "its": 51, "hand": "cap", "start": 0.6378667249459865, "after_ip": 0.6378667249459865, "jc": 3, "accs": [0.0, 0.0, 0.001, 0.012, 2.551]}], "lpec": [{"delta": 0.05, "nbi": 0, "t_lpec": 56.7, "stop": "B-stationary"}], "r_round0": 0.6378667249459865, "robust": null}
+TRACE (4, 0.1, 2, 2594.86037, 0.63849, 0.63849, 1.0, 2.5)
+TRACE (8, 0.0010000000000000002, 2, 2595.31051, 0.63849, 0.63849, 1.0, 2.5)
+  LPEC round 1: delta 0.05, 3 biactive, pressed 3, step goal 1.9279 (3 s); best 0.6384
+TRACE (2, 0.1, 0, 190060.38649, 2.29421, 1.01967, 0.5, 300.0)
+TRACE (4, 0.1, 0, 99833.60679, 4.60236, 1.01967, 0.25, 90000.0)
+TRACE (6, 0.1, 0, 84532.49628, 5.22267, 1.01967, 0.25, 1000000.0)
+TRACE (8, 0.1, 0, 82354.8952, 4.69877, 1.01967, 0.1, 1000000.0)
+TRACE (10, 0.1, 0, 78801.62567, 5.25964, 1.01967, 0.03, 1000000.0)
+TRACE (12, 0.1, 0, 68948.74546, 24.91527, 1.01967, 0.03, 1000000.0)
+TRACE (14, 0.1, 0, 67512.80362, 24.26883, 1.01967, 0.03, 1000000.0)
+TRACE (16, 0.1, 0, 66845.67106, 8.08365, 1.01967, 0.03, 1000000.0)
+TRACE (18, 0.1, 0, 66730.01168, 9.20859, 1.01967, 0.03, 1000000.0)
+TRACE (27, 0.1, 0, 190060.38649, 2.29421, 1.01967, 0.5, 300.0)
+TRACE (29, 0.1, 0, 99833.60679, 4.60236, 1.01967, 0.25, 90000.0)
+TRACE (31, 0.1, 0, 84532.49628, 5.22267, 1.01967, 0.25, 1000000.0)
+TRACE (33, 0.1, 0, 82354.8952, 4.69877, 1.01967, 0.1, 1000000.0)
+TRACE (35, 0.1, 0, 78801.62567, 5.25964, 1.01967, 0.03, 1000000.0)
+TRACE (37, 0.1, 0, 68948.74546, 24.91527, 1.01967, 0.03, 1000000.0)
+TRACE (39, 0.1, 0, 67512.80362, 24.26883, 1.01967, 0.03, 1000000.0)
+TRACE (41, 0.1, 0, 66845.67106, 8.08365, 1.01967, 0.03, 1000000.0)
+TRACE (43, 0.1, 0, 66730.01168, 9.20859, 1.01967, 0.03, 1000000.0)
+TRACE (50, 0.010000000000000002, 0, 652866.28641, 4.80487, 1.01967, 0.5, 25.0)
+TRACE (52, 0.010000000000000002, 0, 392241.64426, 2.87252, 1.01967, 0.1, 2500.0)
+TRACE (54, 0.010000000000000002, 0, 321164.27668, 3.64524, 1.01967, 0.5, 75000.0)
+TRACE (56, 0.010000000000000002, 0, 319552.98939, 3.63345, 1.01967, 0.1, 1000000.0)
+TRACE (58, 0.010000000000000002, 0, 312909.72728, 3.26812, 1.01967, 0.5, 1000000.0)
+TRACE (60, 0.010000000000000002, 0, 311361.20998, 3.81982, 1.01967, 0.03, 1000000.0)
+TRACE (62, 0.010000000000000002, 0, 310657.28196, 3.59102, 1.01967, 0.5, 1000000.0)
+TRACE (64, 0.010000000000000002, 0, 310229.85627, 3.55918, 1.01967, 0.03, 1000000.0)
+TRACE (68, 0.0010000000000000002, 1, 46735.24535, 3.74408, 1.01967, 0.5, 10.0)
+TRACE (70, 0.0010000000000000002, 1, 30994.72644, 21.75167, 1.01967, 0.03, 1000000.0)
+TRACE (72, 0.0010000000000000002, 1, 29033.99772, 11.79996, 1.01967, 0.03, 1000000.0)
+TRACE (74, 0.0010000000000000002, 1, 27630.94306, 14.81975, 1.01967, 0.1, 1000000.0)
+TRACE (76, 0.0010000000000000002, 1, 22467.51349, 6.86473, 1.01967, 1.0, 250000.0)
+TRACE (78, 0.0010000000000000002, 1, 19310.43563, 4.19564, 1.01967, 0.5, 1000000.0)
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 50, in _dump
+    with open(_DUMP.format(seed=sd_), 'wb') as fh_: pickle.dump(_DREC, fh_)
+                                                    ^^^^^^^^^^^^^^^^^^^^^^^
+OSError: [Errno 122] Disk quota exceeded
+
+During handling of the above exception, another exception occurred:
+
+Traceback (most recent call last):
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/plfv_dump.py", line 69, in <module>
+    runpy.run_path(os.path.abspath(LF), run_name='__main__')
+  File "<frozen runpy>", line 286, in run_path
+  File "<frozen runpy>", line 98, in _run_module_code
+  File "<frozen runpy>", line 88, in _run_code
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 1149, in <module>
+    outs = [run_round(steps[0][1], True)]
+            ^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 1060, in run_round
+    Sip, hand, its_c = explore(Ur, Xr, Cr, sig_c, 0, v_cap if v_cap > 0 else warm_ip,
+                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 724, in explore
+    _dump('ip', it=it_ip, sig=sig_, p=p, r=r, X=Sip.cur.x, W=Sip.cur.w, Uro=Wg)
+  File "/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/lfddp_v_dump.py", line 50, in _dump
+    with open(_DUMP.format(seed=sd_), 'wb') as fh_: pickle.dump(_DREC, fh_)
+OSError: [Errno 122] Disk quota exceeded

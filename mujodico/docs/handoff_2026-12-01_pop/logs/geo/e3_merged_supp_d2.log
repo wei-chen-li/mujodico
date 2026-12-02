@@ -1,0 +1,37 @@
+/storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/lib/python3.13/site-packages/jax/_src/ops/scatter.py:105: FutureWarning: scatter inputs have incompatible types: cannot safely cast value from dtype=int64 to dtype=int32 with jax_numpy_dtype_promotion=standard. In future JAX releases this will result in an error.
+  warnings.warn(
+_tl_stack_sp: 1 stages, shape (1, 64, 64), nnz 64, dense would be 0.00 GiB
+_tl_stack_sp: 14 stages, shape (14, 140, 128), nnz 1960, dense would be 0.00 GiB
+_tl_stack_sp: 1 stages, shape (1, 76, 64), nnz 76, dense would be 0.00 GiB
+cc compact (host, sparse): 15 edges, core 24 of 76 rows per edge (360 coupled rows)
+setup 184.8s (build 63.8, jit 58.9)
+ROW {"model": "gen_pinch", "N": 15, "seed": 0, "kw": {"dmax": 0.03, "pad_dz": 0.02, "free": "merged", "subdiv": 2}, "x0": [0.0, 0.025, -0.025328403663089194, -0.11732840366308919, 0.15], "status": "nonfinite", "its": 63, "solve_wall": 3.9128667172044516, "lb": 2.516758236636548, "setup_s": 184.79828418884426, "gpu": "cuda:0", "ml_nan": 0, "mm_nan": 1470, "round_viol": 0.848430113859606}
+ROW {"model": "gen_pinch", "N": 15, "seed": 1, "kw": {"dmax": 0.03, "pad_dz": 0.02, "free": "merged", "subdiv": 2}, "x0": [0.0, 0.025, -0.05028246815726457, -0.14228246815726459, 0.15], "status": "nonfinite", "its": 70, "solve_wall": 4.603275402914733, "lb": 2.56135127810262, "setup_s": 184.79828418884426, "gpu": "cuda:0", "ml_nan": 0, "mm_nan": 1470, "round_viol": 0.8494038120535445}
+ROW {"model": "gen_pinch", "N": 15, "seed": 2, "kw": {"dmax": 0.03, "pad_dz": 0.02, "free": "merged", "subdiv": 2}, "x0": [0.0, 0.025, -0.04998979421830718, -0.14198979421830718, 0.15], "status": "nonfinite", "its": 67, "solve_wall": 3.791257638949901, "lb": 2.625026624752678, "setup_s": 184.79828418884426, "gpu": "cuda:0", "ml_nan": 0, "mm_nan": 1470, "round_viol": 0.8487882877324342}
+ROW {"model": "gen_pinch", "N": 15, "seed": 3, "kw": {"dmax": 0.03, "pad_dz": 0.02, "free": "merged", "subdiv": 2}, "x0": [0.0, 0.025, -0.011768963388635844, -0.10376896338863585, 0.15], "status": "nonfinite", "its": 60, "solve_wall": 3.3673016619868577, "lb": 2.4609843391142476, "setup_s": 184.79828418884426, "gpu": "cuda:0", "ml_nan": 0, "mm_nan": 1470, "round_viol": 0.8526663094062432}
+ROW {"model": "gen_pinch", "N": 15, "seed": 4, "kw": {"dmax": 0.03, "pad_dz": 0.02, "free": "merged", "subdiv": 2}, "x0": [0.0, 0.025, -0.032545790477728445, -0.12454579047772846, 0.15], "status": "nonfinite", "its": 66, "solve_wall": 3.614366336259991, "lb": 2.4596643714210416, "setup_s": 184.79828418884426, "gpu": "cuda:0", "ml_nan": 0, "mm_nan": 1470, "round_viol": 0.852621593989238}
+total 204.8s
+PEAK {"peak_gb": 0.5536136627197266, "limit_gb": 59.41796875}
+	Command being timed: "timeout 1800 /storage/ice1/5/3/gchou3/tap_sos_jax_paper/.venv/bin/python scripts/geo/mroot_geo.py --model gen_pinch --N 15 --seeds 0-4 --cover supp --kw {"dmax": 0.03, "pad_dz": 0.02, "free": "merged", "subdiv": 2} --out results/geo/e3_merged_supp_d2"
+	User time (seconds): 1159.16
+	System time (seconds): 7.88
+	Percent of CPU this job got: 563%
+	Elapsed (wall clock) time (h:mm:ss or m:ss): 3:27.12
+	Average shared text size (kbytes): 0
+	Average unshared data size (kbytes): 0
+	Average stack size (kbytes): 0
+	Average total size (kbytes): 0
+	Maximum resident set size (kbytes): 3352312
+	Average resident set size (kbytes): 0
+	Major (requiring I/O) page faults: 58
+	Minor (reclaiming a frame) page faults: 972945
+	Voluntary context switches: 837045
+	Involuntary context switches: 190299
+	Swaps: 0
+	File system inputs: 5704
+	File system outputs: 26016
+	Socket messages sent: 0
+	Socket messages received: 0
+	Signals delivered: 0
+	Page size (bytes): 4096
+	Exit status: 0

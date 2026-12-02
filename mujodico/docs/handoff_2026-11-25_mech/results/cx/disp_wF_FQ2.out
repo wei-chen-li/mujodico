@@ -1,0 +1,77 @@
+---------------------------------------
+Begin Slurm Prolog: Nov-27-2026 02:48:46
+Job ID:    7375851
+User ID:   gchou3
+Account:   gtisc
+Job name:  cx_fQ2
+Partition: ice-cpu
+QOS:       coe-ice
+---------------------------------------
+---------------------------------------
+Begin Slurm Prolog: Nov-27-2026 02:48:46
+Job ID:    7371818
+User ID:   gchou3
+Account:   gtisc
+Job name:  bash
+Partition: ice-bw-cpu
+QOS:       
+---------------------------------------
+/storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/run_dump.sh: line 32: 2134945 Killed                  FFM=$FFM SAVE_DIR=$RES/plans .venv/bin/python /storage/ice1/5/3/gchou3/mujodico-dev/mujodico_transfer_2026-11-24/mujodico-main-dev/mujodico/docs/handoff_2026-11-25_mech/scripts/plfv_dump.py $T $R $L $RES/$O "${KEEP[@]}" "$@" > $RES/logs/log_${L}_${T}_${R/:/-}.txt 2>&1
+FQ2 GripperCubeLift 25 OK   0.0002 done cyc 0 its 340 t 594.0
+solved 1 / 1
+FQ2 GripperCubeLift 20 OK   0.0006 done cyc 0 its 359 t 580.6
+FQ2 GripperCubeLift 21 OK   0.0012 done cyc 0 its 324 t 265.9
+FQ2 GripperCubeLift 22 OK   0.0026 done cyc 1 its 450 t 328.9
+FQ2 GripperCubeLift 23 miss 0.1681 exhausted cyc 4 its 2404 t 1076.5
+FQ2 GripperCubeLift 24 OK   0.0014 done cyc 3 its 745 t 335.8
+solved 4 / 5
+FQ2 GripperCubeLift 10 OK   0.0035 exhausted cyc 0 its 218 t 518.4
+FQ2 GripperCubeLift 11 miss 0.5654 exhausted cyc 5 its 1601 t 764.6
+FQ2 GripperCubeLift 12 miss 0.5003 exhausted cyc 4 its 2096 t 911.4
+FQ2 GripperCubeLift 13 OK   0.0035 exhausted cyc 0 its 375 t 257.5
+FQ2 GripperCubeLift 14 OK   0.004 exhausted cyc 0 its 307 t 191.9
+solved 3 / 5
+FQ2 GripperCubeLift 35 OK   0.0056 exhausted cyc 0 its 373 t 656.0
+FQ2 GripperCubeLift 36 OK   0.0018 done cyc 0 its 213 t 158.4
+FQ2 GripperCubeLift 37 OK   0.0026 done cyc 1 its 238 t 164.1
+FQ2 GripperCubeLift 38 miss 0.5699 exhausted cyc 4 its 2012 t 891.0
+FQ2 GripperCubeLift 39 miss 0.5955 exhausted cyc 4 its 2174 t 952.8
+solved 3 / 5
+FQ2 GripperCubeLift 30 OK   0.0029 done cyc 0 its 215 t 492.4
+FQ2 GripperCubeLift 31 miss 0.1268 exhausted cyc 5 its 766 t 468.8
+FQ2 GripperCubeLift 32 miss 0.328 exhausted cyc 4 its 3005 t 1217.5
+FQ2 GripperCubeLift 33 miss 0.5789 exhausted cyc 4 its 1948 t 712.3
+FQ2 GripperCubeLift 34 OK   0.0064 budget cyc 0 its 503 t 203.3
+solved 2 / 5
+FQ2 GripperCubeLift 0 OK   0.0029 done cyc 0 its 284 t 557.1
+FQ2 GripperCubeLift 1 miss 0.5598 exhausted cyc 8 its 3990 t 1390.8
+FQ2 GripperCubeLift 2 miss 0.5154 exhausted cyc 4 its 2555 t 923.4
+FQ2 GripperCubeLift 3 OK   0.0027 done cyc 0 its 314 t 146.8
+FQ2 GripperCubeLift 4 OK   0.0013 done cyc 0 its 313 t 147.2
+solved 3 / 5
+FQ2 GripperCubeLift 15 OK   0.003 done cyc 0 its 296 t 577.3
+FQ2 GripperCubeLift 16 OK   0.0028 done cyc 0 its 262 t 202.6
+FQ2 GripperCubeLift 17 OK   0.0009 done cyc 3 its 647 t 508.9
+FQ2 GripperCubeLift 18 miss 0.5831 exhausted cyc 4 its 2375 t 919.4
+FQ2 GripperCubeLift 19 miss 0.5603 exhausted cyc 7 its 3087 t 1081.1
+solved 3 / 5
+FQ2 GripperCubeLift 5 OK   0.0011 done cyc 0 its 287 t 569.2
+FQ2 GripperCubeLift 6 miss 0.5473 exhausted cyc 4 its 2313 t 1019.4
+FQ2 GripperCubeLift 7 miss 0.6051 exhausted cyc 4 its 668 t 475.4
+FQ2 GripperCubeLift 8 miss 0.4798 exhausted cyc 5 its 2333 t 875.6
+FQ2 GripperCubeLift 9 miss 0.5172 exhausted cyc 7 its 2184 t 798.1
+solved 1 / 5
+[2026-11-27T03:52:32.860] error: Detected 1 oom_kill event in StepId=7371818.2. Some of the step tasks have been OOM Killed.
+srun: error: atl1-1-03-009-23-0: task 0: Out Of Memory
+---------------------------------------
+Begin Slurm Epilog: Nov-27-2026 03:52:32
+Job ID:        7375851
+User ID:       gchou3
+Account:       gtisc
+Job name:      cx_fQ2
+Resources:     cpu=1,mem=2G,node=1
+Rsrc Used:     cput=01:03:46,vmem=0,walltime=01:03:46,mem=8300K,energy_used=0
+Partition:     ice-cpu
+QOS:           coe-ice
+Nodes:         atl1-1-03-003-16-2
+---------------------------------------

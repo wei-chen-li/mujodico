@@ -1,0 +1,10 @@
+0 p PushT2dYaw01 0:6 PIP4F yaw --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3 --readout lqr
+0 l PushT2dYaw01 0:6 PLF yaw --mu0 1e-2 --ip-mu 0.1 --ip-mumin 0.1 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true --lin-dev cpu
+0 p PushT2dYaw02 0:6 PIP4F yaw --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3 --readout lqr
+0 l PushT2dYaw02 0:6 PLF yaw --mu0 1e-2 --ip-mu 0.1 --ip-mumin 0.1 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true --lin-dev cpu
+0 p PushBox2dYaw05 0:6 PIP4F yaw --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3 --readout lqr
+0 l PushBox2dYaw05 0:6 PLF yaw --mu0 1e-2 --ip-mu 0.1 --ip-mumin 0.1 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true --lin-dev cpu
+0 p PushT2dHardYaw01 0:6 PIP4F yaw --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3 --readout lqr
+0 l PushT2dHardYaw01 0:6 PLF yaw --mu0 1e-2 --ip-mu 0.1 --ip-mumin 0.1 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true --lin-dev cpu
+0 p PushT2dHardYaw02 0:6 PIP4F yaw --proj-acc 0 --mu 1e-3 --mu-min 1e-2 --fid-on stall --mistrust 1 --widen 1 --restart-exh 3 --readout lqr
+0 l PushT2dHardYaw02 0:6 PLF yaw --mu0 1e-2 --ip-mu 0.1 --ip-mumin 0.1 --warm pip --warm-ip 80 --lm 1 --mistrust 1 --dwell 10 --par-ls 1 --ro-every 2 --cycle 2 --handoff-from true --restart true --lin-dev cpu
